@@ -13,7 +13,7 @@ Aplicación HTML/CSS/JavaScript con backend Express y MySQL.
 
 1. Sube esta carpeta a un repositorio GitHub nuevo o reemplaza el contenido del repositorio actual.
 2. NO subas `.env` ni `node_modules`.
-3. En Vercel crea/importa el proyecto desde ese repositorio.
+3. En Vercel usa como **Root Directory** la carpeta que contiene `server.js`, `vercel.json` y `public/`. Deja **Output Directory** en su valor predeterminado.
 4. En **Project Settings → Environment Variables** crea:
    - `DB_HOST`
    - `DB_PORT` (normalmente `3306`)
@@ -22,7 +22,7 @@ Aplicación HTML/CSS/JavaScript con backend Express y MySQL.
    - `DB_PASS`
    - `DB_SSL` (`false` para el servidor actual si no exige TLS)
 5. Despliega.
-6. Verifica primero `/api/health` y después `/ping`.
+6. Abre `/` para comprobar la interfaz y luego prueba `/api/health` y `/ping`.
 
 ## Importante sobre MySQL
 

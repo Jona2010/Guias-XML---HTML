@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2/promise");
 const path = require("path");
+const { readFile } = require("node:fs/promises");
 const { version } = require("./package.json");
 
 const validarGuia = require("./public/validar-guia");
@@ -15,11 +16,17 @@ app.disable("x-powered-by");
 app.use(cors());
 app.use(express.json({ limit: "5mb" }));
 
-// En local, Express sirve /public.
-// En Vercel, public/** se entrega automáticamente desde el CDN.
+// Vercel entrega los recursos estáticos de public/ desde el CDN.
 if (process.env.VERCEL !== "1") {
     app.use(express.static(path.join(__dirname, "public")));
 }
+
+// Si la solicitud de inicio llega a Express, sirve el mismo HTML del CDN.
+app.get(["/", "/index.html"], async (_req, res) => {
+    const html = await readFile(path.join(__dirname, "public", "index.html"), "utf8");
+    res.set("Cache-Control", "public, max-age=0, must-revalidate");
+    res.type("html").send(html);
+});
 
 // ----------------------
 // POOL MYSQL
