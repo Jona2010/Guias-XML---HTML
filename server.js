@@ -390,35 +390,30 @@ app.get("/guias/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
 
-        const guias = await query(
-            "SELECT * FROM guias WHERE id = ?", [id]
-        );
+        const filas = await query({
+            sql: `
+                SELECT g.*, i.id, i.guia_id, i.linea, i.codigo_bien,
+                    i.descripcion, i.cantidad, i.unidad
+                FROM guias AS g
+                LEFT JOIN guia_items AS i ON i.guia_id = g.id
+                WHERE g.id = ?
+                ORDER BY CAST(i.linea AS UNSIGNED) ASC
+            `,
+            nestTables: true
+        }, [id]);
 
-        if(guias.length === 0){
+        if (filas.length === 0) {
             return res.status(404).json({
                 ok: false,
                 mensaje: "❌ Guía no encontrada"
             });
         }
 
-        const items = await query(`
-            SELECT 
-                id,
-                guia_id,
-                linea,
-                codigo_bien,
-                descripcion,
-                cantidad,
-                unidad
-            FROM guia_items
-            WHERE guia_id = ?
-            ORDER BY CAST(linea AS UNSIGNED) ASC
-        `, [id]);
-
+        const items = filas.map(fila => fila.i).filter(item => item.id !== null);
         res.json({
             ok: true,
             data: {
-                ...guias[0],
+                ...filas[0].g,
                 items
             }
         });
