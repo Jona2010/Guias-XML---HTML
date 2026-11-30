@@ -4,9 +4,10 @@ const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2/promise");
 const path = require("path");
+const { version } = require("./package.json");
 
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const validarGuia = require("./public/validar-guia");
+const guardarEnTransaccion = require("./guardar-guia");
 
 const app = express();
 
@@ -14,8 +15,11 @@ app.disable("x-powered-by");
 app.use(cors());
 app.use(express.json({ limit: "5mb" }));
 
-// Servir frontend estático tanto en local como en Vercel
-app.use(express.static(path.join(__dirname, "public")));
+// En local, Express sirve /public.
+// En Vercel, public/** se entrega automáticamente desde el CDN.
+if (process.env.VERCEL !== "1") {
+    app.use(express.static(path.join(__dirname, "public")));
+}
 
 // ----------------------
 // POOL MYSQL
@@ -40,7 +44,6 @@ const pool = mysql.createPool({
     connectTimeout: 10000,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
-    dateStrings: true,
     ssl: String(process.env.DB_SSL || "false").toLowerCase() === "true"
         ? { rejectUnauthorized: true }
         : undefined,
@@ -62,67 +65,6 @@ async function query(sql, params = []){
     return rows;
 }
 
-// ============================================================
-// AUTENTICACIÓN
-// ============================================================
-
-const JWT_SECRET = process.env.JWT_SECRET;
-
-const JWT_EXPIRES_IN =
-    process.env.JWT_EXPIRES_IN || "8h";
-
-if (!JWT_SECRET) {
-    console.warn(
-        "⚠️ JWT_SECRET no está configurado."
-    );
-}
-
-
-// ============================================================
-// MIDDLEWARE DE AUTENTICACIÓN
-// ============================================================
-
-function verificarToken(req, res, next) {
-
-    const authHeader =
-        req.headers.authorization || "";
-
-    if (!authHeader.startsWith("Bearer ")) {
-
-        return res.status(401).json({
-            ok: false,
-            mensaje: "Sesión no válida"
-        });
-
-    }
-
-    const token =
-        authHeader.substring(7);
-
-    try {
-
-        const payload =
-            jwt.verify(
-                token,
-                JWT_SECRET
-            );
-
-        req.usuario = payload;
-
-        next();
-
-    } catch (error) {
-
-        return res.status(401).json({
-            ok: false,
-            mensaje:
-                "La sesión ha expirado o no es válida"
-        });
-
-    }
-
-}
-
 // ----------------------
 // HEALTH CHECK API
 // ----------------------
@@ -133,407 +75,6 @@ app.get("/api/health", (req, res) => {
         entorno: process.env.VERCEL === "1" ? "vercel" : "local"
     });
 });
-
-// ============================================================
-// LOGIN
-// POST /api/auth/login
-// ============================================================
-
-app.post("/api/auth/login", async (req, res) => {
-
-    try {
-
-        const correo =
-            String(req.body.correo || "")
-                .trim()
-                .toLowerCase();
-
-        const password =
-            String(req.body.password || "");
-
-
-        // ----------------------------------------------------
-        // VALIDACIONES BÁSICAS
-        // ----------------------------------------------------
-
-        if (!correo || !password) {
-
-            return res.status(400).json({
-                ok: false,
-                mensaje:
-                    "Ingrese correo y contraseña"
-            });
-
-        }
-
-
-        // ----------------------------------------------------
-        // BUSCAR USUARIO
-        // ----------------------------------------------------
-
-        const usuarios = await query(
-            `
-            SELECT
-
-                u.id,
-                u.correo,
-                u.nombres,
-                u.apellidos,
-                u.cargo,
-                u.password_hash,
-                u.activo,
-                u.requiere_configurar_clave,
-
-                r.id AS rol_id,
-                r.codigo AS rol_codigo,
-                r.nombre AS rol_nombre,
-                r.es_superadmin
-
-            FROM usuarios u
-
-            INNER JOIN roles r
-                ON r.id = u.rol_id
-
-            WHERE LOWER(u.correo) = LOWER(?)
-
-            LIMIT 1
-            `,
-            [
-                correo
-            ]
-        );
-
-
-        // ----------------------------------------------------
-        // USUARIO NO EXISTE
-        // ----------------------------------------------------
-
-        if (usuarios.length === 0) {
-
-            return res.status(401).json({
-                ok: false,
-                mensaje:
-                    "Correo o contraseña incorrectos"
-            });
-
-        }
-
-
-        const usuario =
-            usuarios[0];
-
-
-        // ----------------------------------------------------
-        // USUARIO DESACTIVADO
-        // ----------------------------------------------------
-
-        if (!Number(usuario.activo)) {
-
-            return res.status(403).json({
-                ok: false,
-                mensaje:
-                    "Este usuario está desactivado"
-            });
-
-        }
-
-
-        // ----------------------------------------------------
-        // CONTRASEÑA TODAVÍA NO CONFIGURADA
-        // ----------------------------------------------------
-
-        if (!usuario.password_hash) {
-
-            return res.status(403).json({
-                ok: false,
-                mensaje:
-                    "El usuario todavía no tiene una contraseña configurada"
-            });
-
-        }
-
-
-        // ----------------------------------------------------
-        // VALIDAR CONTRASEÑA CON BCRYPT
-        // ----------------------------------------------------
-
-        const passwordCorrecta =
-            await bcrypt.compare(
-                password,
-                usuario.password_hash
-            );
-
-
-        if (!passwordCorrecta) {
-
-            return res.status(401).json({
-                ok: false,
-                mensaje:
-                    "Correo o contraseña incorrectos"
-            });
-
-        }
-
-
-        // ----------------------------------------------------
-        // GENERAR TOKEN
-        // ----------------------------------------------------
-
-        if (!JWT_SECRET) {
-
-            console.error(
-                "❌ JWT_SECRET no configurado"
-            );
-
-            return res.status(500).json({
-                ok: false,
-                mensaje:
-                    "El servidor de autenticación no está configurado"
-            });
-
-        }
-
-
-        const token =
-            jwt.sign(
-                {
-                    id:
-                        usuario.id,
-
-                    correo:
-                        usuario.correo,
-
-                    rol:
-                        usuario.rol_codigo,
-
-                    es_superadmin:
-                        Boolean(
-                            Number(
-                                usuario.es_superadmin
-                            )
-                        )
-                },
-
-                JWT_SECRET,
-
-                {
-                    expiresIn:
-                        JWT_EXPIRES_IN
-                }
-            );
-
-
-        // ----------------------------------------------------
-        // ACTUALIZAR ÚLTIMO ACCESO
-        // ----------------------------------------------------
-
-        await query(
-            `
-            UPDATE usuarios
-            SET ultimo_acceso = NOW()
-            WHERE id = ?
-            `,
-            [
-                usuario.id
-            ]
-        );
-
-
-        // ----------------------------------------------------
-        // RESPUESTA
-        // ----------------------------------------------------
-
-        return res.json({
-
-            ok: true,
-
-            mensaje:
-                "Inicio de sesión correcto",
-
-            token,
-
-            usuario: {
-
-                id:
-                    usuario.id,
-
-                correo:
-                    usuario.correo,
-
-                nombres:
-                    usuario.nombres,
-
-                apellidos:
-                    usuario.apellidos,
-
-                cargo:
-                    usuario.cargo,
-
-                rol: {
-                    id:
-                        usuario.rol_id,
-
-                    codigo:
-                        usuario.rol_codigo,
-
-                    nombre:
-                        usuario.rol_nombre
-                },
-
-                es_superadmin:
-                    Boolean(
-                        Number(
-                            usuario.es_superadmin
-                        )
-                    )
-
-            }
-
-        });
-
-
-    } catch (error) {
-
-        console.error(
-            "❌ Error /api/auth/login:",
-            error
-        );
-
-        return res.status(500).json({
-            ok: false,
-            mensaje:
-                "Error al iniciar sesión"
-        });
-
-    }
-
-});
-
-// ============================================================
-// USUARIO ACTUAL
-// GET /api/auth/me
-// ============================================================
-
-app.get(
-    "/api/auth/me",
-    verificarToken,
-
-    async (req, res) => {
-
-        try {
-
-            const usuarios = await query(
-                `
-                SELECT
-
-                    u.id,
-                    u.correo,
-                    u.nombres,
-                    u.apellidos,
-                    u.cargo,
-                    u.activo,
-
-                    r.codigo AS rol,
-                    r.nombre AS rol_nombre,
-                    r.es_superadmin
-
-                FROM usuarios u
-
-                INNER JOIN roles r
-                    ON r.id = u.rol_id
-
-                WHERE u.id = ?
-
-                LIMIT 1
-                `,
-                [
-                    req.usuario.id
-                ]
-            );
-
-
-            if (usuarios.length === 0) {
-
-                return res.status(404).json({
-                    ok: false,
-                    mensaje:
-                        "Usuario no encontrado"
-                });
-
-            }
-
-
-            const usuario =
-                usuarios[0];
-
-
-            if (!Number(usuario.activo)) {
-
-                return res.status(403).json({
-                    ok: false,
-                    mensaje:
-                        "Usuario desactivado"
-                });
-
-            }
-
-
-            return res.json({
-
-                ok: true,
-
-                usuario: {
-
-                    id:
-                        usuario.id,
-
-                    correo:
-                        usuario.correo,
-
-                    nombres:
-                        usuario.nombres,
-
-                    apellidos:
-                        usuario.apellidos,
-
-                    cargo:
-                        usuario.cargo,
-
-                    rol:
-                        usuario.rol,
-
-                    rol_nombre:
-                        usuario.rol_nombre,
-
-                    es_superadmin:
-                        Boolean(
-                            Number(
-                                usuario.es_superadmin
-                            )
-                        )
-
-                }
-
-            });
-
-
-        } catch (error) {
-
-            console.error(
-                "❌ Error /api/auth/me:",
-                error
-            );
-
-            return res.status(500).json({
-                ok: false,
-                mensaje:
-                    "Error al consultar la sesión"
-            });
-
-        }
-
-    }
-);
 
 // ----------------------
 // PING
@@ -683,13 +224,7 @@ app.get("/buscar", async (req, res) => {
                 ) LIKE ?
 
             ORDER BY
-                COALESCE(
-                    g.fecha_inicio_traslado,
-                    g.fecha_emision
-                ) DESC,
-
-                g.hora_emision DESC,
-
+                g.fecha_emision DESC,
                 g.id DESC
 
             LIMIT 100
@@ -771,977 +306,73 @@ app.get("/buscar", async (req, res) => {
     }
 });
 
-// ======================================================
-// BÚSQUEDA AVANZADA DE GUÍAS
-// Producto + partida + llegada + fechas
-//
-// Ejemplo:
-// /buscar-avanzado?producto=multimetro mestek
-//     &partida=malaga grenet
-//     &llegada=tinajones
-//
-// La búsqueda del producto trabaja por palabras:
-// "multimetro mestek"
-//     ↓
-// "multimetro" AND "mestek"
-//
-// Ambas palabras deben existir dentro del mismo item.
-// ======================================================
-app.get("/buscar-avanzado", async (req, res) => {
-
-    const producto = String(req.query.producto || "").trim();
-    const partida  = String(req.query.partida || "").trim();
-    const llegada  = String(req.query.llegada || "").trim();
-    const desde    = String(req.query.desde || "").trim();
-    const hasta    = String(req.query.hasta || "").trim();
-
-
-    // --------------------------------------------------
-    // NORMALIZAR TEXTO
-    // Ejemplo:
-    // "MULTÍMETRO MESTEK" -> "multimetro mestek"
-    // --------------------------------------------------
-    const normalizarTexto = (texto) => {
-        return String(texto || "")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/\s+/g, " ")
-            .trim();
-    };
-
-
-    // --------------------------------------------------
-    // Si no existe ningún filtro
-    // --------------------------------------------------
-    if (
-        !producto &&
-        !partida &&
-        !llegada &&
-        !desde &&
-        !hasta
-    ) {
-        return res.json({
-            ok: true,
-            data: [],
-            total: 0,
-            mensaje: "Ingrese al menos un criterio de búsqueda"
-        });
-    }
-
-
-    try {
-
-        const condiciones = [];
-        const params = [];
-
-
-        // ==================================================
-        // PRODUCTO
-        // ==================================================
-        if (producto) {
-
-            const productoNormalizado =
-                normalizarTexto(producto);
-
-            const palabrasProducto =
-                productoNormalizado
-                    .split(" ")
-                    .filter(Boolean);
-
-
-            /*
-                Se usa EXISTS para asegurarnos de que:
-
-                multimetro
-                +
-                mestek
-
-                se encuentren dentro DEL MISMO ITEM.
-
-                No queremos:
-
-                Item 1 -> multimetro
-                Item 2 -> mestek
-
-                y que el sistema considere coincidencia.
-            */
-
-            const condicionesProducto =
-                palabrasProducto.map(() => `
-
-                    REPLACE(
-                        REPLACE(
-                            REPLACE(
-                                REPLACE(
-                                    REPLACE(
-                                        LOWER(
-                                            CONCAT_WS(
-                                                ' ',
-                                                i.codigo_bien,
-                                                i.descripcion
-                                            )
-                                        ),
-                                        'á','a'
-                                    ),
-                                    'é','e'
-                                ),
-                                'í','i'
-                            ),
-                            'ó','o'
-                        ),
-                        'ú','u'
-                    ) LIKE ?
-
-                `);
-
-
-            condiciones.push(`
-
-                EXISTS (
-
-                    SELECT 1
-
-                    FROM guia_items i
-
-                    WHERE i.guia_id = g.id
-
-                    AND ${condicionesProducto.join(" AND ")}
-
-                )
-
-            `);
-
-
-            palabrasProducto.forEach(palabra => {
-                params.push(`%${palabra}%`);
-            });
-        }
-
-
-        // ==================================================
-        // PUNTO DE PARTIDA
-        // ==================================================
-        if (partida) {
-
-            const partidaNormalizada =
-                normalizarTexto(partida);
-
-            condiciones.push(`
-
-                REPLACE(
-                    REPLACE(
-                        REPLACE(
-                            REPLACE(
-                                REPLACE(
-                                    LOWER(g.direccion_partida),
-                                    'á','a'
-                                ),
-                                'é','e'
-                            ),
-                            'í','i'
-                        ),
-                        'ó','o'
-                    ),
-                    'ú','u'
-                ) LIKE ?
-
-            `);
-
-            params.push(`%${partidaNormalizada}%`);
-        }
-
-
-        // ==================================================
-        // PUNTO DE LLEGADA
-        // ==================================================
-        if (llegada) {
-
-            const llegadaNormalizada =
-                normalizarTexto(llegada);
-
-            condiciones.push(`
-
-                REPLACE(
-                    REPLACE(
-                        REPLACE(
-                            REPLACE(
-                                REPLACE(
-                                    LOWER(g.direccion_llegada),
-                                    'á','a'
-                                ),
-                                'é','e'
-                            ),
-                            'í','i'
-                        ),
-                        'ó','o'
-                    ),
-                    'ú','u'
-                ) LIKE ?
-
-            `);
-
-            params.push(`%${llegadaNormalizada}%`);
-        }
-
-
-        // ==================================================
-        // FECHA DESDE
-        // ==================================================
-        if (desde) {
-
-            condiciones.push(`
-
-                COALESCE(
-                    g.fecha_inicio_traslado,
-                    g.fecha_emision
-                ) >= ?
-
-            `);
-
-            params.push(desde);
-        }
-
-
-        // ==================================================
-        // FECHA HASTA
-        // ==================================================
-        if (hasta) {
-
-            condiciones.push(`
-
-                COALESCE(
-                    g.fecha_inicio_traslado,
-                    g.fecha_emision
-                )
-                < DATE_ADD(
-                    ?,
-                    INTERVAL 1 DAY
-                )
-
-            `);
-
-            params.push(hasta);
-        }
-
-
-        // ==================================================
-        // CONSULTAR GUÍAS
-        // ==================================================
-        const sqlGuias = `
-
-            SELECT
-                g.*
-
-            FROM guias g
-
-            WHERE
-                ${condiciones.join(" AND ")}
-
-            ORDER BY
-                COALESCE(
-                    g.fecha_inicio_traslado,
-                    g.fecha_emision
-                ) DESC,
-
-                g.hora_emision DESC,
-
-                g.id DESC
-
-            LIMIT 200
-
-        `;
-
-
-        const guias =
-            await query(sqlGuias, params);
-
-
-        if (guias.length === 0) {
-
-            console.log(
-                "🔎 /buscar-avanzado → 0 resultados",
-                {
-                    producto,
-                    partida,
-                    llegada,
-                    desde,
-                    hasta
-                }
-            );
-
-            return res.json({
-                ok: true,
-                data: [],
-                total: 0,
-                filtros: {
-                    producto,
-                    partida,
-                    llegada,
-                    desde,
-                    hasta
-                }
-            });
-        }
-
-
-        // ==================================================
-        // OBTENER ITEMS DE LAS GUÍAS ENCONTRADAS
-        // ==================================================
-        const ids =
-            guias.map(g => g.id);
-
-
-        const placeholders =
-            ids.map(() => "?").join(",");
-
-
-        const items = await query(`
-
-            SELECT
-                id,
-                guia_id,
-                linea,
-                codigo_bien,
-                descripcion,
-                cantidad,
-                unidad
-
-            FROM guia_items
-
-            WHERE guia_id IN (${placeholders})
-
-            ORDER BY
-                guia_id ASC,
-                CAST(linea AS UNSIGNED) ASC
-
-        `, ids);
-
-
-        // ==================================================
-        // AGRUPAR ITEMS POR GUÍA
-        // ==================================================
-        const itemsPorGuia = {};
-
-
-        items.forEach(item => {
-
-            if (!itemsPorGuia[item.guia_id]) {
-                itemsPorGuia[item.guia_id] = [];
-            }
-
-            itemsPorGuia[item.guia_id].push(item);
-        });
-
-
-        // ==================================================
-        // PALABRAS DEL PRODUCTO
-        // Se utilizarán para identificar qué fila resaltar
-        // posteriormente en HTML / PDF.
-        // ==================================================
-        const palabrasProducto =
-            producto
-                ? normalizarTexto(producto)
-                    .split(" ")
-                    .filter(Boolean)
-                : [];
-
-
-        // ==================================================
-        // CONSTRUIR RESPUESTA FINAL
-        // ==================================================
-        const resultado =
-            guias.map(guia => {
-
-                const itemsGuia =
-                    itemsPorGuia[guia.id] || [];
-
-
-                // ------------------------------------------
-                // Encontrar exactamente los items que
-                // provocaron la coincidencia.
-                // ------------------------------------------
-                const itemsCoincidentes =
-                    producto
-                        ? itemsGuia.filter(item => {
-
-                            const textoItem =
-                                normalizarTexto(
-                                    `${item.codigo_bien || ""} ${item.descripcion || ""}`
-                                );
-
-
-                            return palabrasProducto.every(
-                                palabra =>
-                                    textoItem.includes(palabra)
-                            );
-
-                        })
-                        : [];
-
-
-                // ------------------------------------------
-                // Cantidad total encontrada
-                // ------------------------------------------
-                const cantidadCoincidente =
-                    itemsCoincidentes.reduce(
-                        (total, item) =>
-                            total +
-                            Number(item.cantidad || 0),
-                        0
-                    );
-
-
-                return {
-
-                    ...guia,
-
-                    // Todos los items de la guía
-                    items: itemsGuia,
-
-                    // Solo los productos buscados
-                    items_coincidentes:
-                        itemsCoincidentes,
-
-                    cantidad_coincidencias:
-                        itemsCoincidentes.length,
-
-                    cantidad_total_coincidente:
-                        cantidadCoincidente
-
-                };
-
-            });
-
-
-        // ==================================================
-        // RESPUESTA
-        // ==================================================
-        console.log(
-            `🔎 /buscar-avanzado → ${resultado.length} guía(s)`,
-            {
-                producto,
-                partida,
-                llegada,
-                desde,
-                hasta
-            }
-        );
-
-
-        res.json({
-
-            ok: true,
-
-            total:
-                resultado.length,
-
-            filtros: {
-                producto,
-                partida,
-                llegada,
-                desde,
-                hasta
-            },
-
-            data:
-                resultado
-
-        });
-
-
-    } catch (error) {
-
-        console.error(
-            "❌ Error /buscar-avanzado:",
-            error
-        );
-
-
-        res.status(500).json({
-
-            ok: false,
-
-            mensaje:
-                "Error al realizar la búsqueda avanzada",
-
-            error:
-                error.message
-
-        });
-
-    }
-
-});
-
 // ----------------------
-// GUARDAR / ACTUALIZAR GUÍA
+// GUARDAR GUÍA
 // ----------------------
 app.post("/guardar-guia", async (req, res) => {
-
     const g = req.body;
 
-    let connection;
+    const errorValidacion = validarGuia(g);
+    if (errorValidacion) return res.status(400).json({ ok: false, mensaje: errorValidacion });
 
     try {
-
-        // =====================================================
-        // VALIDACIONES BÁSICAS
-        // =====================================================
-
-        if (!g || !g.numero) {
-
-            return res.status(400).json({
-                ok: false,
-                mensaje:
-                    "La guía no contiene un número válido"
-            });
-
+        if (!await guardarEnTransaccion(pool, g)) {
+            return res.status(409).json({ ok: false, mensaje: `La guía ${g.numero} ya fue procesada.` });
         }
-
-
-        if (!Array.isArray(g.items)) {
-
-            return res.status(400).json({
-                ok: false,
-                mensaje:
-                    "La guía no contiene una lista de ítems válida"
-            });
-
-        }
-
-
-        // =====================================================
-        // OBTENER CONEXIÓN
-        // =====================================================
-
-        connection =
-            await pool.getConnection();
-
-
-        // =====================================================
-        // INICIAR TRANSACCIÓN
-        // =====================================================
-
-        await connection.beginTransaction();
-
-
-        // =====================================================
-        // VERIFICAR SI LA GUÍA YA EXISTE
-        // =====================================================
-
-        const [existentes] =
-            await connection.query(
-                `
-                    SELECT
-                        id
-                    FROM guias
-                    WHERE numero = ?
-                    LIMIT 1
-                `,
-                [
-                    g.numero
-                ]
-            );
-
-
-        let guiaId;
-        let actualizada = false;
-
-
-        // =====================================================
-        // SI YA EXISTE → ACTUALIZAR
-        // =====================================================
-
-        if (existentes.length > 0) {
-
-            guiaId =
-                Number(
-                    existentes[0].id
-                );
-
-            actualizada = true;
-
-
-            // -------------------------------------------------
-            // ACTUALIZAR CABECERA
-            // -------------------------------------------------
-
-            await connection.query(
-                `
-                    UPDATE guias
-
-                    SET
-                        fecha_emision = ?,
-                        hora_emision = ?,
-                        fecha_inicio_traslado = ?,
-                        remitente_ruc = ?,
-                        remitente_nombre = ?,
-                        destinatario_nombre = ?,
-                        motivo = ?,
-                        peso_total = ?,
-                        direccion_partida = ?,
-                        direccion_llegada = ?
-
-                    WHERE id = ?
-                `,
-                [
-                    g.fecha_emision || null,
-                    g.hora_emision || null,
-                    g.fecha_inicio_traslado || null,
-
-                    g.remitente?.ruc || null,
-
-                    g.remitente?.razon_social || null,
-
-                    g.destinatario?.nombre || null,
-
-                    g.traslado?.motivo || null,
-
-                    g.traslado?.peso_total || null,
-
-                    g.partida?.direccion || null,
-
-                    g.llegada?.direccion || null,
-
-                    guiaId
-                ]
-            );
-
-
-            // -------------------------------------------------
-            // ELIMINAR ÍTEMS ANTERIORES
-            // -------------------------------------------------
-
-            await connection.query(
-                `
-                    DELETE FROM guia_items
-                    WHERE guia_id = ?
-                `,
-                [
-                    guiaId
-                ]
-            );
-
-        }
-
-        // =====================================================
-        // SI NO EXISTE → CREAR
-        // =====================================================
-
-        else {
-
-            const [result] =
-                await connection.query(
-                    `
-                        INSERT INTO guias
-                        (
-                            numero,
-                            fecha_emision,
-                            hora_emision,
-                            fecha_inicio_traslado,
-                            remitente_ruc,
-                            remitente_nombre,
-                            destinatario_nombre,
-                            motivo,
-                            peso_total,
-                            direccion_partida,
-                            direccion_llegada
-                        )
-
-                        VALUES
-                        (
-                            ?, ?, ?, ?, ?, ?,
-                            ?, ?, ?, ?, ?
-                        )
-                    `,
-                    [
-                        g.numero,
-
-                        g.fecha_emision || null,
-
-                        g.hora_emision || null,
-
-                        g.fecha_inicio_traslado || null,
-
-                        g.remitente?.ruc || null,
-
-                        g.remitente?.razon_social || null,
-
-                        g.destinatario?.nombre || null,
-
-                        g.traslado?.motivo || null,
-
-                        g.traslado?.peso_total || null,
-
-                        g.partida?.direccion || null,
-
-                        g.llegada?.direccion || null
-                    ]
-                );
-
-
-            guiaId =
-                result.insertId;
-
-        }
-
-
-        // =====================================================
-        // INSERTAR ÍTEMS ACTUALES
-        // =====================================================
-
-        for (const item of g.items) {
-
-            await connection.query(
-                `
-                    INSERT INTO guia_items
-                    (
-                        guia_id,
-                        linea,
-                        codigo_bien,
-                        descripcion,
-                        cantidad,
-                        unidad
-                    )
-
-                    VALUES
-                    (?, ?, ?, ?, ?, ?)
-                `,
-                [
-                    guiaId,
-
-                    item.linea || null,
-
-                    item.codigo_bien || null,
-
-                    item.descripcion || null,
-
-                    item.cantidad || null,
-
-                    item.unidad || null
-                ]
-            );
-
-        }
-
-
-        // =====================================================
-        // CONFIRMAR TRANSACCIÓN
-        // =====================================================
-
-        await connection.commit();
-
-
-        // =====================================================
-        // RESPUESTA
-        // =====================================================
-
-        return res.json({
-
-            ok: true,
-
-            actualizada,
-
-            guia_id:
-                guiaId,
-
-            total_items:
-                g.items.length,
-
-            mensaje:
-                actualizada
-                    ? `✅ La guía ${g.numero} fue actualizada correctamente con ${g.items.length} ítems`
-                    : `✅ La guía ${g.numero} fue guardada correctamente con ${g.items.length} ítems`
-
+        res.json({
+            ok:      true,
+            mensaje: `✅ La guía ${g.numero} fue guardada correctamente`
         });
 
-
-    } catch (err) {
-
-        // =====================================================
-        // REVERTIR SI FALLA ALGO
-        // =====================================================
-
-        if (connection) {
-
-            try {
-
-                await connection.rollback();
-
-            } catch (rollbackError) {
-
-                console.error(
-                    "❌ Error rollback:",
-                    rollbackError.message
-                );
-
-            }
-
-        }
-
-
-        console.error(
-            "❌ Error guardando/actualizando guía:",
-            err.message
-        );
-
-
-        return res.status(500).json({
-
-            ok: false,
-
-            mensaje:
-                "No se pudo guardar o actualizar la guía",
-
-            error:
-                err.message
-
-        });
-
-
-    } finally {
-
-        // =====================================================
-        // LIBERAR CONEXIÓN
-        // =====================================================
-
-        if (connection) {
-
-            connection.release();
-
-        }
-
+    } catch(err) {
+        console.error("❌ Error guardando:", err.message);
+        res.status(500).json({ ok: false, mensaje: err.message });
     }
-
 });
 
 // ----------------------
 // HISTORIAL PAGINADO
+// ✅ FIX PRINCIPAL - pool.query + Number()
 // ----------------------
 app.get("/guias", async (req, res) => {
 
-    const limit =
-        Number(
-            Math.max(
-                1,
-                parseInt(req.query.limit, 10) || 10
-            )
-        );
-
-    const offset =
-        Number(
-            Math.max(
-                0,
-                parseInt(req.query.offset, 10) || 0
-            )
-        );
-
+    const limit  = Number(Math.max(1, parseInt(req.query.limit,  10) || 10));
+    const offset = Number(Math.max(0, parseInt(req.query.offset, 10) || 0));
 
     try {
-
-        // ====================================================
-        // TOTAL DE GUÍAS
-        // ====================================================
-        const [conteo] =
-            await pool.query(`
-                SELECT COUNT(*) AS total
+        const [resumen] = await query(`
+            SELECT conteo.total, ultima.id AS ultima_id, ultima.numero AS ultima_numero,
+                DATE_FORMAT(ultima.fecha_emision, '%Y-%m-%d') AS ultima_emision
+            FROM (SELECT COUNT(*) AS total FROM guias) AS conteo
+            LEFT JOIN (
+                SELECT id, numero, fecha_emision
                 FROM guias
-            `);
-
-
-        const total =
-            Number(
-                conteo[0]?.total || 0
-            );
-
-
-        // ====================================================
-        // GUÍAS DE LA PÁGINA ACTUAL
-        // ====================================================
-        const [guias] =
-            await pool.query(
-                `
-                SELECT *
-                    FROM guias
-
-                    ORDER BY
-                        COALESCE(
-                            fecha_inicio_traslado,
-                            fecha_emision
-                        ) DESC,
-
-                        CAST(
-                            SUBSTRING_INDEX(
-                                numero,
-                                '-',
-                                -1
-                            )
-                            AS UNSIGNED
-                        ) DESC,
-
-                        hora_emision DESC,
-
-                        id DESC
-
-                LIMIT ? OFFSET ?
-                `,
-                [
-                    limit,
-                    offset
-                ]
-            );
-
-
-        const totalPaginas =
-            Math.ceil(
-                total / limit
-            );
-
-
-        console.log(
-            `📋 /guias → ${guias.length} registros | Total: ${total} | Página: ${
-                Math.floor(offset / limit) + 1
-            }/${totalPaginas}`
+                ORDER BY fecha_emision DESC, hora_emision DESC, id DESC
+                LIMIT 1
+            ) AS ultima ON TRUE
+        `);
+        const { total } = resumen;
+        const [guias] = await pool.query(
+            "SELECT * FROM guias ORDER BY COALESCE(fecha_inicio_traslado, fecha_emision) DESC, numero DESC, id DESC LIMIT ? OFFSET ?",
+            [limit + 1, offset]
         );
 
-
+        console.log(`📋 /guias → ${guias.length} registros (L:${limit} O:${offset})`);
         res.json({
-
             ok: true,
-
-            data: guias,
-
-            total,
-
-            limit,
-
-            offset,
-
-            totalPaginas
-
+            data: guias.slice(0, limit),
+            hayMas: guias.length > limit,
+            total, totalPaginas: Math.max(1, Math.ceil(total / limit)),
+            ultimaGuia: resumen.ultima_id == null ? null : {
+                id: resumen.ultima_id, numero: resumen.ultima_numero, fecha_emision: resumen.ultima_emision
+            },
+            version
         });
 
-
-    } catch (err) {
-
-        console.error(
-            "❌ Error guías:",
-            err.message
-        );
-
-
-        res.status(500).json({
-
-            ok: false,
-
-            error:
-                err.message
-
-        });
-
+    } catch(err) {
+        console.error("❌ Error guías:", err.message);
+        res.status(500).json({ error: err.message });
     }
-
 });
 
 // ----------------------
@@ -1799,86 +430,34 @@ app.get("/guias/:id", async (req, res) => {
 // ----------------------
 app.get("/buscar-por-fecha", async (req, res) => {
 
-    const {
-        desde,
-        hasta
-    } =
-        req.query;
-
+    const { desde, hasta } = req.query;
 
     try {
 
-        const [rows] =
-            await pool.query(
-                `
-                SELECT *
-                FROM guias
+        const [rows] = await pool.query(`
+            SELECT *
+            FROM guias
+            WHERE COALESCE(fecha_inicio_traslado, fecha_emision) >= ?
+            AND COALESCE(fecha_inicio_traslado, fecha_emision) < DATE_ADD(?, INTERVAL 1 DAY)
+            ORDER BY fecha_emision DESC
+        `, [desde, hasta]);
 
-                WHERE
-                    COALESCE(
-                        fecha_inicio_traslado,
-                        fecha_emision
-                    ) >= ?
-
-                AND
-                    COALESCE(
-                        fecha_inicio_traslado,
-                        fecha_emision
-                    )
-                    < DATE_ADD(
-                        ?,
-                        INTERVAL 1 DAY
-                    )
-
-                ORDER BY
-                    COALESCE(
-                        fecha_inicio_traslado,
-                        fecha_emision
-                    ) DESC,
-
-                    hora_emision DESC,
-
-                    id DESC
-                `,
-                [
-                    desde,
-                    hasta
-                ]
-            );
-
-
-        console.log(
-            "🔎 FILTRO:",
-            desde,
-            hasta
-        );
-
-
-        console.log(
-            "📦 RESULTADOS:",
-            rows.length
-        );
-
+        console.log("🔎 FILTRO:", desde, hasta);
+        console.log("📦 RESULTADOS:", rows.length);
 
         res.json({
             ok: true,
             data: rows
         });
 
-
     } catch (error) {
-
         console.error(error);
-
 
         res.status(500).json({
             ok: false,
-            mensaje:
-                "Error en servidor"
+            mensaje: "Error en servidor"
         });
-
     }
-
 });
 
 // ----------------------
@@ -1905,19 +484,7 @@ app.get("/buscar-por-direccion", async (req, res) => {
             params.push(`%${llegada.trim()}%`);
         }
 
-        sql += `
-            ORDER BY
-                COALESCE(
-                    g.fecha_inicio_traslado,
-                    g.fecha_emision
-                ) DESC,
-
-                g.hora_emision DESC,
-
-                g.id DESC
-
-            LIMIT 100
-        `;
+        sql += ` ORDER BY g.fecha_emision DESC, g.hora_emision DESC LIMIT 100`;
 
         const [rows] = await pool.query(sql, params);
 
@@ -1938,12 +505,58 @@ app.get("/buscar-por-direccion", async (req, res) => {
     }
 });
 
-// ----------------------
-// FRONTEND
-// ----------------------
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "index.html"));
+app.get("/buscar-avanzado", async (req, res) => {
+    const { producto = "", partida = "", llegada = "", desde = "", hasta = "" } = req.query;
+    if (![producto, partida, llegada, desde, hasta].every(v => typeof v === "string")) {
+        return res.status(400).json({ ok: false, mensaje: "Filtros inválidos." });
+    }
+    if (![producto, partida, llegada, desde, hasta].some(v => v.trim())) {
+        return res.status(400).json({ ok: false, mensaje: "Ingresa al menos un criterio." });
+    }
+    const fechaValida = v => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)));
+    if (!fechaValida(desde) || !fechaValida(hasta) || (desde && hasta && desde > hasta)) {
+        return res.status(400).json({ ok: false, mensaje: "Revisa el rango de fechas." });
+    }
+    const condiciones = [];
+    const params = [];
+    if (producto.trim()) {
+        condiciones.push("EXISTS (SELECT 1 FROM guia_items i WHERE i.guia_id = g.id AND (i.descripcion LIKE ? OR i.codigo_bien LIKE ?))");
+        params.push("%" + producto.trim() + "%", "%" + producto.trim() + "%");
+    }
+    for (const [valor, columna] of [[partida, "direccion_partida"], [llegada, "direccion_llegada"]]) {
+        if (valor.trim()) { condiciones.push("g." + columna + " LIKE ?"); params.push("%" + valor.trim() + "%"); }
+    }
+    if (desde) { condiciones.push("COALESCE(g.fecha_inicio_traslado, g.fecha_emision) >= ?"); params.push(desde); }
+    if (hasta) { condiciones.push("COALESCE(g.fecha_inicio_traslado, g.fecha_emision) < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(hasta); }
+    try {
+        const guias = await query("SELECT g.* FROM guias g WHERE " + condiciones.join(" AND ") +
+            " ORDER BY COALESCE(g.fecha_inicio_traslado, g.fecha_emision) DESC, g.id DESC", params);
+        if (!guias.length) return res.json({ ok: true, total: 0, data: [] });
+        const ids = guias.map(g => g.id);
+        const items = await query("SELECT * FROM guia_items WHERE guia_id IN (" + ids.map(() => "?").join(",") + ") ORDER BY CAST(linea AS UNSIGNED)", ids);
+        const termino = producto.trim().toLocaleLowerCase();
+        const data = guias.map(g => {
+            const detalle = items.filter(i => i.guia_id === g.id);
+            const coincidencias = termino ? detalle.filter(i =>
+                (String(i.descripcion || "") + " " + String(i.codigo_bien || "")).toLocaleLowerCase().includes(termino)) : detalle;
+            return { ...g, items: detalle, items_coincidentes: coincidencias, cantidad_coincidencias: coincidencias.length };
+        });
+        res.json({ ok: true, total: data.length, data });
+    } catch (error) {
+        console.error("Búsqueda avanzada:", error);
+        res.status(500).json({ ok: false, mensaje: "No se pudo completar la búsqueda." });
+    }
 });
+
+// ----------------------
+// FALLBACK FRONTEND (solo local)
+// En Vercel, public/index.html es servido por el CDN.
+// ----------------------
+if (process.env.VERCEL !== "1") {
+    app.use((req, res) => {
+        res.sendFile(path.join(__dirname, "public", "index.html"));
+    });
+}
 
 // Middleware final de errores
 app.use((err, req, res, next) => {

@@ -1,0 +1,146 @@
+/* Componentes de trabajo IntelliAll. Fondos opacos; no se aplica al documento/PDF. */
+body.desktop-glass {
+ --control-height:42px; --control-radius:10px; --panel-radius:16px;
+ --desktop-primary:var(--paleta-accent,#9d462f); --desktop-secondary:var(--paleta-muted,#64584f); --desktop-border:var(--paleta-line,#e0d6cb);
+ --desktop-text:var(--paleta-ink,#322a26); --desktop-gold-text:var(--paleta-deep,#80562c);
+ --ui-surface:#fff; --ui-soft:#fff; --ui-primary:var(--paleta-accent,#9d462f); --ui-border:var(--paleta-line,#d7c8bb);
+ --ui-muted:var(--paleta-muted,#64584f); --ui-radius:16px; --ui-control-radius:10px;
+ --ui-dialog-shadow:0 16px 48px rgb(62 43 28 / 18%);
+}
+/* Variables locales de EPP e Inventario: no se heredan al documento de Guias. */
+body.desktop-glass:has(.inventario-content),body.desktop-glass:has(.epp-app),body.desktop-glass.personal-page,body.desktop-glass.administracion {
+ --navy:var(--paleta-ink,#322a26); --navy-light:var(--paleta-muted,#514439); --blue:var(--paleta-accent,#9d462f);
+ --primary:var(--paleta-accent,#9d462f); --primary-dark:var(--paleta-deep,#823820); --primary-soft:var(--paleta-soft,#f7e8de);
+ --surface:#fff; --surface-soft:var(--paleta-soft,#faf8f4); --surface-secondary:var(--paleta-soft,#faf8f4);
+ --text:var(--paleta-ink,#322a26); --text-secondary:var(--paleta-muted,#64584f); --text-muted:var(--paleta-muted,#6d5f54); --muted:var(--paleta-muted,#64584f);
+ --border:var(--paleta-line,#e0d6cb); --border-light:var(--paleta-line,#ece5dc);
+}
+/* Botones: la geometria de pestañas, filas y menu sigue a cargo de su componente. */
+body.desktop-glass :is(.btn,.admin-btn,.btn-icon,.modal-close-button,.btn-ver-guia,.btn-limpiar-avanzado,.epp-producto-ver,.epp-producto-editar) {
+ min-height:40px !important; padding:9px 12px !important;
+ border:1px solid var(--paleta-line,#d5c3b3) !important; border-radius:var(--control-radius) !important;
+ background:var(--paleta-panel,#fffdf9) !important; color:var(--paleta-deep,#87402c) !important;
+ font-family:inherit !important; font-size:13px !important; line-height:20px !important;
+ font-weight:600 !important; box-shadow:none !important;
+ transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease !important;
+}
+body.desktop-glass :is(.btn,.admin-btn,.btn-icon,.modal-close-button,.btn-ver-guia,.btn-limpiar-avanzado,.epp-producto-ver,.epp-producto-editar):hover:not(:disabled) {
+ background:var(--paleta-soft,#f7e8de) !important; border-color:#b88b70 !important; transform:none !important; box-shadow:none !important;
+}
+body.desktop-glass :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar) {
+ background:var(--paleta-accent,#9d462f) !important; border-color:var(--paleta-accent,#9d462f) !important; color:#fff !important;
+}
+body.desktop-glass :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar):hover:not(:disabled) {
+ background:var(--paleta-deep,#823820) !important; border-color:var(--paleta-deep,#823820) !important; color:#fff !important;
+}
+/* PDF y eliminacion conservan significado propio. */
+body.desktop-glass :is(.btn-pdf,.btn-danger,.btn-peligro) { background:#b5352c !important; border-color:#b5352c !important; color:#fff !important; }
+body.desktop-glass :is(.btn-pdf,.btn-danger,.btn-peligro):hover:not(:disabled) { background:#952a23 !important; border-color:#952a23 !important; }
+body.desktop-glass :is(.btn,.admin-btn,.btn-icon,.modal-close-button,.epp-producto-ver,.epp-producto-editar):disabled { opacity:.55; cursor:not-allowed; }
+body.desktop-glass button:focus-visible,body.desktop-glass summary:focus-visible { outline:3px solid var(--paleta-deep,#744c31) !important; outline-offset:3px; }
+body.desktop-glass :is(.btn-icon,.modal-close-button) { width:40px; flex-shrink:0; padding:8px !important; }
+/* Campos comunes, incluidos filtros y editores generados dinamicamente. */
+body.desktop-glass :is(.desktop-shell-content,.inventory-modal,.epp-modal,dialog,.epp-panel-detalle) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) {
+ box-sizing:border-box; min-width:0; max-width:100%;
+ border:1px solid var(--paleta-line,#cbb9aa) !important; border-radius:var(--control-radius) !important;
+ background:#fff !important; color:var(--paleta-ink,#322a26) !important;
+ font-family:inherit !important; font-size:14px !important; font-weight:400 !important; line-height:20px !important;
+ box-shadow:none !important; backdrop-filter:none !important;
+}
+body.desktop-glass :is(.desktop-shell-content,.inventory-modal,.epp-modal,dialog,.epp-panel-detalle) :is(input,select):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) {
+ min-height:42px !important; height:42px !important;
+}
+body.desktop-glass :is(.inventory-modal,.epp-modal,dialog) :is(input,select):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) { padding:10px 12px !important; }
+body.desktop-glass :is(.desktop-shell-content,.inventory-modal,.epp-modal,dialog) textarea { min-height:88px; padding:10px 12px !important; resize:vertical; }
+body.desktop-glass :is(input,textarea)::placeholder { color:var(--paleta-muted,#75675c) !important; opacity:1; }
+body.desktop-glass :is(input,select,textarea):focus-visible { outline:2px solid var(--paleta-accent,#9d462f) !important; outline-offset:2px !important; border-color:var(--paleta-accent,#9d462f) !important; box-shadow:none !important; }
+body.desktop-glass :is(.desktop-shell-content,.inventory-modal,.epp-modal,dialog,.epp-panel-detalle) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):is(:disabled,[readonly]) { background:#f2eee8 !important; color:var(--paleta-muted,#64584f) !important; }
+body.desktop-glass :is(input,select,textarea):disabled { cursor:not-allowed; }
+body.desktop-glass input:is([type=checkbox],[type=radio]) { accent-color:var(--paleta-accent,#9d462f); }
+body.desktop-glass :is(.inventory-modal,.epp-modal) :is(.inventory-modal-card,.epp-modal-tarjeta) td :is(input,select):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) { height:38px !important; min-height:38px !important; padding:7px 9px !important; }
+body.desktop-glass :is(.filter-field,.epp-campo,.inventory-modal-card,.epp-modal-tarjeta,dialog,.pc-editor-grid,.pc-cabecera-editor,.pa-filtros) :is(label,legend) { font-size:13px !important; color:var(--paleta-muted,#64584f) !important; line-height:1.5; }
+/* Pestañas de modulo y ficha. Se conservan indicadores de seleccion accesibles. */
+body.desktop-glass :is(.inventory-tabs,.epp-tabs) { background:#fff !important; border:1px solid var(--paleta-line,#e0d6cb) !important; border-radius:12px !important; padding:5px; gap:6px; }
+body.desktop-glass :is(.inventory-tab,.epp-tab,#pc-tab-datos,#pc-tab-cursos) { min-height:40px; border-radius:9px !important; background:#fff !important; color:var(--paleta-muted,#64584f) !important; font-size:14px !important; box-shadow:none; transition:background-color 160ms ease !important; }
+body.desktop-glass :is(.inventory-tab,.epp-tab):hover:not(:disabled) { background:#faf1e9 !important; }
+body.desktop-glass :is(.inventory-tab.active,.epp-tab.active,#pc-tab-datos[aria-pressed=true],#pc-tab-cursos[aria-pressed=true]) { background:var(--paleta-selected,#f2d6c7) !important; color:var(--paleta-deep,#833923) !important; box-shadow:inset 0 -2px var(--paleta-accent,#b55b40) !important; }
+/* Paneles de consulta: ninguna transparencia en tablas ni formularios. */
+body.desktop-glass :is(.epp-panel,.epp-panel-heading,.equipment-panel,.detail-panel,.admin-panel,.resumen-panel,.resumen-header,.resumen-indicador,.movimiento-resumen-card,.epp-producto-card,.epp-r-tarjeta,.epp-r-metrica,.epp-ent-metrica,.personal-indicadores>div,.pa-indicadores>div,.search-panel,.viewer-card,.upload-card,.current-guide-card,.pc-acreditacion,.pc-editor-details,.pa-persona,.personal-unidades) {
+ background:#fff !important; border-color:var(--paleta-line,#e0d6cb) !important; border-radius:16px !important; box-shadow:none !important; backdrop-filter:none !important;
+}
+body.desktop-glass :is(.epp-panel-heading,.resumen-header,#equipos-action-bar,#herramientas-action-bar,#consumibles-action-bar) { border:1px solid var(--paleta-line,#e0d6cb) !important; border-radius:16px !important; background:#fff !important; }
+body.desktop-glass :is(.epp-panel-heading,.panel-title,.panel-titlebar,.resumen-header,.admin-panel-cabecera,.pc-heading) :is(h2,h3) { color:var(--paleta-ink,#322a26) !important; }
+body.desktop-glass :is(.epp-panel-heading,.panel-title,.panel-titlebar,.resumen-header,.admin-panel-cabecera) p { color:var(--paleta-muted,#64584f) !important; font-size:13px !important; line-height:1.6 !important; }
+body.desktop-glass :is(.section-eyebrow,.epp-eyebrow,.pc-eyebrow,.panel-title-description,.results-eyebrow,.epp-panel-detalle-eyebrow) { color:var(--paleta-muted,#795235) !important; font-size:11px !important; }
+/* Tablas de trabajo explicitas: se excluyen .guia-card y #pdf-area. */
+body.desktop-glass :is(.equipment-table,.movimientos-table,.resumen-tabla,.epp-panel table,.epp-modal table,.epp-panel-detalle table,.admin-tabla table,.pc-table,.pa-tabla,.epp-tabla-trabajadores table,.historial-tabla,.guide-preview-table) { background:#fff !important; color:var(--paleta-ink,#322a26); border-collapse:collapse; }
+body.desktop-glass :is(.equipment-table,.movimientos-table,.resumen-tabla,.epp-panel table,.epp-modal table,.epp-panel-detalle table,.admin-tabla table,.pc-table,.pa-tabla,.epp-tabla-trabajadores table,.historial-tabla,.guide-preview-table) th {
+ background:var(--paleta-soft,#f4efe8) !important; color:var(--paleta-muted,#5e4b3e) !important; border-color:var(--paleta-line,#e0d6cb) !important; font-size:12px !important; line-height:18px !important; padding-top:12px; padding-bottom:12px; font-weight:600 !important;
+}
+body.desktop-glass :is(.equipment-table,.movimientos-table,.resumen-tabla,.epp-panel table,.epp-modal table,.epp-panel-detalle table,.admin-tabla table,.pc-table,.pa-tabla,.epp-tabla-trabajadores table,.historial-tabla,.guide-preview-table) td {
+ color:var(--paleta-ink,#42362e); border-color:var(--paleta-line,#e8e0d6) !important; font-size:14px; line-height:1.5; padding-top:13px; padding-bottom:13px;
+}
+body.desktop-glass :is(.equipment-table,.movimientos-table,.resumen-tabla,.epp-panel table,.admin-tabla table,.pc-table,.pa-tabla,.historial-tabla) tbody tr:nth-child(even):not(.active):not(.seleccionada) { background:var(--paleta-panel,#fcfaf7); }
+body.desktop-glass :is(.equipment-table,.historial-tabla) tbody tr.active td { background:var(--paleta-soft,#f7e1d4) !important; }
+body.desktop-glass :is(.equipment-table,.historial-tabla) tbody tr.active td:first-child { border-left-color:var(--paleta-accent,#b55b40) !important; }
+body.desktop-glass :is(.equipment-table,.historial-tabla) tbody tr:not(.active):hover td { background:var(--paleta-soft,#faf1e9) !important; }
+body.desktop-glass :is(.equipment-table,.movimientos-table,.epp-panel table,.admin-tabla table,.pc-table,.pa-tabla) td small { color:var(--paleta-muted,#64584f); font-size:12px; }
+/* Ventanas existentes: se conserva su altura, desplazamiento y pie fijo. */
+body.desktop-glass :is(.inventory-modal-card,.epp-modal-tarjeta,.epp-panel-detalle,dialog) {
+ background:#fff !important; color:var(--paleta-ink,#322a26); border:1px solid var(--paleta-line,#e0d6cb) !important; border-radius:16px !important; box-shadow:var(--ui-dialog-shadow) !important; backdrop-filter:none !important;
+}
+body.desktop-glass :is(.inventory-modal-header,.epp-modal-cabecera,.epp-panel-detalle-cabecera,.pc-heading) { background:var(--paleta-panel,#fffdf9) !important; border-top:0 !important; border-bottom:1px solid var(--paleta-line,#e0d6cb) !important; }
+body.desktop-glass :is(.inventory-modal-header,.epp-modal-cabecera,.epp-panel-detalle-cabecera,.pc-heading) h2 { color:var(--paleta-ink,#322a26) !important; font-size:22px !important; line-height:28px !important; }
+body.desktop-glass :is(.inventory-modal-body,.epp-modal-cuerpo,.epp-panel-detalle-cuerpo,.pc-body,.pc-preview,.epp-registro,.inventory-form-grid) { background:#fff !important; }
+body.desktop-glass :is(.inventory-modal-footer,.epp-modal-pie,.pc-preview-actions,.admin-botones) { background:#fff !important; border-top-color:var(--paleta-line,#e0d6cb) !important; }
+body.desktop-glass :is(.inventory-modal-backdrop,.epp-modal-fondo) { background:rgb(49 36 26 / 44%) !important; backdrop-filter:none !important; }
+body.desktop-glass dialog::backdrop { background:rgb(49 36 26 / 44%) !important; backdrop-filter:none; }
+body.desktop-glass .epp-panel-detalle-overlay { background:rgb(49 36 26 / 44%) !important; }
+/* Puentes para componentes propios de cada modulo. */
+body.desktop-glass :is(.epp-r-heading-icon,.epp-v-heading-icon,.epp-v-icon-wrap,.epp-d-grupo-icono,.epp-d-icono,.panel-title-icon,.admin-v-heading-icon,.admin-v-avatar,.personal-v-heading-icon,.personal-v-avatar,.pc-avatar,.pc-course-icon,.pa-avatar,.epp-t-icono,.epp-c-icono,.epp-h-icono,.epp-ent-heading-icon,.epp-ent-historial-icon,.epp-r-icon) { background:var(--paleta-soft,#f6e8dc) !important; color:var(--paleta-accent,#9d462f) !important; border-color:var(--paleta-line,#e0cdbb) !important; }
+body.desktop-glass :is(.personal-v-icon,.admin-v-icon,.epp-t-busqueda svg,.epp-c-busqueda svg) { color:inherit; background:transparent; }
+body.desktop-glass :is(.personal-v-kpi-icon,.epp-r-metrica-icon,.epp-ent-metrica-icon) { background:var(--paleta-soft,#f6e8dc) !important; color:var(--paleta-accent,#9d462f) !important; }
+body.desktop-glass :is(.personal-indicadores>div:nth-child(2),.epp-r-activos) :is(.personal-v-kpi-icon,.epp-r-metrica-icon) { background:#e8f5ec !important; color:#23704d !important; }
+body.desktop-glass :is(.detail-empty,.empty-view) h3 { color:var(--paleta-ink,#322a26); }
+body.desktop-glass :is(.detail-empty,.empty-view) p { color:var(--paleta-muted,#64584f) !important; font-size:13px; }
+body.desktop-glass :is(.detail-empty-icon,.empty-view-icon) { color:var(--paleta-muted,#a57652) !important; background:var(--paleta-soft,#faf6ef) !important; border-color:var(--paleta-line,#e0d6cb) !important; }
+/* EPP: ficha, existencias, evidencias y cursos mantienen etiquetas de estado. */
+body.desktop-glass :is(.epp-panel-resumen-card,.epp-detalle-equipos,.epp-evidencia-historial,.epp-detalle-dato,.epp-detalle-info-item) { background:#fff !important; border-color:var(--paleta-line,#e0d6cb) !important; }
+body.desktop-glass .epp-detalle-observaciones { background:var(--paleta-soft,#faf4eb) !important; border-color:var(--paleta-line,#e5d5c3) !important; color:var(--paleta-muted,#64584f); }
+body.desktop-glass :is(.epp-panel-detalle-cuerpo h3>svg,.epp-detalle-observaciones svg,.epp-producto-codigo) { color:var(--paleta-accent,#9d462f) !important; }
+body.desktop-glass .epp-panel-resumen-card dt { color:var(--paleta-muted,#64584f); font-size:13px; }
+body.desktop-glass .epp-panel-resumen-card dd { color:var(--paleta-ink,#322a26); font-size:14px; }
+body.desktop-glass .epp-producto-card :is(h3,h4) { color:var(--paleta-ink,#322a26); }
+/* Personal: formularios manuales/PDF y acordeones de alertas. */
+body.desktop-glass :is(.pc-cabecera-editor,.pc-editor-details,.pc-acreditacion,.pa-persona) { background:#fff !important; border-color:var(--paleta-line,#e0d6cb) !important; }
+body.desktop-glass :is(.pc-editor-summary-copy,.pc-acreditacion-title,.pa-persona) small { color:var(--paleta-muted,#64584f); font-size:12px; }
+body.desktop-glass :is(.pc-editor-alerta,.pc-nota,.admin-ayuda,.admin-estado,.epp-estado,.epp-ayuda) { font-size:13px; line-height:1.6; }
+body.desktop-glass :is(.pa-filtros,.admin-busqueda) label { color:var(--paleta-muted,#64584f); font-size:13px; }
+body.desktop-glass .pc-alertas-panel { background:#fffcf5; border-color:var(--paleta-accent,#d7b671); border-radius:16px !important; }
+body.desktop-glass .pa-tabla-scroll { background:#fff !important; }
+/* Guias: solo interfaz, filtros/listado/visor; el contenido exportable no se toca. */
+body.desktop-glass .guias-content :is(.toolbar,.top-actions,.selection-toolbar,.viewer-header) { border-color:var(--paleta-line,#e0d6cb) !important; }
+body.desktop-glass .guias-content :is(.btn-file,.btn-toggle-avanzada,.panel-busqueda-avanzada,.selection-toolbar) { background:var(--paleta-soft,#faf4eb) !important; border-color:var(--paleta-line,#dfc9b6) !important; color:var(--paleta-deep,#754731) !important; }
+body.desktop-glass .guias-content :is(.panel-title-icon,.search-icon,.guia-numero,.guia-avanzada-numero,.viewer-header h2 i) { color:var(--paleta-accent,#9d462f) !important; }
+body.desktop-glass .guias-content .panel-title-icon { color:#fff !important; background:var(--paleta-accent,#9d462f) !important; }
+body.desktop-glass .guias-content .panel-title-icon i { color:inherit !important; }
+body.desktop-glass .guias-content :is(.action-group,.action-import,.action-current) { border-color:var(--paleta-line,#e0d6cb) !important; background:#fff !important; box-shadow:none !important; border-radius:16px !important; }
+body.desktop-glass .guias-content :is(.action-icon-import,.advanced-search-icon) { background:var(--paleta-soft,#f6e8dc) !important; color:var(--paleta-accent,#9d462f) !important; }
+body.desktop-glass .guias-content .viewer-area { background:var(--paleta-soft,#f8f5ef); }
+body.desktop-glass .guias-content .search-box:focus-within { border-color:var(--paleta-accent,#9d462f); box-shadow:0 0 0 2px var(--paleta-selected,#f2d6c7); }
+body.desktop-glass .guias-content :is(.paginacion-fija button,.btn-orden,#btn-limpiar) { border-color:var(--paleta-line,#d5c3b3) !important; background:var(--paleta-panel,#fffdf9) !important; color:var(--paleta-deep,#87402c) !important; box-shadow:none !important; }
+body.desktop-glass .guias-content .paginacion-fija button:is(.active,.activo,[aria-current=page]) { background:var(--paleta-accent,#9d462f) !important; border-color:var(--paleta-accent,#9d462f) !important; color:#fff !important; }
+body.desktop-glass .guias-content .viewer-header { background:var(--paleta-panel,#fffdf9) !important; }
+/* Iconos y enlaces de Inventario: acento compartido, sin modificar insignias de estado. */
+body.desktop-glass :is(.inv-eq-heading-icon,.inv-eq-explorar-icon,.inv-eq-row-icon,.inv-her-heading-icon,.inv-her-explorar-icon,.inv-her-row-icon,.inv-con-heading-icon,.inv-con-explorar-icon,.inv-con-row-icon,.inv-mov-heading-icon,.inv-mov-kpi-icon,.resumen-r-icon,.resumen-r-panel-icon) { background:var(--paleta-soft,#f6e8dc) !important; color:var(--paleta-accent,#9d462f) !important; border-color:var(--paleta-line,#e0cdbb) !important; }
+body.desktop-glass :is(.resumen-r-kpi-link,.resumen-r-kpi-link>span) { color:var(--paleta-deep,#87402c) !important; }
+body.desktop-glass .administracion,body.desktop-glass.administracion dialog h2 { color:var(--paleta-ink,#322a26); }
+body.desktop-glass.administracion dialog h2 svg { color:var(--paleta-accent,#9d462f); }
+body.desktop-glass.administracion :is(.admin-ayuda,.admin-estado) { color:var(--paleta-muted,#64584f); }
+body.desktop-glass :is(.epp-producto-foto,.epp-foto-panel,.epp-grupo,.detail-data-card,.detail-stock-card) { background:var(--paleta-soft,#faf8f4) !important; border-color:var(--paleta-line,#e0d6cb) !important; }
+/* Solo microtransiciones; sin saltos de filas ni animacion continua. */
+body.desktop-glass :is(.inventory-tab,.epp-tab,button.btn,button.admin-btn) { transition-duration:160ms !important; }
+@media(pointer:coarse) { body.desktop-glass :is(.btn,.admin-btn,.inventory-tab,.epp-tab,.modal-close-button,.btn-icon) { min-height:44px !important; } }
+@media(prefers-reduced-motion:reduce) {
+ body.desktop-glass :is(button,dialog,.inventory-modal-card,.epp-modal-tarjeta,.epp-panel-detalle,.pc-editor-details) { transition:none !important; animation:none !important; }
+}

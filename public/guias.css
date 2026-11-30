@@ -1,0 +1,6420 @@
+/* ============================================================
+   SISTEMA DE GUÍAS SUNAT
+   UI / UX REFACTOR
+============================================================ */
+
+/* ============================================================
+   1. TOKENS
+============================================================ */
+
+:root {
+
+    --primary: #0877b9;
+    --primary-hover: #065f94;
+    --primary-dark: #123b56;
+
+    --primary-soft: #e9f5fb;
+    --primary-soft-2: #f3f9fc;
+
+    --success: #168a55;
+    --success-hover: #107044;
+    --success-soft: #eaf7f0;
+
+    --danger: #d83a32;
+    --danger-hover: #b92f29;
+    --danger-soft: #fff0ef;
+
+    --warning: #e8a317;
+    --warning-soft: #fff5c7;
+
+    --bg: #edf2f6;
+
+    --surface: #ffffff;
+    --surface-subtle: #f5f8fa;
+    --surface-hover: #eef5f8;
+
+    --text: #172433;
+    --text-secondary: #526679;
+    --text-muted: #7c91a3;
+
+    --border: #d4e0e8;
+    --border-strong: #b7cbd8;
+
+    --shadow-sm:
+        0 2px 8px rgba(20, 48, 66, .06);
+
+    --shadow:
+        0 8px 26px rgba(20, 48, 66, .09);
+
+    --shadow-lg:
+        0 16px 42px rgba(20, 48, 66, .14);
+
+    --radius-xs: 7px;
+    --radius-sm: 10px;
+    --radius: 14px;
+    --radius-lg: 18px;
+
+    --header-height: 104px;
+
+    --transition:
+        .18s ease;
+}
+
+
+/* ============================================================
+   2. RESET
+============================================================ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+body {
+    min-height: 100vh;
+
+    margin: 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            #f7fafc 0,
+            var(--bg) 260px
+        );
+
+    color: var(--text);
+
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+img {
+    max-width: 100%;
+}
+
+
+/* ============================================================
+   3. SCROLLBAR
+============================================================ */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd6df;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #aebdca;
+}
+
+
+/* ============================================================
+   4. HEADER
+============================================================ */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    min-height: var(--header-height);
+
+    color: #fff;
+
+    background:
+        linear-gradient(
+            110deg,
+            #103b57 0%,
+            #075f91 48%,
+            #087fba 100%
+        );
+
+    border-bottom:
+        1px solid rgba(255,255,255,.12);
+
+    box-shadow:
+        0 5px 20px
+        rgba(10, 55, 82, .22);
+}
+
+.app-header-inner {
+    width: min(1600px, 100%);
+
+    min-height: var(--header-height);
+
+    margin: 0 auto;
+
+    padding:
+        10px
+        24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+}
+
+/* ============================================================
+   MARCA — LOGO HORIZONTAL COMPLETO
+============================================================ */
+
+.app-brand {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+
+.app-brand-horizontal {
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+/* ============================================================
+   CONTENEDOR DEL LOGO
+============================================================ */
+
+.app-brand-logo-horizontal {
+    width:
+        clamp(
+            300px,
+            26vw,
+            390px
+        );
+
+    height: 88px;
+
+    flex:
+        0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    overflow: hidden;
+
+    padding:
+        5px
+        10px;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .35);
+
+    border-radius:
+        16px;
+
+    box-shadow:
+        0 4px 15px
+        rgba(0, 0, 0, .16);
+}
+
+
+/* ============================================================
+   IMAGEN
+============================================================ */
+
+.logo-header-horizontal {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit:
+        contain;
+
+    object-position:
+        center center;
+
+    transform:
+        scale(1.04);
+
+    transform-origin:
+        center center;
+}
+
+
+/* ============================================================
+   INFORMACIÓN JUNTO AL LOGO
+============================================================ */
+
+.app-brand-info {
+    min-width: 150px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    gap: 6px;
+}
+
+
+.app-brand-description {
+    max-width: 290px;
+
+    color:
+        rgba(
+            255,
+            255,
+            255,
+            .92
+        );
+
+    font-size: 13px;
+
+    line-height: 1.35;
+
+    font-weight: 600;
+}
+
+
+.version {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding:
+        5px
+        10px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .28);
+
+    border-radius: 999px;
+
+    background:
+        rgba(255, 255, 255, .14);
+
+    color: #ffffff;
+
+    font-size: 11px;
+
+    line-height: 1;
+
+    font-weight: 800;
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255, 255, 255, .08);
+}
+
+
+.app-header-status {
+    flex: 0 0 auto;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding:
+        9px
+        13px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .22);
+
+    border-radius: 999px;
+
+    background:
+        rgba(0, 0, 0, .15);
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #8cf0b2;
+
+    box-shadow:
+        0 0 0 4px rgba(140, 240, 178, .12);
+}
+
+
+/* ============================================================
+   5. APP SHELL
+============================================================ */
+
+.app-shell {
+    width: min(1600px, 100%);
+
+    margin: 0 auto;
+
+    padding: 18px 22px 24px;
+}
+
+
+/* ============================================================
+   6. ACTION BAR
+============================================================ */
+
+.action-bar {
+    margin-bottom: 16px;
+
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.55fr)
+        minmax(300px, .7fr);
+
+    gap: 12px;
+}
+
+.action-group {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    padding: 15px 17px;
+
+    background: #ffffff;
+
+    border:
+        1px solid
+        #cfdae2;
+
+    border-top:
+        3px solid
+        var(--primary);
+
+    border-radius: var(--radius);
+
+    box-shadow:
+        0 7px 24px
+        rgba(25, 52, 68, .08);
+}
+
+.action-group-info {
+    min-width: 115px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+.action-group-info strong {
+    font-size: 13px;
+    font-weight: 700;
+
+    color: var(--text);
+}
+
+.action-eyebrow,
+.panel-eyebrow,
+.viewer-eyebrow,
+.results-eyebrow {
+    color: #557b94;
+
+    font-size: 9px;
+    line-height: 1.1;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: .9px;
+}
+
+.action-import-controls,
+.action-export-buttons {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+
+/* ============================================================
+   7. BUTTONS
+============================================================ */
+
+.btn {
+    min-height: 39px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 8px 14px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+
+    cursor: pointer;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition),
+        box-shadow var(--transition),
+        transform var(--transition);
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    color: #fff;
+
+    background: var(--primary);
+
+    box-shadow:
+        0 3px 10px rgba(10, 92, 140, .16);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+
+    box-shadow:
+        0 5px 14px rgba(10, 92, 140, .20);
+}
+
+.btn-excel {
+    color: #fff;
+
+    background: var(--success);
+}
+
+.btn-excel:hover:not(:disabled) {
+    background: var(--success-hover);
+}
+
+.btn-pdf {
+    color: #fff;
+
+    background: var(--danger);
+}
+
+.btn-pdf:hover:not(:disabled) {
+    background: var(--danger-hover);
+}
+
+.btn-icon {
+    width: 39px;
+    height: 39px;
+
+    flex: 0 0 39px;
+
+    display: inline-grid;
+    place-items: center;
+
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+
+    background: #fff;
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.btn-icon:hover:not(:disabled) {
+    color: var(--primary);
+
+    border-color: #a8c8da;
+
+    background: var(--primary-soft);
+}
+
+.btn-icon:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   8. FILE UPLOAD
+============================================================ */
+
+.file-wrapper {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.guias-module .xml-selection-block input[type="file"],
+.guias-module #xmlfile {
+    display: none !important;
+}
+
+.btn-file {
+    min-height: 39px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 8px 13px;
+
+    border: 1px dashed #b9c8d5;
+    border-radius: var(--radius-xs);
+
+    background: #f8fafc;
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    transition: var(--transition);
+}
+
+.btn-file:hover {
+    border-color: var(--primary);
+
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.file-name,
+#file-name {
+    max-width: 230px;
+
+    overflow: hidden;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   9. WORKSPACE
+============================================================ */
+
+.workspace {
+    display: grid;
+
+    grid-template-columns:
+        minmax(390px, 440px)
+        minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 14px;
+}
+
+/* ============================================================
+   10. LEFT SEARCH PANEL — COMPACTO
+============================================================ */
+
+.search-panel {
+    height:
+        calc(
+            100vh -
+            var(--header-height) -
+            70px
+        );
+
+    min-height: 620px;
+
+    position: sticky;
+    top: calc(var(--header-height) + 12px);
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    padding: 14px;
+
+    background: #ffffff;
+
+    border:
+        1px solid
+        #cfdae2;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 7px 24px
+        rgba(25, 52, 68, .08);
+}
+
+
+/* ============================================================
+   CABECERA COMPACTA
+============================================================ */
+
+.panel-titlebar {
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+
+    padding:
+        2px 2px
+        12px;
+
+    border-bottom:
+        1px solid
+        #dce6ed;
+}
+
+
+.panel-titlebar-compact {
+    justify-content: flex-start;
+}
+
+
+.panel-title-main {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+}
+
+
+.panel-title-icon {
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0877b9,
+            #065f94
+        );
+
+    color: #ffffff;
+
+    font-size: 15px;
+
+    box-shadow:
+        0 3px 9px
+        rgba(8, 119, 185, .20);
+}
+
+
+.panel-titlebar h2 {
+    margin: 0;
+
+    color:
+        var(--primary-dark);
+
+    font-size: 20px;
+
+    line-height: 1.1;
+
+    font-weight: 800;
+}
+
+
+.panel-title-description {
+    display: block;
+
+    margin-top: 3px;
+
+    color:
+        #71889a;
+
+    font-size: 10px;
+
+    line-height: 1.2;
+}
+
+
+/* ============================================================
+   11. BASIC SEARCH
+============================================================ */
+
+.search-section {
+    flex-shrink: 0;
+}
+
+.search-section-basic {
+    padding: 11px 0 0;
+}
+
+.search-section-heading {
+    margin-bottom: 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.search-section-heading > span {
+    color: #25394a;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.search-section-heading small {
+    color:
+        var(--text-muted);
+
+    font-size: 10px;
+}
+
+.search-toolbar {
+    min-height: 47px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    background: #ffffff;
+
+    border:
+        1.5px solid
+        #cbd9e3;
+
+    border-radius: 10px;
+
+    transition:
+        var(--transition);
+}
+
+.search-toolbar:focus-within {
+    border-color:
+        var(--primary);
+
+    background: #ffffff;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(8,119,185,.11);
+}
+
+.icono-lupa {
+    position: absolute;
+
+    left: 14px;
+
+    display: grid;
+    place-items: center;
+
+    color:
+        var(--text-muted);
+
+    font-size: 15px;
+
+    pointer-events: none;
+}
+
+.search-toolbar input {
+    width: 100%;
+    min-width: 0;
+
+    min-height: 45px;
+
+    padding:
+        10px
+        48px
+        10px
+        40px;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+
+    color:
+        var(--text);
+
+    font-size: 13px;
+}
+
+.search-toolbar input::placeholder {
+    color: #a3b0bf;
+}
+/* ============================================================
+   BOTÓN LIMPIAR BUSCADOR — SOLO ICONO
+============================================================ */
+
+#btn-limpiar {
+    width: 30px;
+    height: 30px;
+
+    position: absolute;
+
+    top: 50%;
+    right: 10px;
+
+    display: none;
+    place-items: center;
+
+    padding: 0;
+
+    transform:
+        translateY(-50%);
+
+    border: 0;
+    border-radius: 0;
+
+    outline: 0;
+
+    background:
+        transparent !important;
+
+    color:
+        #6f8798;
+
+    cursor: pointer;
+
+    font-size: 16px;
+    line-height: 1;
+
+    box-shadow: none;
+
+    transition:
+        color .16s ease,
+        transform .16s ease;
+}
+
+
+#btn-limpiar i {
+    display: block;
+
+    pointer-events: none;
+}
+
+
+/* HOVER */
+
+#btn-limpiar:hover {
+    background:
+        transparent !important;
+
+    color:
+        #174d6b;
+}
+
+
+/* CLICK */
+
+#btn-limpiar:active {
+    background:
+        transparent !important;
+
+    transform:
+        translateY(-50%)
+        scale(.88);
+}
+
+
+/* FOCO POR TECLADO */
+
+#btn-limpiar:focus-visible {
+    background:
+        transparent !important;
+
+    color:
+        var(--primary);
+
+    outline:
+        2px solid
+        rgba(8, 119, 185, .22);
+
+    outline-offset:
+        2px;
+
+    border-radius:
+        4px;
+}
+
+
+/* ============================================================
+   12. SORT
+============================================================ */
+
+.sort-controls {
+    margin-top: 7px;
+
+    align-items: center;
+
+    gap: 7px;
+}
+
+.sort-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: var(--text-secondary);
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.btn-orden {
+    min-height: 30px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    padding: 5px 9px;
+
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    transition: var(--transition);
+}
+
+.btn-orden:hover {
+    color: var(--primary);
+
+    border-color: #b4cedd;
+
+    background: var(--primary-soft);
+}
+
+.btn-orden.activo-asc,
+#orden-toggle-btn.activo-asc {
+    background: var(--success-soft);
+    color: var(--success);
+
+    border-color: #b7dec8;
+}
+
+.btn-orden.activo-desc,
+#orden-toggle-btn.activo-desc {
+    background: var(--danger-soft);
+    color: var(--danger);
+
+    border-color: #ecc1be;
+}
+
+
+/* ============================================================
+   13. DATE FILTER
+============================================================ */
+
+.date-filter {
+    margin-top: 8px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        40px
+        40px;
+
+    align-items: end;
+
+    gap: 7px;
+}
+
+.date-field {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.date-field label {
+    padding-left: 2px;
+
+    color:
+        #657d8f;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .6px;
+}
+
+.date-field input[type="date"] {
+    width: 100%;
+    min-width: 0;
+
+    height: 41px;
+
+    padding:
+        7px
+        9px;
+
+    border:
+        1px solid
+        var(--border);
+
+    border-radius: 8px;
+
+    outline: none;
+
+    background:
+        var(--surface-subtle);
+
+    color:
+        var(--text-secondary);
+
+    font-size: 11px;
+
+    transition:
+        var(--transition);
+}
+
+.date-filter .btn-icon {
+    width: 40px;
+    height: 40px;
+
+    flex-basis: 40px;
+
+    font-size: 13px;
+}
+
+.date-field input[type="date"]:focus {
+    border-color: #82b3ce;
+
+    background: #fff;
+
+    box-shadow:
+        0 0 0 3px rgba(10, 92, 140, .07);
+}
+
+
+/* ============================================================
+   14. ADVANCED SEARCH
+============================================================ */
+
+.advanced-search-wrapper {
+    margin-top: 10px;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #cbdbe5;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 8px
+        rgba(25, 56, 75, .05);
+}
+
+.btn-toggle-avanzada {
+    width: 100%;
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 9px;
+
+    padding:
+        7px
+        10px;
+
+    border: 0;
+
+    background: #edf6fb;
+    color: var(--text);
+
+    cursor: pointer;
+
+    transition:
+        var(--transition);
+}
+
+.btn-toggle-avanzada:hover,
+.btn-toggle-avanzada.activo {
+    background: #dff1fa;
+}
+
+.toggle-left {
+    min-width: 0;
+
+    display: flex !important;
+    align-items: center;
+
+    gap: 9px !important;
+}
+
+.toggle-icon {
+    width: 32px;
+    height: 32px;
+
+    flex: 0 0 32px;
+
+    display: grid !important;
+    place-items: center;
+
+    border-radius: 8px;
+
+    background:
+        var(--primary);
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    box-shadow:
+        0 2px 6px
+        rgba(8,119,185,.20);
+}
+
+.toggle-text {
+    min-width: 0;
+
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+
+    gap: 1px !important;
+}
+
+.toggle-text strong {
+    color:
+        var(--primary-dark);
+
+    font-size: 12px;
+
+    font-weight: 800;
+}
+
+
+.toggle-text small {
+    margin-top: 1px;
+
+    color:
+        var(--text-muted);
+
+    font-size: 9px;
+}
+
+.btn-toggle-avanzada > i {
+    color:
+        var(--text-muted);
+
+    font-size: 12px;
+
+    transition:
+        transform .2s ease;
+}
+
+.btn-toggle-avanzada.activo > i {
+    transform: rotate(180deg);
+}
+
+.panel-busqueda-avanzada {
+    padding: 11px;
+
+    border-top: 1px solid #eaf0f4;
+
+    background: #fff;
+
+    animation:
+        advancedIn .18s ease;
+}
+
+@keyframes advancedIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+.campo-avanzado {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.campo-avanzado-completo {
+    margin-bottom: 9px;
+}
+
+.campo-avanzado label {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: var(--text-secondary);
+
+    font-size: 9px;
+    line-height: 1.2;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.campo-avanzado label i {
+    width: 12px;
+
+    color: var(--primary);
+
+    text-align: center;
+
+    font-size: 9px;
+}
+
+.campo-avanzado input {
+    width: 100%;
+    min-width: 0;
+
+    height: 38px;
+
+    padding: 7px 9px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+
+    outline: 0;
+
+    background: var(--surface-subtle);
+    color: var(--text);
+
+    font-size: 11px;
+
+    transition: var(--transition);
+}
+
+.campo-avanzado input::placeholder {
+    color: #a3b0bf;
+}
+
+.campo-avanzado input:hover {
+    border-color: var(--border-strong);
+}
+
+.campo-avanzado input:focus {
+    border-color: #82b3ce;
+
+    background: #fff;
+
+    box-shadow:
+        0 0 0 3px rgba(10, 92, 140, .07);
+}
+
+.fila-fechas-avanzada {
+    display: grid;
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap: 7px;
+
+    margin-bottom: 10px;
+}
+
+.acciones-busqueda-avanzada {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+
+    gap: 7px;
+}
+
+.acciones-busqueda-avanzada .btn {
+    min-height: 36px;
+
+    font-size: 11px;
+}
+
+.btn-limpiar-avanzado {
+    min-height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+
+    background: #fff;
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    transition: var(--transition);
+}
+
+.btn-limpiar-avanzado:hover {
+    border-color: #efc2bf;
+
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+
+/* ============================================================
+   15. SEARCH SUMMARY
+============================================================ */
+
+.search-summary {
+    margin-top: 8px;
+
+    flex-shrink: 0;
+
+    padding:
+        9px
+        10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f3f9fc,
+            #edf6fa
+        );
+
+    border:
+        1px solid
+        #c8dde8;
+
+    border-radius: 10px;
+}
+
+.search-summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.search-summary-top > div {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    flex: 1;
+}
+
+.search-summary-label {
+    color:
+        #526d80;
+
+    font-size: 11px;
+
+    font-weight: 700;
+}
+
+.search-summary-top strong {
+    color:
+        var(--primary);
+
+    font-size: 14px;
+
+    font-weight: 800;
+}
+
+.search-summary-top > i {
+    margin-left: auto;
+
+    flex-shrink: 0;
+
+    color: #98b6c8;
+
+    font-size: 13px;
+}
+
+.criterios-busqueda-avanzada {
+    margin-top: 6px;
+
+    width: 100%;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 6px;
+
+    overflow: visible;
+
+    padding:
+        1px
+        2px
+        2px;
+}
+
+.criterio-avanzado-chip {
+    max-width: 100%;
+
+    flex:
+        0 1 auto;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding:
+        4px
+        8px;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #cbdde7;
+
+    border-radius: 999px;
+
+    background: #ffffff;
+
+    color:
+        #49677b;
+
+    font-size: 9.5px;
+
+    line-height: 1.2;
+
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+.criterio-avanzado-chip i {
+    color:
+        var(--primary);
+
+    font-size: 9px;
+}
+
+.criterio-avanzado-chip span {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   16. SELECTION TOOLBAR
+============================================================ */
+
+.selection-toolbar {
+    margin-top: 8px;
+
+    flex-shrink: 0;
+
+    padding:
+        8px
+        10px;
+
+    border:
+        1px solid
+        #bcd8e7;
+
+    border-radius: 10px;
+
+    background:
+        #f4fafd;
+
+    box-shadow:
+        0 2px 8px
+        rgba(8,119,185,.07);
+}
+
+.selection-toolbar-top {
+    margin-bottom: 6px;
+
+    min-height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.seleccionar-todas-wrapper {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color:
+        #243d4e;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    font-weight: 750;
+
+    user-select: none;
+}
+
+.seleccionar-todas-wrapper input {
+    width: 17px;
+    height: 17px;
+
+    accent-color:
+        var(--primary);
+
+    cursor: pointer;
+}
+
+.contador-seleccionadas {
+    padding:
+        4px
+        9px;
+
+    border-radius:
+        999px;
+
+    background:
+        var(--primary);
+
+    color:
+        #ffffff;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+.selection-toolbar-actions {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 7px;
+}
+
+.selection-toolbar-actions .btn {
+    width: 100%;
+
+    min-width: 0;
+    min-height: 34px;
+
+    padding:
+        6px
+        8px;
+
+    font-size: 10.5px;
+}
+
+
+/* ============================================================
+   17. RESULTS AREA
+============================================================ */
+
+.results-section {
+    margin-top: 6px;
+
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+.results-header {
+    flex-shrink: 0;
+
+    min-height: 31px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding:
+        3px
+        3px
+        5px;
+
+    border-bottom:
+        1px solid
+        #edf1f5;
+}
+
+.results-eyebrow {
+    color:
+        #55798f;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: .9px;
+}
+
+.results-header > div {
+    display: flex;
+    align-items: baseline;
+
+    gap: 7px;
+}
+
+.results-header strong {
+    color:
+        #233b4d;
+
+    font-size: 14px;
+
+    font-weight: 800;
+}
+
+.results-header > i {
+    color:
+        var(--text-muted);
+
+    font-size: 13px;
+}
+
+.results-container {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    margin-top: 7px;
+
+    padding-right: 3px;
+}
+
+#historial-avanzado {
+    margin-top: 7px;
+}
+
+/* ============================================================
+   MODO RESULTADOS AVANZADOS
+   Prioriza verticalmente el listado de guías
+============================================================ */
+
+.search-panel.modo-resultados-avanzados
+.search-summary {
+
+    margin-top: 6px;
+
+    padding:
+        7px
+        9px
+        6px;
+
+    overflow: hidden;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.search-summary-top {
+
+    min-height: 22px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.criterios-busqueda-avanzada {
+
+    margin-top: 5px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.criterio-avanzado-chip {
+
+    padding:
+        4px
+        7px;
+
+    font-size: 9.5px;
+}
+
+
+/* ============================================================
+   BARRA DE SELECCIÓN COMPACTA
+============================================================ */
+
+.search-panel.modo-resultados-avanzados
+.selection-toolbar {
+
+    margin-top: 6px;
+
+    padding:
+        6px
+        8px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.selection-toolbar-top {
+
+    min-height: 23px;
+
+    margin-bottom: 4px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.seleccionar-todas-wrapper {
+
+    gap: 6px;
+
+    font-size: 10.5px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.seleccionar-todas-wrapper input {
+
+    width: 15px;
+    height: 15px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.contador-seleccionadas {
+
+    padding:
+        3px
+        7px;
+
+    font-size: 9px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.selection-toolbar-actions {
+
+    gap: 6px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.selection-toolbar-actions .btn {
+
+    min-height: 30px;
+
+    padding:
+        5px
+        7px;
+
+    font-size: 9.5px;
+}
+
+
+/* ============================================================
+   LISTADO
+============================================================ */
+
+.search-panel.modo-resultados-avanzados
+.results-section {
+
+    margin-top: 4px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.results-header {
+
+    min-height: 28px;
+
+    padding:
+        2px
+        3px
+        4px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.results-container {
+
+    margin-top: 4px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+#historial-avanzado {
+
+    margin-top: 3px;
+}
+
+
+/* ============================================================
+   18. HISTORIAL TABLE
+============================================================ */
+
+.historial-tabla {
+    width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-size: 13px;
+}
+
+.historial-tabla thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    padding:
+        11px
+        12px;
+
+    background:
+        #dcecf5;
+
+    color:
+        #36566c;
+
+    border-bottom:
+        1px solid
+        #c6d9e4;
+
+    text-align: left;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .5px;
+}
+
+.historial-tabla thead th:first-child {
+    border-radius:
+        7px 0 0 0;
+}
+
+.historial-tabla thead th:last-child {
+    border-radius:
+        0 7px 0 0;
+}
+
+.historial-tabla tbody tr {
+    cursor: pointer;
+}
+
+.historial-tabla td {
+    padding:
+        13px
+        12px;
+
+    border-bottom:
+        1px solid
+        #e2eaf0;
+
+    background: #ffffff;
+
+    vertical-align: middle;
+
+    transition:
+        background .18s ease,
+        color .18s ease,
+        box-shadow .18s ease;
+}
+
+.historial-tabla tbody tr:hover td {
+    background:
+        #eef7fc;
+
+    color:
+        #18394d;
+}
+
+
+.historial-tabla tbody tr:hover .guia-numero {
+    color:
+        #005f91;
+}
+
+
+
+
+
+
+
+
+
+
+.guia-numero {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    color:
+        #006da8;
+
+    font-size:
+        12.5px;
+
+    line-height:
+        1.2;
+
+    font-weight:
+        800;
+
+    white-space:
+        nowrap;
+}
+
+.guia-cliente {
+    position: relative;
+
+    display: -webkit-box;
+
+    overflow: hidden;
+
+    color:
+        #405b6d;
+
+    font-size: 11.5px;
+
+    line-height: 1.4;
+
+    font-weight: 500;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    line-clamp: 2;
+}
+
+.guia-fecha {
+    color:
+        #57758a;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+/* ============================================================
+   19. PAGINATION — NUMERADA
+============================================================ */
+
+.paginacion {
+    margin-top: 10px;
+
+    padding:
+        12px
+        1px
+        1px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    border-top:
+        1px solid
+        #dce6ed;
+}
+
+
+/* ============================================================
+   INFORMACIÓN
+============================================================ */
+
+.paginacion-info {
+    color:
+        #667f91 !important;
+
+    font-size:
+        10.5px !important;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   CONTROLES
+============================================================ */
+
+.paginacion-controls {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+}
+
+
+/* ============================================================
+   FLECHAS
+============================================================ */
+
+.paginacion .btn-icon {
+    width: 34px;
+    height: 34px;
+
+    flex:
+        0 0 34px;
+
+    border:
+        1px solid
+        #cbd9e3;
+
+    border-radius: 8px;
+
+    background:
+        #ffffff;
+
+    color:
+        #52697a;
+
+    font-size: 10px;
+}
+
+
+.paginacion .btn-icon:hover:not(:disabled) {
+    border-color:
+        var(--primary);
+
+    background:
+        #eaf6fc;
+
+    color:
+        var(--primary);
+}
+
+
+.paginacion .btn-icon:disabled {
+    opacity: .35;
+
+    background:
+        #f5f7f9;
+
+    cursor:
+        not-allowed;
+}
+
+.paginacion .btn-icon.cambio-bloque {
+    border-color:
+        var(--primary);
+
+    background:
+        var(--primary-soft);
+
+    color:
+        var(--primary);
+
+    box-shadow:
+        0 0 0 2px
+        rgba(8, 119, 185, .08);
+
+    font-size:
+        11px;
+}
+
+
+/* ============================================================
+   NÚMEROS
+============================================================ */
+
+.pagina-btn {
+    width: 34px;
+    height: 34px;
+
+    flex:
+        0 0 34px;
+
+    display:
+        inline-grid;
+
+    place-items:
+        center;
+
+    padding: 0;
+
+    border:
+        1px solid
+        #cbd9e3;
+
+    border-radius: 8px;
+
+    background:
+        #ffffff;
+
+    color:
+        #40596b;
+
+    cursor: pointer;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+
+.pagina-btn:hover {
+    border-color:
+        var(--primary);
+
+    background:
+        #eaf6fc;
+
+    color:
+        var(--primary);
+
+    transform:
+        translateY(-1px);
+}
+
+
+.pagina-btn.activa {
+    border-color:
+        var(--primary);
+
+    background:
+        var(--primary);
+
+    color:
+        #ffffff;
+
+    box-shadow:
+        0 3px 9px
+        rgba(8, 119, 185, .24);
+}
+
+
+/* ============================================================
+   AJUSTE CUANDO EL PANEL ES ESTRECHO
+============================================================ */
+
+@media (max-width: 520px) {
+
+    .paginacion {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+    }
+
+
+    .paginacion-controls {
+        width: 100%;
+
+        justify-content:
+            center;
+    }
+
+
+    .pagina-btn,
+    .paginacion .btn-icon {
+        width: 32px;
+        height: 32px;
+
+        flex-basis: 32px;
+    }
+
+}
+
+/* ============================================================
+   20. RESULTADOS DE BÚSQUEDA — MAYOR LEGIBILIDAD
+============================================================ */
+
+.search-result-card {
+    margin-bottom: 10px;
+
+    padding: 13px 14px;
+
+    background: #fff;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+
+.search-result-card:hover {
+    border-color: #b8d3e1;
+
+    box-shadow: var(--shadow-sm);
+
+    transform: translateY(-1px);
+}
+
+
+.search-result-card.activa {
+    border-color: #8abbd3 !important;
+
+    background: #f5fbfe !important;
+
+    box-shadow:
+        0 0 0 2px
+        rgba(10, 92, 140, .06) !important;
+}
+
+
+/* CABECERA */
+
+.search-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom: 8px;
+}
+
+
+.search-card-header .numero {
+    color: var(--primary);
+
+    font-size: 14px;
+
+    line-height: 1.3;
+
+    font-weight: 800;
+}
+
+
+.search-card-header .fecha {
+    color: var(--text-muted);
+
+    font-size: 11.5px;
+
+    line-height: 1.35;
+
+    font-weight: 600;
+}
+
+
+/* CLIENTE */
+
+.search-client {
+    margin-bottom: 8px;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 7px;
+
+    color: var(--text);
+
+    font-size: 12.5px;
+
+    line-height: 1.4;
+
+    font-weight: 500;
+}
+
+
+.search-client i {
+    margin-top: 3px;
+
+    color: var(--primary);
+
+    font-size: 11px;
+
+    flex-shrink: 0;
+}
+
+
+/* PRODUCTOS ENCONTRADOS */
+
+.search-items {
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    line-height: 1.45;
+}
+
+
+.search-items strong {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--text);
+
+    font-size: 12.5px;
+
+    font-weight: 800;
+}
+
+
+.item-match {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 7px;
+
+    padding: 4px 0;
+
+    line-height: 1.45;
+}
+
+
+.item-match i {
+    margin-top: 3px;
+
+    color: var(--success);
+
+    font-size: 10px;
+
+    flex-shrink: 0;
+}
+
+
+.item-more {
+    margin-top: 5px;
+
+    padding-left: 18px;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+/* DIRECCIONES */
+
+.search-address {
+    margin-top: 10px;
+
+    padding-top: 9px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 10px;
+
+    border-top: 1px solid #edf1f4;
+}
+
+
+.search-address .addr {
+    min-width: 0;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 6px;
+
+    color: var(--text-secondary);
+
+    font-size: 10.5px;
+
+    line-height: 1.4;
+}
+
+
+.search-address .addr i {
+    margin-top: 3px;
+
+    color: var(--primary);
+
+    font-size: 9px;
+
+    flex-shrink: 0;
+}
+
+
+.search-address .text {
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   21. ADVANCED RESULT CARDS — V2
+============================================================ */
+
+.guia-avanzada-card {
+    margin-bottom: 10px;
+
+    position: relative;
+
+    padding: 13px;
+
+    border:
+        1px solid
+        #cbdbe5;
+
+    border-radius: 11px;
+
+    background:
+        #ffffff;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+
+.guia-avanzada-card:hover {
+    border-color:
+        #87bdd8;
+
+    box-shadow:
+        0 5px 14px
+        rgba(18,77,110,.10);
+
+    transform:
+        translateY(-1px);
+}
+
+
+.guia-avanzada-card.seleccionada {
+    border-color:
+        var(--primary);
+
+    background:
+        #eef8fd;
+
+    box-shadow:
+        0 0 0 2px
+        rgba(8,119,185,.08);
+}
+
+
+.guia-avanzada-selector {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+}
+
+
+.guia-avanzada-selector > input {
+    width: 17px;
+    height: 17px;
+
+    margin-top: 2px;
+
+    flex-shrink: 0;
+
+    accent-color:
+        var(--primary);
+}
+
+
+.guia-avanzada-contenido {
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+.guia-avanzada-header {
+    margin-bottom: 8px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.guia-avanzada-numero {
+    color:
+        #006da8;
+
+    font-size: 14px;
+
+    line-height: 1.25;
+
+    font-weight: 850;
+}
+
+
+.guia-avanzada-fecha {
+    color:
+        #5c778a;
+
+    font-size: 10.5px;
+
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+
+.guia-avanzada-ruta {
+    margin-top: 9px;
+
+    display: grid;
+
+    gap: 6px;
+
+    padding:
+        9px
+        10px;
+
+    border:
+        1px solid
+        #dce6ec;
+
+    border-radius: 8px;
+
+    background:
+        #f7fafc;
+}
+
+
+.guia-avanzada-ruta-item {
+    min-width: 0;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 7px;
+
+    color:
+        #4e697b;
+
+    font-size: 10.5px;
+
+    line-height: 1.4;
+}
+
+
+.guia-avanzada-ruta-item i {
+    width: 12px;
+
+    margin-top: 2px;
+
+    color:
+        var(--primary);
+
+    text-align: center;
+
+    font-size: 9px;
+
+    flex-shrink: 0;
+}
+
+
+.guia-avanzada-ruta-item span {
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   TARJETAS COMPACTAS EN MODO RESULTADOS
+============================================================ */
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-card {
+
+    margin-bottom: 6px;
+
+    padding:
+        8px
+        9px;
+
+    border-radius: 9px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-selector {
+
+    gap: 8px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-selector > input {
+
+    width: 15px;
+    height: 15px;
+
+    margin-top: 1px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-header {
+
+    margin-bottom: 4px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-numero {
+
+    font-size: 13px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-fecha {
+
+    font-size: 9.5px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.search-client {
+
+    margin-bottom: 4px;
+
+    font-size: 9.5px;
+}
+
+
+/* Ruta en una sola fila */
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta {
+
+    margin-top: 4px;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 5px;
+
+    padding:
+        5px
+        7px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta-item {
+
+    gap: 5px;
+
+    font-size: 9px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta-item span {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+/* ============================================================
+   22. MATCHES — V2
+============================================================ */
+
+.coincidencias-avanzadas {
+    margin-top: 9px;
+}
+
+
+.coincidencias-avanzadas-titulo {
+    margin-bottom: 6px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color:
+        #52697a;
+
+    font-size: 10.5px;
+
+    font-weight: 800;
+}
+
+
+.coincidencias-avanzadas-titulo i {
+    color:
+        #c98b00;
+}
+
+
+.item-coincidente-avanzado {
+    margin-top: 5px;
+
+    padding:
+        8px
+        10px;
+
+    border-left:
+        3px solid
+        #dc9800;
+
+    border-radius: 6px;
+
+    background:
+        #fff3bf;
+
+    color:
+        #514312;
+
+    font-size: 11px;
+
+    line-height: 1.45;
+}
+
+
+.item-coincidente-avanzado strong {
+    color:
+        #3f350e;
+
+    font-weight: 800;
+}
+
+
+.item-coincidente-meta {
+    margin-top: 5px;
+
+    display: flex;
+    flex-wrap: wrap;
+
+    gap:
+        5px
+        10px;
+
+    color:
+        #746629;
+
+    font-size: 9.5px;
+
+    font-weight: 600;
+}
+
+/* ============================================================
+   COINCIDENCIA COMPACTA
+============================================================ */
+
+.search-panel.modo-resultados-avanzados
+.coincidencias-avanzadas {
+
+    margin-top: 5px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.coincidencias-avanzadas-titulo {
+
+    margin-bottom: 2px;
+
+    font-size: 9px;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.item-coincidente-avanzado {
+
+    margin-top: 2px;
+
+    padding:
+        5px
+        7px;
+
+    font-size: 9.5px;
+
+    line-height: 1.25;
+}
+
+
+.search-panel.modo-resultados-avanzados
+.item-coincidente-meta {
+
+    margin-top: 2px;
+
+    gap:
+        4px
+        8px;
+
+    font-size: 8.5px;
+}
+
+
+.coincidencias-mas {
+    margin-top: 2px;
+
+    padding-left: 2px;
+
+    font-size: 8.5px;
+}
+
+/* ============================================================
+   23. VIEWER
+============================================================ */
+
+.viewer-panel {
+    min-width: 0;
+}
+
+.viewer-card {
+    min-height:
+        calc(
+            100vh -
+            var(--header-height) -
+            126px
+        );
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border:
+        1px solid
+        #cfdae2;
+
+    border-radius: var(--radius-lg);
+
+    box-shadow:
+        0 7px 24px
+        rgba(25, 52, 68, .08);
+}
+
+.viewer-header {
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    padding: 8px 14px;
+
+    border-bottom: 1px solid #eaf0f4;
+
+    background:
+        linear-gradient(
+            180deg,
+            #fff,
+            #fcfdfe
+        );
+}
+
+.viewer-header-left h2 {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color:
+        var(--primary-dark);
+
+    font-size: 20px;
+
+    font-weight: 800;
+}
+
+.viewer-header-left h2 i {
+    color: var(--primary);
+
+    font-size: 14px;
+}
+
+.viewer-area {
+    min-height: 500px;
+
+    padding: 15px;
+
+    background:
+        #edf2f6;
+}
+
+.viewer-content {
+    min-height: 450px;
+}
+
+
+/* ============================================================
+   24. EMPTY VIEW
+============================================================ */
+
+.empty-view {
+    min-height: 450px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 35px 20px;
+
+    text-align: center;
+}
+
+.empty-view-icon {
+    width: 68px;
+    height: 68px;
+
+    margin-bottom: 15px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid #dfe8ee;
+    border-radius: 20px;
+
+    background: #fff;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.empty-view-icon i {
+    color: #b9c7d2;
+
+    font-size: 27px;
+}
+
+.empty-view h3 {
+    margin: 0 0 6px;
+
+    color: var(--text);
+
+    font-size: 16px;
+}
+
+.empty-view p {
+    max-width: 390px;
+
+    margin: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.empty-view-help {
+    margin-top: 18px;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    gap: 7px;
+}
+
+.empty-view-help span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 5px 8px;
+
+    border: 1px solid #e2e9ee;
+    border-radius: 999px;
+
+    background: #fff;
+    color: var(--text-muted);
+
+    font-size: 9px;
+}
+
+/* ============================================================
+   25. GUIDE VIEW — V2
+============================================================ */
+
+.guia-card {
+    width: 100%;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border:
+        1px solid
+        #cad9e3;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 3px 14px
+        rgba(21, 57, 78, .06);
+}
+
+
+.guia-header {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    border-bottom:
+        2px solid
+        #dbe8ef;
+}
+
+.guia-header h3 {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 9px;
+
+    color:
+        #006a9f;
+
+    font-size: 25px;
+
+    font-weight: 850;
+}
+
+.guia-header h3 small {
+    color:
+        #526f83;
+
+    font-size: 12px;
+
+    font-weight: 650;
+}
+
+
+.guia-meta {
+    margin-bottom: 10px;
+
+    padding: 10px 12px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 8px 12px;
+
+    border:
+        1px solid
+        #cddde7;
+
+    border-radius: 10px;
+
+    background:
+        #f1f7fa;
+}
+
+
+.guia-meta-item {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.guia-meta-item label {
+    color:
+        #55748a;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .5px;
+}
+
+
+.guia-meta-item span {
+    overflow-wrap: anywhere;
+
+    color:
+        #172f40;
+
+    font-size: 13px;
+
+    line-height: 1.35;
+
+    font-weight: 750;
+}
+
+
+.guia-direcciones {
+    margin-bottom: 12px;
+
+    padding: 10px 12px;
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 16px;
+
+    border:
+        1px solid
+        #cddde7;
+
+    border-radius: 10px;
+
+    background:
+        #f7fafc;
+}
+
+
+.direccion-block {
+    min-width: 0;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 8px;
+}
+
+
+.direccion-block .icon {
+    margin-top: 1px;
+
+    color:
+        var(--primary);
+
+    font-size: 14px;
+
+    flex-shrink: 0;
+}
+
+
+.direccion-block .content {
+    min-width: 0;
+}
+
+
+.direccion-block .label {
+    margin-bottom: 4px;
+
+    color:
+        #54748a;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .4px;
+}
+
+
+.direccion-texto {
+    color:
+        #304f63;
+
+    font-size: 12.5px;
+
+    line-height: 1.45;
+
+    font-weight: 550;
+
+    overflow-wrap: anywhere;
+}
+
+
+.guia-items-title {
+    margin:
+        18px 0
+        9px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color:
+        #173f58;
+
+    font-size: 15px;
+
+    font-weight: 800;
+}
+
+
+.guia-items-title i {
+    color:
+        var(--primary);
+}
+
+/* ============================================================
+   26. ITEMS TABLE — V2
+============================================================ */
+
+.tabla-items {
+    width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-size: 13px;
+}
+
+.tabla-items thead th {
+    padding:
+        12px
+        11px;
+
+    background:
+        #d5e9f4;
+
+    color:
+        #234e67;
+
+    border-top:
+        1px solid
+        #bcd5e3;
+
+    border-bottom:
+        1px solid
+        #bcd5e3;
+
+    text-align: left;
+
+    font-size: 10px;
+
+    font-weight: 850;
+
+    text-transform: uppercase;
+
+    letter-spacing: .45px;
+}
+
+
+.tabla-items thead th:first-child {
+    border-left:
+        1px solid
+        #c6d9e4;
+
+    border-radius:
+        7px 0 0 0;
+}
+
+
+.tabla-items thead th:last-child {
+    border-right:
+        1px solid
+        #c6d9e4;
+
+    border-radius:
+        0 7px 0 0;
+}
+
+
+.tabla-items td {
+    padding:
+        13px
+        11px;
+
+    border-bottom:
+        1px solid
+        #dce6ec;
+
+    color:
+        #213c4e;
+
+    vertical-align: middle;
+
+    font-size: 12.5px;
+
+    line-height: 1.45;
+}
+
+
+.tabla-items tbody tr:nth-child(even) td {
+    background:
+        #f7fafc;
+}
+
+
+.tabla-items tbody tr:hover td {
+    background:
+        #eaf5fb;
+}
+
+
+.codigo-bien,
+.tabla-items .codigo-bien {
+    display: inline-block;
+
+    max-width: 100%;
+
+    padding:
+        4px
+        7px;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #bcdceb;
+
+    border-radius: 6px;
+
+    background:
+        #e7f4fa;
+
+    color:
+        #006a9f;
+
+    font-family:
+        Consolas,
+        monospace;
+
+    font-size: 10.5px;
+
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+}
+
+/* ============================================================
+   27. LOADING / EMPTY
+============================================================ */
+
+.loading-state,
+.empty-state,
+.sin-resultados-avanzados {
+    padding: 25px 12px;
+
+    text-align: center;
+
+    color: var(--text-secondary);
+}
+
+.spinner {
+    width: 27px;
+    height: 27px;
+
+    display: inline-block;
+
+    margin-bottom: 8px;
+
+    border: 3px solid #e3eaf0;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+
+    animation:
+        spinner .7s linear infinite;
+}
+
+@keyframes spinner {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+.loading-state p,
+.empty-state p {
+    margin: 5px 0 0;
+
+    font-size: 10px;
+}
+
+.empty-state i,
+.sin-resultados-avanzados i {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #c6d1da;
+
+    font-size: 25px;
+}
+
+.sin-resultados-avanzados strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.sin-resultados-avanzados span {
+    font-size: 9px;
+}
+
+
+/* ============================================================
+   28. MARK
+============================================================ */
+
+mark {
+    padding: 1px 2px;
+
+    border-radius: 2px;
+
+    background: #fff0a6;
+    color: #403812;
+}
+
+
+/* ============================================================
+   29. TOAST
+============================================================ */
+
+.toast {
+    position: fixed;
+
+    top: calc(var(--header-height) + 18px);
+    right: 22px;
+
+    z-index: 99999;
+
+    max-width:
+        min(
+            480px,
+            calc(100vw - 32px)
+        );
+
+    min-height: 52px;
+
+    padding:
+        15px
+        20px;
+
+    display: flex;
+    align-items: center;
+
+    border-radius: 12px;
+
+    color: #fff;
+
+    box-shadow:
+        0 12px 30px
+        rgba(15, 40, 55, .22);
+
+    font-size: 14px;
+    line-height: 1.35;
+
+    font-weight: 700;
+
+    opacity: 0;
+
+    transform:
+        translateY(-12px);
+
+    transition:
+        opacity .25s ease,
+        transform .25s ease;
+}
+
+.toast.show {
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+.toast.success {
+    background: var(--success);
+}
+
+.toast.error {
+    background: var(--danger);
+}
+
+.toast.info {
+    background: var(--primary);
+}
+
+
+/* ============================================================
+   30. CLIENT TOOLTIP
+============================================================ */
+
+.guia-cliente:hover::after {
+    content: attr(title);
+
+    position: absolute;
+
+    left: 0;
+    top: calc(100% + 4px);
+
+    z-index: 1000;
+
+    width: max-content;
+    max-width: 300px;
+
+    padding: 7px 9px;
+
+    border-radius: 6px;
+
+    background: #172033;
+    color: #fff;
+
+    box-shadow: var(--shadow);
+
+    font-size: 9px;
+    font-weight: 500;
+
+    white-space: normal;
+}
+
+
+/* ============================================================
+   31. RESPONSIVE — TABLET
+============================================================ */
+
+@media (max-width: 1100px) {
+
+    .app-header-inner {
+        padding-inline: 18px;
+    }
+
+    .app-shell {
+        padding:
+            14px
+            14px
+            20px;
+    }
+
+    .action-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .search-panel {
+        height: auto;
+        min-height: auto;
+
+        position: static;
+
+        overflow: visible;
+    }
+
+    .results-section {
+        min-height: 300px;
+    }
+
+    .results-container,
+    #historial-avanzado {
+        max-height: 460px;
+    }
+
+    .viewer-card {
+        min-height: 550px;
+    }
+
+}
+
+
+/* ============================================================
+   32. RESPONSIVE — MOBILE
+============================================================ */
+
+@media (max-width: 720px) {
+
+    :root {
+        --header-height: 82px;
+    }
+
+
+    /* Header */
+
+    .app-header-inner {
+        min-height: var(--header-height);
+
+        padding: 8px 12px;
+    }
+
+    .app-brand {
+        gap: 9px;
+    }
+
+    .app-brand-horizontal {
+        width: 100%;
+
+        gap: 10px;
+    }
+
+
+    .app-brand-logo-horizontal {
+        width:
+            min(
+                68vw,
+                340px
+            );
+
+        height:
+            68px;
+
+        flex-shrink: 1;
+
+        padding:
+            4px
+            7px;
+
+        border-radius:
+            10px;
+    }
+
+
+    .logo-header-horizontal {
+        width: 100%;
+        height: 100%;
+
+        object-fit: contain;
+
+        object-position:
+            left center;
+    }
+
+
+    .app-brand-info {
+        min-width: auto;
+
+        gap: 4px;
+    }
+
+
+    .app-brand-description {
+        display: none;
+    }
+
+    .app-header-status {
+        display: none;
+    }
+
+
+    /* Shell */
+
+    .app-shell {
+        padding:
+            10px
+            9px
+            18px;
+    }
+
+
+    /* Actions */
+
+    .action-group {
+        align-items: stretch;
+        flex-direction: column;
+
+        gap: 9px;
+
+        padding: 12px;
+    }
+
+    .action-group-info {
+        min-width: 0;
+    }
+
+    .action-import-controls,
+    .action-export-buttons {
+        width: 100%;
+
+        align-items: stretch;
+    }
+
+    .action-import-controls {
+        flex-direction: column;
+    }
+
+    .action-export-buttons {
+        display: grid;
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+    .file-wrapper {
+        width: 100%;
+
+        align-items: stretch;
+        flex-direction: column;
+
+        gap: 6px;
+    }
+
+    .btn-file,
+    .action-import-controls .btn {
+        width: 100%;
+    }
+
+    .file-name,
+    #file-name {
+        max-width: 100%;
+    }
+
+
+    /* Search panel */
+
+    .search-panel {
+        padding: 12px;
+
+        border-radius: 14px;
+    }
+
+    .panel-title-meta {
+        display: none;
+    }
+
+    .search-section-heading small {
+        display: none;
+    }
+
+
+    /* Dates */
+
+    .date-filter {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            37px
+            37px;
+    }
+
+
+    /* Advanced */
+
+    .fila-fechas-avanzada {
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+
+    /* Results */
+
+    .selection-toolbar-actions {
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+    .search-address {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* Viewer */
+
+    .viewer-header {
+        padding: 11px 12px;
+    }
+
+    .viewer-area {
+        padding: 8px;
+    }
+
+    .guia-card {
+        padding: 11px;
+    }
+
+    .guia-meta {
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+    .guia-direcciones {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* Table */
+
+    .viewer-content {
+        overflow-x: auto;
+    }
+
+    .tabla-items {
+        min-width: 650px;
+    }
+
+}
+
+
+/* ============================================================
+   33. RESPONSIVE — SMALL MOBILE
+============================================================ */
+
+@media (max-width: 460px) {
+
+    .app-brand-logo-horizontal {
+        width:
+            min(
+                70vw,
+                300px
+            );
+
+        height:
+            62px;
+    }
+
+
+    .app-brand-info {
+        flex-shrink: 0;
+    }
+
+
+    .app-brand-info .version {
+        padding:
+            4px
+            7px;
+
+        font-size: 9px;
+    }
+
+    .date-filter {
+        grid-template-columns:
+            1fr
+            1fr;
+
+        align-items: stretch;
+    }
+
+    .date-filter .btn-icon {
+        width: 100%;
+
+        flex-basis: auto;
+    }
+
+    .fila-fechas-avanzada {
+        grid-template-columns: 1fr;
+    }
+
+    .acciones-busqueda-avanzada {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-limpiar-avanzado {
+        width: 100%;
+    }
+
+    .selection-toolbar-top {
+        align-items: center;
+        flex-direction: row;
+    }
+
+    .selection-toolbar-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .guia-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .empty-view-help {
+        flex-direction: column;
+    }
+
+}
+
+
+/* ============================================================
+   34. ACCESSIBILITY
+============================================================ */
+
+button:focus-visible,
+input:focus-visible,
+label:focus-visible {
+    outline:
+        3px solid
+        rgba(10, 92, 140, .18);
+
+    outline-offset: 2px;
+}
+
+
+/* ============================================================
+   35. MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+}
+
+
+/* ============================================================
+   INTELLIALL DESKTOP
+   ADAPTACIÓN DEL MÓDULO GUÍAS
+============================================================ */
+
+
+/* ============================================================
+   COLORES CORPORATIVOS
+============================================================ */
+
+:root {
+    --desktop-sidebar-width: 255px;
+
+    --brand-navy: #0d2945;
+    --brand-navy-2: #12385c;
+
+    --brand-gold: #c7a13a;
+    --brand-gold-dark: #a78324;
+
+    /*
+        Mantenemos los colores internos del sistema SUNAT
+        para no alterar demasiado el diseño original.
+    */
+
+    --desktop-bg: #f3f6f8;
+}
+
+
+/* ============================================================
+   LAYOUT GENERAL ELECTRON
+============================================================ */
+
+html {
+    min-height: 100%;
+}
+
+
+body {
+    min-height: 100vh;
+
+    display: grid;
+
+    grid-template-columns:
+        var(--desktop-sidebar-width)
+        minmax(0, 1fr);
+
+    margin: 0;
+
+    background:
+        var(--desktop-bg);
+
+    overflow-x: hidden;
+}
+
+
+/* ============================================================
+   SIDEBAR INTELLIALL
+============================================================ */
+
+
+
+
+.sidebar {
+    width: var(--desktop-sidebar-width);
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+/* ============================================================
+   ÁREA DERECHA
+============================================================ */
+
+.guias-content {
+    min-width:
+        0;
+
+    width:
+        100%;
+
+    padding:
+        18px
+        18px
+        20px;
+
+    background:
+        var(--desktop-bg);
+}
+
+/* ============================================================
+   CABECERA DEL MÓDULO
+============================================================ */
+
+
+
+
+
+
+.usuario-info {
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   CONTENEDOR DEL SISTEMA DE GUÍAS
+============================================================ */
+
+.guias-module {
+    width:
+        100%;
+
+    min-width:
+        0;
+}
+
+/* ============================================================
+   INTELLIALL DESKTOP — LAYOUT DEFINITIVO DEL MÓDULO GUÍAS
+============================================================ */
+
+
+/* ============================================================
+   EVITAR SCROLL GENERAL
+============================================================ */
+
+body {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.guias-content {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ============================================================
+   BARRA DE ACCIONES — INTELLIALL DESKTOP
+   NUEVA GUÍA + GUÍA ACTUAL
+============================================================ */
+
+.guias-module .action-bar {
+    width: 100%;
+
+    margin-bottom: 12px;
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+
+    justify-content: stretch;
+
+    align-items: stretch;
+
+    gap: 12px;
+}
+
+
+/* ============================================================
+   TARJETAS
+============================================================ */
+
+.guias-module .action-group {
+    min-width: 0;
+
+    min-height: 64px;
+
+    padding: 8px 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid
+        #cfdae2;
+
+    border-top:
+        2px solid
+        var(--primary);
+
+    border-radius:
+        12px;
+
+    box-shadow:
+        0
+        5px
+        16px
+        rgba(
+            25,
+            52,
+            68,
+            .07
+        );
+}
+
+
+/* ============================================================
+   CABECERA INTERNA
+============================================================ */
+
+.guias-module .action-group-heading {
+    flex:
+        0 0 auto;
+
+    min-width:
+        145px;
+}
+
+
+.guias-module .action-group-title {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        9px;
+}
+
+
+.guias-module .action-group-title > div {
+    min-width:
+        0;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        2px;
+}
+
+
+/* ============================================================
+   ICONOS DE LAS TARJETAS
+============================================================ */
+
+.guias-module .action-icon {
+    width:
+        34px;
+
+    height:
+        34px;
+
+    flex:
+        0 0 34px;
+
+    display:
+        grid;
+
+    place-items:
+        center;
+
+    border-radius:
+        9px;
+
+    font-size:
+        14px;
+}
+
+
+.guias-module .action-icon-import {
+    background:
+        var(--primary-soft);
+
+    color:
+        var(--primary);
+}
+
+
+.guias-module .action-icon-current {
+    background:
+        #f4f1e8;
+
+    color:
+        var(--brand-gold-dark);
+}
+
+
+/* ============================================================
+   TEXTOS
+============================================================ */
+
+.guias-module .action-eyebrow {
+    color:
+        #557b94;
+
+    font-size:
+        10px;
+
+    line-height:
+        1.1;
+
+    font-weight:
+        700;
+
+    text-transform:
+        uppercase;
+
+    letter-spacing:
+        .7px;
+}
+
+
+.guias-module .action-group-title strong {
+    color:
+        var(--text);
+
+    font-size:
+        13px;
+
+    line-height:
+        1.2;
+
+    font-weight:
+        600;
+
+    white-space:
+        nowrap;
+}
+
+/* ============================================================
+   NUEVA GUÍA — CONTROLES
+============================================================ */
+
+.guias-module .action-import-controls {
+    flex:
+        1 1 auto;
+
+    min-width:
+        0;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+
+    align-items:
+        center;
+
+    gap: 10px;
+}
+
+
+/* ============================================================
+   SELECCIÓN DE XML
+   Botón arriba + nombre del archivo debajo
+============================================================ */
+
+.guias-module .xml-selection-block {
+    min-width:
+        0;
+
+    justify-self: stretch;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        4px;
+}
+
+
+.guias-module .xml-selection-block .btn-file {
+    width: min(100%, 180px);
+
+    min-height:
+        36px;
+
+    padding:
+        7px
+        12px;
+
+    flex:
+        0 0 auto;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    align-self:
+        center;
+
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+}
+
+
+/* ============================================================
+   NOMBRE DEL XML
+============================================================ */
+
+.guias-module .xml-selection-block .file-name,
+.guias-module .xml-selection-block #file-name {
+    width:
+        180px;
+
+    max-width:
+        180px;
+
+    display:
+        block;
+
+    margin:
+        0 auto;
+
+    overflow:
+        hidden;
+
+    color:
+        var(--text-secondary);
+
+    font-size:
+        11px;
+
+    font-weight:
+        400;
+
+    text-align:
+        center;
+
+    text-overflow:
+        ellipsis;
+
+    white-space:
+        nowrap;
+}
+
+/* ============================================================
+   BOTÓN PROCESAR
+============================================================ */
+
+.guias-module .action-import-controls .btn-primary {
+    min-height:
+        36px;
+
+    padding:
+        7px
+        13px;
+
+    flex:
+        0 0 auto;
+
+    justify-self:
+        end;
+
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+}
+
+/* ============================================================
+   GUÍA ACTUAL
+============================================================ */
+
+.guias-module .action-current {
+    min-width:
+        0;
+}
+
+
+.guias-module .action-current .action-group-heading {
+    min-width: 0;
+}
+
+/* ============================================================
+   NÚMERO DE GUÍA ACTUAL
+============================================================ */
+
+.guias-module .current-guide-number {
+    display:
+        block;
+
+    max-width:
+        155px;
+
+    overflow:
+        hidden;
+
+    color:
+        var(--primary-dark);
+
+    font-size:
+        14px;
+
+    line-height:
+        1.25;
+
+    font-weight:
+        800;
+
+    text-overflow:
+        ellipsis;
+
+    white-space:
+        nowrap;
+}
+
+/* ============================================================
+   CONTENIDO DE GUÍA ACTUAL
+============================================================ */
+
+.guias-module .action-current-content {
+    flex:
+        1 1 auto;
+
+    min-width:
+        0;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        flex-end;
+
+    gap:
+        10px;
+}
+
+
+/* ============================================================
+   ESTADO / NÚMERO DE GUÍA
+============================================================ */
+
+.guias-module .current-guide-info {
+    min-width:
+        0;
+
+    flex:
+        1 1 auto;
+
+    display:
+        flex;
+
+    justify-content:
+        flex-end;
+}
+
+
+.guias-module .current-guide-status {
+    min-width:
+        0;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    gap:
+        6px;
+
+    color:
+        var(--text-secondary);
+
+    font-size:
+        12px;
+
+    font-weight:
+        500;
+}
+
+
+.guias-module .current-guide-status #current-guide-text {
+    max-width:
+        90px;
+
+    overflow:
+        visible;
+
+    text-overflow:
+        clip;
+
+    white-space: nowrap;
+
+    line-height:
+        1.15;
+
+    text-align:
+        left;
+}
+
+
+.guias-module .current-guide-dot {
+    width:
+        7px;
+
+    height:
+        7px;
+
+    flex:
+        0 0 7px;
+
+    border-radius:
+        50%;
+
+    background:
+        #b8c4cd;
+}
+
+
+/* ============================================================
+   BOTONES GUÍA ACTUAL
+============================================================ */
+
+.guias-module .action-current-buttons {
+    flex:
+        0 0 auto;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        7px;
+}
+
+
+/* ACTUALIZAR */
+
+.guias-module .btn-refresh-guides {
+    width:
+        36px;
+
+    height:
+        36px;
+
+    min-height:
+        36px;
+
+    padding:
+        0;
+
+    display:
+        grid;
+
+    place-items:
+        center;
+
+    border:
+        1px solid
+        var(--border);
+
+    border-radius:
+        8px;
+
+    background:
+        #ffffff;
+
+    color:
+        var(--text-secondary);
+
+    box-shadow:
+        none;
+}
+
+
+.guias-module .btn-refresh-guides:hover {
+    border-color:
+        #a8c8da;
+
+    background:
+        var(--primary-soft);
+
+    color:
+        var(--primary);
+}
+
+
+/* PDF */
+
+.guias-module .action-current .btn-pdf {
+    min-width:
+        72px;
+
+    min-height:
+        36px;
+
+    padding:
+        7px
+        12px;
+
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+}
+
+
+/* ============================================================
+   RESPONSIVE DESKTOP
+============================================================ */
+
+@media (max-width: 1350px) {
+
+    .guias-module .action-bar {
+        grid-template-columns: minmax(0, 1.25fr) minmax(310px, 1fr);
+
+        gap:
+            10px;
+    }
+
+
+    .guias-module .action-group-heading {
+        min-width:
+            125px;
+    }
+
+
+    .guias-module .action-icon {
+        width:
+            30px;
+
+        height:
+            30px;
+
+        flex-basis:
+            30px;
+    }
+
+
+    .guias-module .xml-selection-block .file-name,
+    .guias-module .xml-selection-block #file-name {
+        width:
+            150px;
+
+        max-width:
+            150px;
+    }
+
+
+    .guias-module
+    .current-guide-status
+    #current-guide-text {
+        max-width:
+            105px;
+    }
+
+}
+
+
+/* ============================================================
+   VENTANA MÁS ESTRECHA
+============================================================ */
+
+@media (max-width: 1120px) {
+
+    .guias-module .action-bar {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .guias-module .action-group {
+        width:
+            100%;
+    }
+
+}
+
+
+/* ============================================================
+   WORKSPACE
+============================================================ */
+
+.guias-module .workspace {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(
+            380px,
+            400px
+        )
+        minmax(
+            0,
+            1fr
+        );
+
+    gap: 12px;
+
+    align-items: stretch;
+}
+
+
+/* ============================================================
+   ALTURA DE PANELES
+============================================================ */
+
+.guias-module .search-panel,
+.guias-module .viewer-panel {
+    height:
+        calc(
+            100vh -
+            195px
+        );
+
+    min-height:
+        0;
+}
+
+
+/* ============================================================
+   EXPLORAR GUÍAS
+============================================================ */
+
+.guias-module .search-panel {
+    position: relative;
+
+    top: auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 11px;
+
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   CABECERA EXPLORAR
+============================================================ */
+
+.guias-module .panel-titlebar {
+    padding:
+        1px
+        1px
+        8px;
+}
+
+
+.guias-module .panel-title-main {
+    gap: 9px;
+}
+
+
+.guias-module .panel-title-icon {
+    width: 34px;
+    height: 34px;
+
+    flex:
+        0 0 34px;
+
+    font-size: 14px;
+}
+
+
+.guias-module .panel-title-description {
+    margin-top: 2px;
+
+}
+
+
+/* ============================================================
+   BUSCADOR PRINCIPAL
+============================================================ */
+
+.guias-module .search-section-basic {
+    padding-top: 8px;
+}
+
+
+.guias-module .search-toolbar {
+    min-height: 40px;
+}
+
+
+.guias-module .search-toolbar input {
+    min-height: 38px;
+
+    padding:
+        7px
+        42px
+        7px
+        38px;
+
+}
+
+
+/* ============================================================
+   FECHAS
+============================================================ */
+
+.guias-module .date-filter {
+    margin-top: 6px;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        35px
+        35px;
+
+    gap: 6px;
+}
+
+
+.guias-module .date-field {
+    gap: 3px;
+}
+
+
+.guias-module .date-field input[type="date"] {
+    height: 36px;
+
+    padding:
+        5px
+        7px;
+
+}
+
+
+.guias-module .date-filter .btn-icon {
+    width: 35px;
+    height: 35px;
+
+    flex:
+        0 0 35px;
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   BÚSQUEDA AVANZADA — BOTÓN
+============================================================ */
+
+.guias-module .advanced-search-wrapper {
+    position: relative;
+
+    z-index: 100;
+
+    margin-top: 7px;
+
+    flex-shrink: 0;
+
+    overflow: visible;
+}
+
+
+.guias-module .btn-toggle-avanzada {
+    min-height: 39px;
+
+    padding:
+        5px
+        8px;
+}
+
+
+.guias-module .toggle-left {
+    gap: 7px !important;
+}
+
+
+.guias-module .toggle-icon {
+    width: 27px;
+    height: 27px;
+
+    flex:
+        0 0 27px;
+
+    font-size: 11px;
+}
+
+/* ============================================================
+   BÚSQUEDA AVANZADA — PANEL FLOTANTE
+============================================================ */
+
+.guias-module .panel-busqueda-avanzada {
+    position: absolute;
+
+    top:
+        calc(
+            100% +
+            5px
+        );
+
+    left: 0;
+    right: 0;
+
+    z-index: 500;
+
+    max-height:
+        calc(
+            100vh -
+            320px
+        );
+
+    overflow-y: auto;
+
+    padding: 10px;
+
+    border:
+        1px solid
+        #bdd2df;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0
+        14px
+        35px
+        rgba(
+            15,
+            48,
+            69,
+            .20
+        );
+}
+
+
+/* Campos avanzados */
+
+.guias-module .campo-avanzado {
+    gap: 3px;
+}
+
+
+.guias-module .campo-avanzado-completo {
+    margin-bottom: 7px;
+}
+
+
+.guias-module .campo-avanzado input {
+    height: 34px;
+
+    padding:
+        5px
+        8px;
+
+}
+
+
+.guias-module .fila-fechas-avanzada {
+    gap: 6px;
+
+    margin-bottom: 7px;
+}
+
+
+.guias-module .acciones-busqueda-avanzada {
+    gap: 6px;
+}
+
+
+/* ============================================================
+   RESULTADOS / LISTADO
+============================================================ */
+
+.guias-module .results-section {
+    flex:
+        1 1 auto;
+
+    min-height: 0;
+
+    margin-top: 5px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+
+.guias-module .results-header {
+    min-height: 27px;
+
+    padding:
+        2px
+        2px
+        4px;
+}
+
+/* ============================================================
+   ÁREA CON SCROLL DEL LISTADO
+============================================================ */
+
+.guias-module .results-scroll-area {
+    flex:
+        1 1 auto;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+    margin-top: 4px;
+
+    padding-right: 3px;
+}
+
+
+.guias-module .results-scroll-area .results-container {
+    margin-top: 0;
+
+    padding-right: 0;
+
+    overflow: visible;
+}
+
+
+/* ============================================================
+   TABLA DE GUÍAS MÁS COMPACTA
+============================================================ */
+
+.guias-module .historial-tabla {
+    width: 100%;
+
+    table-layout: fixed;
+}
+
+
+.guias-module .historial-tabla th:nth-child(1),
+.guias-module .historial-tabla td:nth-child(1) {
+    width: 31%;
+}
+
+
+.guias-module .historial-tabla th:nth-child(2),
+.guias-module .historial-tabla td:nth-child(2) {
+    width: 43%;
+}
+
+
+.guias-module .historial-tabla th:nth-child(3),
+.guias-module .historial-tabla td:nth-child(3) {
+    width: 26%;
+}
+
+
+.guias-module .historial-tabla thead th {
+    padding:
+        8px
+        7px;
+
+}
+
+
+.guias-module .historial-tabla td {
+    padding:
+        8px
+        7px;
+}
+
+
+.guias-module .guia-numero {
+
+    white-space: nowrap;
+}
+
+
+.guias-module .guia-cliente {
+
+    line-height: 1.25;
+}
+
+
+/* ============================================================
+   PAGINACIÓN SIEMPRE ABAJO
+============================================================ */
+
+.guias-module .paginacion-fija {
+    flex:
+        0 0 auto;
+
+    width: 100%;
+
+    margin-top: 4px;
+
+    padding:
+        6px
+        0
+        0;
+
+    border-top:
+        1px solid
+        #dce6ed;
+
+    background: #ffffff;
+}
+
+
+.guias-module .paginacion {
+    width: 100%;
+
+    margin: 0;
+
+    padding: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 5px;
+
+    border: 0;
+}
+
+
+.guias-module .paginacion-info {
+    flex:
+        0 0 auto;
+
+    white-space: nowrap;
+}
+
+
+.guias-module .paginacion-controls {
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 3px;
+}
+
+
+.guias-module .pagina-btn,
+.guias-module .paginacion .btn-icon {
+    width: 28px;
+    height: 28px;
+
+    flex:
+        0 0 28px;
+
+    border-radius: 7px;
+
+}
+
+
+/* ============================================================
+   VISOR DE GUÍA
+============================================================ */
+
+.guias-module .viewer-panel {
+    min-width: 0;
+}
+
+
+.guias-module .viewer-card {
+    width: 100%;
+
+    height: 100%;
+
+    min-height: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+
+.guias-module .viewer-header {
+    flex:
+        0 0 auto;
+}
+
+
+.guias-module .viewer-area {
+    flex:
+        1 1 auto;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+    padding: 6px;
+
+    background: #edf2f6;
+}
+
+
+.guias-module .viewer-content {
+    width: 100%;
+
+    min-height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.guias-module .guia-card {
+    width: 100%;
+
+    min-height: 100%;
+
+    max-width: none;
+
+    margin: 0;
+
+    padding: 14px;
+
+    box-sizing: border-box;
+}
+
+
+.guias-module .empty-view {
+    flex:
+        1 1 auto;
+
+    min-height: 100%;
+}
+
+
+.guias-module .tabla-items {
+    width: 100%;
+}
+
+
+/* ============================================================
+   TOAST
+============================================================ */
+
+.toast {
+    top: 22px;
+    right: 22px;
+}
+
+
+/* ============================================================
+   DESKTOP MÁS ESTRECHO
+============================================================ */
+
+@media (max-width: 1350px) {
+
+    :root {
+        --desktop-sidebar-width: 235px;
+    }
+
+
+    .sidebar {
+        padding:
+            16px
+            12px;
+    }
+
+
+    .sidebar-logo {
+        width: 180px;
+    }
+
+
+    .guias-content {
+        padding:
+            16px
+            14px
+            18px;
+    }
+
+
+    .guias-module .workspace {
+        grid-template-columns:
+            350px
+            minmax(
+                0,
+                1fr
+            );
+    }
+
+
+    .guias-module .file-name,
+    .guias-module #file-name {
+        max-width: 130px;
+    }
+
+}
+
+
+/* ============================================================
+   VENTANAS PEQUEÑAS
+============================================================ */
+
+@media (max-width: 1120px) {
+
+    body {
+        grid-template-columns:
+            230px
+            minmax(
+                0,
+                1fr
+            );
+    }
+
+
+    .sidebar {
+        width: 230px;
+    }
+
+
+    .sidebar-logo {
+        width: 175px;
+    }
+
+
+    .guias-module .workspace {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .guias-module .search-panel,
+    .guias-module .viewer-panel {
+        height: auto;
+
+        min-height: 550px;
+    }
+
+
+    .guias-module .action-bar {
+        grid-template-columns:
+            1fr;
+    }
+
+}
+
+@media (min-width: 1000px) and (max-width: 1120px) {
+    .guias-module .workspace {
+        grid-template-columns: 328px minmax(0, 1fr);
+    }
+
+    .guias-module .search-panel,
+    .guias-module .viewer-panel {
+        height: calc(100vh - 240px);
+        min-height: 360px;
+    }
+
+    .guias-module .guia-meta {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .guias-module .tabla-items {
+        table-layout: fixed;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ============================================================
+   INTELLIALL DESKTOP
+   TIPOGRAFÍA UNIFICADA CON DASHBOARD
+============================================================ */
+
+
+
+/* ============================================================
+   BARRA IMPORTAR XML / PDF
+============================================================ */
+
+.guias-module .action-eyebrow {
+    font-size:
+        10px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .action-group-info strong {
+    font-size:
+        13px;
+
+    font-weight:
+        600;
+
+    line-height:
+        1.2;
+}
+
+
+.guias-module .action-bar .btn,
+.guias-module .action-bar .btn-file {
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+}
+
+
+.guias-module .file-name,
+.guias-module #file-name {
+    font-size:
+        12px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   EXPLORAR GUÍAS
+============================================================ */
+
+.guias-module .panel-titlebar h2 {
+    font-size:
+        20px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .panel-title-description {
+    font-size:
+        11px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   BUSCADOR
+============================================================ */
+
+.guias-module .search-toolbar input {
+    font-size:
+        14px;
+
+    font-weight:
+        400;
+}
+
+
+.guias-module .search-toolbar input::placeholder {
+    font-size:
+        14px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   FILTROS DE FECHA
+============================================================ */
+
+.guias-module .date-field label {
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .date-field input[type="date"] {
+    font-size:
+        12.5px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   BÚSQUEDA AVANZADA
+============================================================ */
+
+.guias-module .toggle-text strong {
+    font-size:
+        13.5px;
+
+    font-weight:
+        600;
+}
+
+
+.guias-module .toggle-text small {
+    font-size:
+        11px;
+
+    font-weight:
+        400;
+}
+
+
+.guias-module .campo-avanzado label {
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+}
+
+
+.guias-module .campo-avanzado input {
+    font-size:
+        12px;
+
+    font-weight:
+        400;
+}
+
+
+.guias-module .acciones-busqueda-avanzada .btn,
+.guias-module .btn-limpiar-avanzado {
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+}
+
+
+/* ============================================================
+   ENCABEZADO LISTADO
+============================================================ */
+
+.guias-module .results-eyebrow {
+    font-size:
+        10px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .results-header strong {
+    font-size:
+        14px;
+
+    font-weight:
+        600;
+}
+
+
+/* ============================================================
+   TABLA LISTADO DE GUÍAS
+============================================================ */
+
+.guias-module .historial-tabla {
+    font-size:
+        12px;
+}
+
+
+.guias-module .historial-tabla thead th {
+    font-size:
+        10.5px;
+
+    font-weight:
+        600;
+
+    letter-spacing:
+        .3px;
+}
+
+
+/* ============================================================
+   NÚMERO DE GUÍA
+   ÚNICO DATO QUE QUEREMOS RESALTAR
+============================================================ */
+
+.guias-module .guia-numero {
+    font-size:
+        13px;
+
+    font-weight:
+        800;
+
+    color:
+        #006da8;
+
+    white-space:
+        nowrap;
+}
+
+
+/* ============================================================
+   CLIENTE
+   Texto normal
+============================================================ */
+
+.guias-module .guia-cliente {
+    font-size:
+        12px;
+
+    line-height:
+        1.35;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   FECHA
+   Texto normal
+============================================================ */
+
+.guias-module .guia-fecha {
+    font-size:
+        12px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   FILA SELECCIONADA
+   Solo el número continúa destacado
+============================================================ */
+
+.guias-module
+.historial-tabla
+tr.fila-activa
+.guia-numero {
+    font-weight:
+        800;
+}
+
+
+.guias-module
+.historial-tabla
+tr.fila-activa
+.guia-cliente {
+    font-weight:
+        400;
+}
+
+
+.guias-module
+.historial-tabla
+tr.fila-activa
+.guia-fecha {
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   PAGINACIÓN
+============================================================ */
+
+.guias-module .paginacion-info {
+    font-size:
+        11px !important;
+
+    font-weight:
+        400;
+}
+
+
+.guias-module .pagina-btn,
+.guias-module .paginacion .btn-icon {
+    font-size:
+        11px;
+
+    font-weight:
+        500;
+}
+
+
+/* ============================================================
+   CABECERA VISTA DE GUÍA
+============================================================ */
+
+.guias-module .viewer-eyebrow {
+    font-size:
+        10px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .viewer-header-left h2 {
+    font-size: 16px;
+
+    font-weight:
+        700;
+}
+
+
+
+/* ============================================================
+   NÚMERO DE GUÍA ABIERTA
+============================================================ */
+
+.guias-module .guia-header h3 {
+    font-size: 22px;
+
+    font-weight:
+        800;
+}
+
+
+.guias-module .guia-header h3 small {
+    font-size:
+        13px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   DATOS GENERALES
+============================================================ */
+
+.guias-module .guia-meta-item label,
+.guias-module .direccion-block .label {
+    font-size:
+        10px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .guia-meta-item span {
+    font-size:
+        13px;
+
+    font-weight:
+        500;
+}
+
+
+.guias-module .direccion-texto {
+    font-size:
+        13px;
+
+    font-weight:
+        400;
+}
+
+
+/* ============================================================
+   ÍTEMS
+============================================================ */
+
+.guias-module .guia-items-title {
+    font-size:
+        16px;
+
+    font-weight:
+        700;
+}
+
+
+.guias-module .tabla-items thead th {
+    font-size:
+        10.5px;
+
+    font-weight:
+        600;
+}
+
+
+.guias-module .tabla-items td {
+    font-size:
+        13px;
+
+    font-weight:
+        400;
+
+    line-height:
+        1.45;
+}
+
+
+.guias-module .codigo-bien {
+    font-size:
+        11px;
+}
+
+/* ============================================================
+   INTELLIALL DESKTOP
+   LEGIBILIDAD — RESULTADOS DE BÚSQUEDA AVANZADA
+============================================================ */
+
+
+/* ============================================================
+   RESUMEN
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.search-summary-label {
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.search-summary-top strong {
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+
+/* ============================================================
+   CRITERIOS
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.criterio-avanzado-chip {
+    padding:
+        5px
+        9px;
+
+    font-size: 11px;
+    line-height: 1.3;
+
+    font-weight: 700;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.criterio-avanzado-chip i {
+    font-size: 10px;
+}
+
+
+/* ============================================================
+   SELECCIONAR TODAS
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.seleccionar-todas-wrapper {
+    gap: 7px;
+
+    font-size: 12.5px;
+    line-height: 1.3;
+
+    font-weight: 700;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.seleccionar-todas-wrapper input {
+    width: 18px;
+    height: 18px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.contador-seleccionadas {
+    padding:
+        4px
+        8px;
+
+    font-size: 10.5px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.selection-toolbar-actions .btn {
+    min-height: 36px;
+
+    padding:
+        7px
+        10px;
+
+    font-size: 11.5px;
+}
+
+
+/* ============================================================
+   LISTADO
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.results-eyebrow {
+    font-size: 11px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.results-header strong {
+    font-size: 15px;
+}
+
+
+/* ============================================================
+   TARJETA
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-card {
+    margin-bottom: 9px;
+
+    padding:
+        11px
+        12px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-selector {
+    gap: 9px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-selector > input {
+    width: 17px;
+    height: 17px;
+
+    margin-top: 2px;
+}
+
+
+/* ============================================================
+   NÚMERO / FECHA
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-numero {
+    font-size: 14.5px;
+
+    line-height: 1.35;
+
+    font-weight: 850;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-fecha {
+    font-size: 11.5px;
+
+    line-height: 1.35;
+
+    font-weight: 650;
+}
+
+
+/* ============================================================
+   CLIENTE
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.search-client {
+    margin-bottom: 6px;
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    font-weight: 500;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.search-client i {
+    margin-top: 3px;
+
+    font-size: 10.5px;
+}
+
+
+/* ============================================================
+   RUTA
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta {
+    margin-top: 7px;
+
+    gap: 8px;
+
+    padding:
+        7px
+        9px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta-item {
+    gap: 6px;
+
+    font-size: 10.5px;
+    line-height: 1.4;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.guia-avanzada-ruta-item i {
+    font-size: 9.5px;
+}
+
+
+/* ============================================================
+   COINCIDENCIAS
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.coincidencias-avanzadas {
+    margin-top: 8px;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.coincidencias-avanzadas-titulo {
+    margin-bottom: 5px;
+
+    font-size: 11.5px;
+    line-height: 1.3;
+
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   PRODUCTO
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.item-coincidente-avanzado {
+    margin-top: 4px;
+
+    padding:
+        8px
+        10px;
+
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.item-coincidente-avanzado strong {
+    font-size: 12px;
+    line-height: 1.45;
+
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   CANTIDAD / UNIDAD
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.item-coincidente-meta {
+    margin-top: 4px;
+
+    gap:
+        5px
+        10px;
+
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+
+/* ============================================================
+   COINCIDENCIAS ADICIONALES
+============================================================ */
+
+.guias-module
+.search-panel.modo-resultados-avanzados
+.coincidencias-mas {
+    margin-top: 4px;
+
+    padding-left: 2px;
+
+    font-size: 10.5px;
+    line-height: 1.35;
+
+    font-weight: 600;
+}
+/* Tabla de ítems del visor de Guías */
+#salida .tabla-items th:nth-child(1) { width: 8%; }
+#salida .tabla-items th:nth-child(2) { width: 18%; }
+#salida .tabla-items th:nth-child(3) { width: 48%; }
+#salida .tabla-items th:nth-child(4) { width: 12%; }
+#salida .tabla-items th:nth-child(5) { width: 14%; }
+
+#salida .tabla-items tbody tr:nth-child(odd) { background: #fff; }
+#salida .tabla-items tbody tr:nth-child(even) { background: #f9fafb; }
+
+#salida .tabla-items .guia-item-centrado {
+    text-align: center;
+}
+
+#salida .tabla-items .guia-items-vacio {
+    color: #999;
+    padding: 20px;
+    text-align: center;
+}
+
+
+#paginacion-guias[hidden],
+.tabla-items tr[hidden] {
+    display: none !important;
+}
+
+.resumen-busqueda-guias {
+    margin: 0 0 8px;
+    color: var(--text-muted, #53657a);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.search-items > strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.search-card-header .numero .ui-icon {
+    vertical-align: text-bottom;
+}
+
+.guia-bienes-busqueda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--paleta-line, #d3dfea);
+    border-radius: 8px;
+    color: var(--text, #173550);
+    background: var(--paleta-soft, #edf4fa);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.guia-bienes-busqueda .btn-orden {
+    min-height: 36px;
+    font-size: 0.875rem;
+    white-space: normal;
+}
+
+.tabla-items mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    color: #312200;
+    background: #ffed9d;
+}
+
+@media (pointer: coarse) {
+    .guia-bienes-busqueda .btn-orden { min-height: 44px; }
+}

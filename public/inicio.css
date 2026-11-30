@@ -1,0 +1,139 @@
+.inicio-sistema {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: #153b60;
+    opacity: 1;
+    transition: opacity 260ms ease;
+    font-family: "Segoe UI", sans-serif;
+}
+.inicio-sistema-contenido {
+    width: min(380px, calc(100vw - 36px));
+    text-align: center;
+}
+.inicio-sistema-logo {
+    display: block;
+    width: min(305px, 100%);
+    height: auto;
+    margin: 0 auto 14px;
+}
+.inicio-sistema-animacion {
+    --duracion-inicio: 3.6s;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(244px, 100%);
+    height: 152px;
+    margin: auto;
+}
+.inicio-ventana {
+    position: relative;
+    width: min(174px, 100%);
+    height: 114px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 2px solid #6087ac;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 22px rgb(21 59 96 / 7%);
+}
+.inicio-ventana-barra {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 19px;
+    padding-inline-start: 10px;
+    border-bottom: 1px solid #a8c1d8;
+    background: #e8f1f9;
+}
+.inicio-ventana-barra i {
+    width: 5px;
+    height: 5px;
+    border: 1px solid #658bab;
+    border-radius: 50%;
+}
+.inicio-insignia {
+    position: absolute;
+    left: 50%;
+    top: 57%;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: #245d94;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: .09em;
+    transform: translate(-50%, -50%);
+}
+.inicio-validada { background: #14656d; opacity: 0; }
+.inicio-validada::before {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 22px;
+    border: solid #fff;
+    border-width: 0 4px 4px 0;
+    transform: translateY(-3px) rotate(45deg);
+}
+.inicio-ventana-escaneo {
+    position: absolute;
+    z-index: 1;
+    inset: 41% 21% auto;
+    height: 2px;
+    border-radius: 2px;
+    background: #8cd5f4;
+    box-shadow: 0 0 8px #57b9e8;
+    opacity: 0;
+}
+
+.inicio-sistema.reproduciendo .inicio-ventana { animation: inicio-ventana-entrada var(--duracion-inicio) ease-out both; }
+.inicio-sistema.reproduciendo .inicio-documento-xml { animation: inicio-ventana-xml var(--duracion-inicio) ease-in-out both; }
+.inicio-sistema.reproduciendo .inicio-validada { animation: inicio-ventana-validada var(--duracion-inicio) ease-in-out both; }
+.inicio-sistema.reproduciendo .inicio-ventana-escaneo { animation: inicio-ventana-escanear var(--duracion-inicio) ease-in-out both; }
+
+@keyframes inicio-ventana-entrada {
+    from { transform: translateY(6px); opacity: .5; }
+    16%, to { transform: none; opacity: 1; }
+}
+@keyframes inicio-ventana-xml {
+    0% { opacity: 0; transform: translate(-50%, -55%) rotate(-16deg) scale(.75); }
+    16%, 55% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+    68%, 100% { opacity: 0; transform: translate(-50%, -50%) rotate(8deg) scale(.86); }
+}
+@keyframes inicio-ventana-validada {
+    0%, 55% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(.77); }
+    72%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes inicio-ventana-escanear {
+    0%, 26% { transform: translateY(0); opacity: 0; }
+    32% { opacity: 1; }
+    55% { transform: translateY(42px); opacity: 1; }
+    60%, 100% { transform: translateY(42px); opacity: 0; }
+}
+.inicio-sistema.saliendo { opacity: 0; }
+.inicio-sistema[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-sistema { transition: none; }
+    .inicio-sistema.reproduciendo .inicio-ventana {
+        animation: inicio-ventana-fija var(--duracion-inicio) linear both !important;
+    }
+    .inicio-sistema.reproduciendo .inicio-documento-xml {
+        animation: inicio-xml-fijo var(--duracion-inicio) linear both !important;
+    }
+    .inicio-sistema.reproduciendo .inicio-validada {
+        animation: inicio-confirmacion-fija var(--duracion-inicio) linear both !important;
+    }
+    .inicio-sistema.reproduciendo .inicio-ventana-escaneo {
+        animation: inicio-ventana-escanear var(--duracion-inicio) ease-in-out both !important;
+    }
+    @keyframes inicio-ventana-fija { from, to { opacity: 1; } }
+    @keyframes inicio-xml-fijo { 0%, 55% { opacity: 1; } 68%, 100% { opacity: 0; } }
+    @keyframes inicio-confirmacion-fija { 0%, 55% { opacity: 0; } 72%, 100% { opacity: 1; } }
+}

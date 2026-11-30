@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+    <script src="../assets/glass-paleta.js"></script>
+
+    <meta charset="UTF-8">
+    <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+                 script-src 'self';
+                 style-src 'self' 'unsafe-inline';
+                 font-src 'self';
+                 img-src 'self' data: blob:;
+                 connect-src 'self' https://guias-xml-html.vercel.app;
+                 object-src 'none';
+                 base-uri 'none';"
+    >
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Guías | IntelliAll Desktop
+    </title>
+
+
+    <!-- =====================================================
+         ESTILOS DEL MÓDULO
+    ====================================================== -->
+
+    <link rel="stylesheet" href="../assets/desktop-base.css">
+    <link
+        rel="stylesheet"
+        href="guias.css"
+    >
+
+
+    <!-- =====================================================
+         ICONOS
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="../assets/vendor/fontawesome/css/all.min.css"
+    >
+
+
+    <!-- =====================================================
+         LIBRERÍAS DE EXPORTACIÓN
+    ====================================================== -->
+
+    <script
+        src="../assets/vendor/html2canvas.min.js"
+        defer
+    ></script>
+
+    <script
+        src="../assets/vendor/jspdf.umd.min.js"
+        defer
+    ></script>
+
+
+    <!-- =====================================================
+         JAVASCRIPT DEL MÓDULO
+    ====================================================== -->
+
+    <script
+        src="guias.js"
+        defer
+    ></script>
+
+    <link rel="stylesheet" href="../assets/desktop-corporativo.css">
+    <link rel="stylesheet" href="../assets/desktop-panel.css">
+    <link rel="stylesheet" href="../assets/desktop-shell.css">
+    <link rel="stylesheet" href="../assets/desktop-adminty.css">
+    <link rel="stylesheet" href="../assets/desktop-glass.css">
+    <script src="../assets/desktop-menu.js"></script>
+    <link rel="stylesheet" href="../assets/desktop-glass-controls.css">
+<link rel="stylesheet" href="guias-interfaz.css">
+    <link rel="stylesheet" href="../assets/glass-paleta.css">
+    <link rel="stylesheet" href="../assets/transicion-modulos.css">
+</head>
+
+
+<body class="desktop-corporativo desktop-shell shell-grid desktop-light admin-reference desktop-glass">
+
+
+    <!-- =====================================================
+         SIDEBAR INTELLIALL DESKTOP
+    ====================================================== -->
+
+    <aside class="sidebar desktop-sidebar">
+
+        <div class="sidebar-brand desktop-sidebar-brand">
+
+            <img
+                src="../assets/logo-intelliall-original.jpeg"
+                alt="IntelliAll SRL"
+                class="sidebar-logo desktop-sidebar-logo"
+            >
+
+        </div>
+
+
+        <nav class="desktop-sidebar-nav" aria-label="Navegación principal">
+
+            <button
+                id="nav-dashboard"
+                type="button"
+            >
+                Dashboard
+            </button>
+
+
+            <button
+                id="nav-guias"
+                class="active"
+                aria-current="page"
+                type="button"
+            >
+                Guías
+            </button>
+
+
+            <button
+                id="nav-inventario"
+                type="button"
+            >
+                Inventario
+            </button>
+
+
+            <button
+                id="nav-epp"
+                type="button"
+            >
+                EPP
+            </button>
+
+
+            <button
+                id="nav-personal"
+                type="button"
+                data-desktop-destino="personal"
+            >
+                Personal
+            </button>
+
+
+            <button
+                id="nav-administracion"
+                type="button"
+                data-desktop-destino="administracion"
+                disabled
+            >
+                Administración
+            </button>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         CONTENIDO PRINCIPAL
+    ====================================================== -->
+
+    <main class="content guias-content desktop-shell-content">
+
+
+        <!-- =================================================
+             CABECERA DESKTOP
+        ================================================== -->
+
+        <header class="desktop-module-header desktop-header">
+
+            <div>
+
+                <span class="eyebrow desktop-header-label">
+                    INTELLIALL SRL · SISTEMA DE GESTIÓN
+                </span>
+
+                <h1>
+                    Guías
+                </h1>
+
+                <p>Importa archivos XML de SUNAT, consulta el historial de guías de remisión y exporta documentos a PDF.</p>
+
+            </div>
+
+
+            <div
+                id="usuario-info"
+                class="usuario-info desktop-user"
+            >
+                Cargando...
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================================
+             MÓDULO DE GUÍAS
+        ================================================== -->
+
+        <section class="guias-module">
+
+            <!-- =================================================
+                BARRA DE ACCIONES
+            ================================================== -->
+
+            <section class="action-bar">
+
+
+                <!-- =============================================
+                    NUEVA GUÍA
+                ============================================== -->
+
+                <div class="action-group action-import">
+
+                    <div class="action-group-heading">
+
+                        <div class="action-group-title">
+
+                            <span class="action-icon action-icon-import">
+
+                                <i class="fa-solid fa-file-arrow-up"></i>
+
+                            </span>
+
+
+                            <div>
+
+                                <span class="action-eyebrow">
+                                    Nueva guía
+                                </span>
+
+                                <strong>
+                                    Importar XML SUNAT
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="action-import-controls">
+
+                        <div class="xml-selection-block">
+
+                            <label
+                                for="xmlfile"
+                                class="btn-file"
+                            >
+                                <i class="fa-solid fa-folder-open"></i>
+
+                                <span>
+                                    Seleccionar XML
+                                </span>
+                            </label>
+
+
+                            <input
+                                type="file"
+                                id="xmlfile"
+                                accept=".xml"
+                            >
+
+
+                            <span
+                                id="file-name"
+                                class="file-name"
+                            >
+                                Ningún archivo seleccionado
+                            </span>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-guia-accion="leerGuia"
+                        >
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+
+                            <span>
+                                Procesar
+                            </span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =============================================
+                    GUÍA ACTUAL
+                ============================================== -->
+
+                <div class="action-group action-current">
+
+                    <div class="action-group-heading">
+
+                        <div class="action-group-title">
+
+                            <span class="action-icon action-icon-current">
+
+                                <i class="fa-regular fa-file-lines"></i>
+
+                            </span>
+
+
+                            <div>
+
+                                <span class="action-eyebrow">
+                                    Guía actual
+                                </span>
+
+                                <strong
+                                    id="current-guide-number"
+                                    class="current-guide-number"
+                                >
+                                    Ninguna seleccionada
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="action-current-content">
+
+
+                        <!-- INFORMACIÓN DE GUÍA ACTUAL -->
+
+                        <div class="current-guide-info">
+
+                            <span class="current-guide-status">
+
+                                <span class="current-guide-dot"></span>
+
+                                <span id="current-guide-text">
+                                    Sin guía activa
+                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACCIONES -->
+
+                        <div class="action-current-buttons">
+
+
+                            <!-- ACTUALIZAR LISTADO -->
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-refresh-guides"
+                                title="Actualizar listado de guías"
+                                aria-label="Actualizar listado de guías"
+                                data-guia-accion="mostrarHistorial"
+                            >
+
+                                <i class="fa-solid fa-rotate"></i>
+
+                            </button>
+
+
+                            <!-- PDF -->
+
+                            <button
+                                type="button"
+                                class="btn btn-pdf"
+                                data-guia-accion="exportarPDF"
+                                title="Exportar guía actual a PDF"
+                            >
+
+                                <i class="fa-solid fa-file-pdf"></i>
+
+                                <span>
+                                    PDF
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+            
+
+            <!-- =================================================
+                 WORKSPACE
+            ================================================== -->
+
+            <section class="workspace">
+
+
+                <!-- =================================================
+                     PANEL IZQUIERDO
+                ================================================== -->
+
+                <aside class="search-panel">
+
+
+                    <!-- =============================================
+                         CABECERA PANEL
+                    ============================================== -->
+
+                    <div class="panel-titlebar panel-titlebar-compact">
+
+                        <div class="panel-title-main">
+
+                            <div class="panel-title-icon">
+
+                                <svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <h2>
+                                    Explorar guías
+                                </h2>
+
+                                <span class="panel-title-description">
+                                    Buscar, filtrar y consultar historial
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- =============================================
+                         BÚSQUEDA RÁPIDA
+                    ============================================== -->
+
+                    <section class="search-section search-section-basic">
+
+
+                        <!-- BUSCADOR -->
+
+                        <div class="search-toolbar">
+
+                            <span class="icono-lupa">
+
+                                <i class="fa-solid fa-search"></i>
+
+                            </span>
+
+
+                            <input
+                                id="buscador"
+                                type="text"
+                                placeholder="Buscar guía, cliente o producto..."
+                                autocomplete="off"
+                            >
+
+
+                            <button
+                                type="button"
+                                id="btn-limpiar"
+                                data-guia-accion="limpiarBusqueda"
+                                title="Limpiar búsqueda"
+                                aria-label="Limpiar búsqueda"
+                            >
+
+                                <i class="fa-solid fa-xmark"></i>
+
+                            </button>
+
+                        </div>
+
+
+
+                        <!-- ORDENAMIENTO -->
+
+                        <div
+                            id="orden-controls"
+                            class="sort-controls"
+                            style="display:none;"
+                        >
+
+                            <span class="sort-label">
+
+                                <i class="fa-solid fa-arrow-up-wide-short"></i>
+
+                                Ordenar
+
+                            </span>
+
+
+                            <button
+                                type="button"
+                                class="btn-orden"
+                                id="orden-toggle-btn"
+                                data-guia-accion="toggleOrdenDireccion"
+                            >
+
+                                <i class="fa-solid fa-arrow-down-wide-short"></i>
+
+                                DESC
+
+                            </button>
+
+                        </div>
+
+
+
+                        <!-- FILTRO FECHAS -->
+
+                        
+
+                    </section>
+
+
+
+                    <!-- =============================================
+                         BÚSQUEDA AVANZADA
+                    ============================================== -->
+
+                    
+
+
+
+                    <!-- =============================================
+                         RESUMEN BÚSQUEDA AVANZADA
+                    ============================================== -->
+
+                    <section
+                        id="resumen-busqueda-avanzada"
+                        class="search-summary"
+                        style="display:none;"
+                    >
+
+                        <div class="search-summary-top">
+
+                            <div>
+
+                                <span class="search-summary-label">
+                                    Resultados encontrados
+                                </span>
+
+                                <strong id="total-resultados-avanzados">
+                                    0 guías
+                                </strong>
+
+                            </div>
+
+
+                            <i class="fa-solid fa-list-check"></i>
+
+                        </div>
+
+
+                        <div
+                            id="criterios-busqueda-avanzada"
+                            class="criterios-busqueda-avanzada"
+                        ></div>
+
+                    </section>
+
+
+
+                    <!-- =============================================
+                         SELECCIÓN Y EXPORTACIÓN MÚLTIPLE
+                    ============================================== -->
+
+                    <section
+                        id="barra-seleccion-guias"
+                        class="selection-toolbar"
+                        style="display:none;"
+                    >
+
+
+                        <div class="selection-toolbar-top">
+
+                            <label class="seleccionar-todas-wrapper">
+
+                                <input
+                                    type="checkbox"
+                                    id="seleccionar-todas-guias"
+                                >
+
+                                <span>
+                                    Seleccionar todas
+                                </span>
+
+                            </label>
+
+
+                            <span
+                                id="contador-seleccionadas"
+                                class="contador-seleccionadas"
+                            >
+                                0 seleccionadas
+                            </span>
+
+                        </div>
+
+
+                        <div class="selection-toolbar-actions">
+
+                            <button
+                                type="button"
+                                id="btn-pdf-seleccionadas"
+                                class="btn btn-pdf"
+                                disabled
+                            >
+
+                                <i class="fa-solid fa-file-pdf"></i>
+
+                                PDF seleccionadas
+
+                            </button>
+
+                        </div>
+
+                    </section>
+
+
+
+                    <!-- =============================================
+                         RESULTADOS
+                    ============================================== -->
+
+                    <section class="results-section">
+
+                        <div class="results-header">
+
+                            <div>
+                                <span class="results-eyebrow">
+                                    Listado
+                                </span>
+
+                                <strong>
+                                    Guías
+                                </strong>
+                            </div>
+
+                            <div class="guias-filtros-iconos" role="group" aria-label="Filtros de guías"><button type="button" id="guias-abrir-fechas" class="guias-filtro-icono" aria-label="Filtrar por fechas" title="Filtrar por fechas" aria-haspopup="dialog" aria-controls="guias-dialog-fechas" aria-expanded="false"><svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 9h18M4 4h16v18H4z"/></svg><span class="guias-filtro-activo" hidden aria-hidden="true"></span></button><button
+                            type="button"
+                            id="btn-toggle-avanzada"
+                            class="btn-toggle-avanzada guias-filtro-icono" aria-label="Búsqueda avanzada" title="Búsqueda avanzada" aria-haspopup="dialog"
+                            aria-expanded="false" aria-controls="panel-busqueda-avanzada"
+                        >
+
+                            <span class="toggle-left">
+
+                                <span class="toggle-icon">
+
+                                    <svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/></svg>
+
+                                </span>
+
+
+                                <span class="toggle-text">
+
+                                    <strong>
+                                        Búsqueda avanzada
+                                    </strong>
+
+                                    <small>
+                                        Producto, ruta y periodo
+                                    </small>
+
+                                </span>
+
+                            </span>
+
+
+                            <i
+                                id="icono-toggle-avanzada"
+                                class="fa-solid fa-chevron-down"
+                            ></i>
+
+                        </button></div>
+
+                        </div>
+
+
+                        <!-- ÁREA DESPLAZABLE -->
+
+                        <div class="results-scroll-area">
+
+                            <div
+                                id="historial-avanzado"
+                                class="results-container"
+                                style="display:none;"
+                            ></div>
+
+                            <div
+                                id="historial-lista"
+                                class="results-container"
+                            ></div>
+
+                            <div
+                                id="historial-busqueda"
+                                class="results-container"
+                                style="display:none;"
+                            ></div>
+
+                        </div>
+
+
+                        <!-- PAGINACIÓN FIJA -->
+
+                        <div
+                            id="paginacion-guias"
+                            class="paginacion-fija"
+                        ></div>
+
+                    </section>
+
+                <dialog id="panel-busqueda-avanzada" class="panel-busqueda-avanzada" aria-labelledby="guias-avanzada-titulo">
+                         <header class="guias-dialog-heading"><div><h2 id="guias-avanzada-titulo">Búsqueda avanzada</h2><p>Combina producto, ruta y fechas para encontrar tus guías.</p></div><button type="button" id="guias-cerrar-avanzada" class="btn-icon" aria-label="Cerrar búsqueda avanzada">✕</button></header>
+
+
+                            <!-- PRODUCTO -->
+
+                            <div class="campo-avanzado campo-avanzado-completo">
+
+                                <label for="av-producto">
+
+                                    <i class="fa-solid fa-box"></i>
+
+                                    Producto, herramienta o equipo
+
+                                </label>
+
+
+                                <input
+                                    type="text"
+                                    id="av-producto"
+                                    placeholder="Ej. multimetro mestek"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+
+                            <!-- PARTIDA -->
+
+                            <div class="campo-avanzado campo-avanzado-completo">
+
+                                <label for="av-partida">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Punto de partida
+
+                                </label>
+
+
+                                <input
+                                    type="text"
+                                    id="av-partida"
+                                    placeholder="Ej. Malaga Grenet"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+
+                            <!-- LLEGADA -->
+
+                            <div class="campo-avanzado campo-avanzado-completo">
+
+                                <label for="av-llegada">
+
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+
+                                    Punto de llegada
+
+                                </label>
+
+
+                                <input
+                                    type="text"
+                                    id="av-llegada"
+                                    placeholder="Ej. Tinajones"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+
+                            <!-- FECHAS -->
+
+                            <div class="fila-fechas-avanzada">
+
+
+                                <div class="campo-avanzado">
+
+                                    <label for="av-desde">
+
+                                        <i class="fa-regular fa-calendar"></i>
+
+                                        Desde
+
+                                    </label>
+
+
+                                    <input
+                                        type="date"
+                                        id="av-desde"
+                                    >
+
+                                </div>
+
+
+                                <div class="campo-avanzado">
+
+                                    <label for="av-hasta">
+
+                                        <i class="fa-regular fa-calendar-check"></i>
+
+                                        Hasta
+
+                                    </label>
+
+
+                                    <input
+                                        type="date"
+                                        id="av-hasta"
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- ACCIONES -->
+
+                            <div class="acciones-busqueda-avanzada">
+
+                                <button
+                                    type="button"
+                                    id="btn-buscar-avanzado"
+                                    class="btn btn-primary"
+                                >
+
+                                    <svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg>
+
+                                    Buscar guías
+
+                                </button>
+
+
+                                <button
+                                    type="button"
+                                    id="btn-limpiar-avanzado"
+                                    class="btn-limpiar-avanzado"
+                                >
+
+                                    <i class="fa-solid fa-rotate-left"></i>
+
+                                    Limpiar
+
+                                </button>
+
+                            </div>
+
+                        </dialog>
+<dialog id="guias-dialog-fechas" class="panel-busqueda-avanzada guias-dialog-fechas" aria-labelledby="guias-fechas-titulo"><header class="guias-dialog-heading"><div><h2 id="guias-fechas-titulo">Filtrar por fechas</h2><p>Consulta las guías dentro del periodo que necesitas.</p></div><button id="guias-cerrar-fechas" type="button" class="btn-icon" aria-label="Cerrar filtro de fechas">✕</button></header><div class="date-filter">
+
+
+                            <div class="date-field">
+
+                                <label for="fecha-desde">
+                                    Desde
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="fecha-desde"
+                                    title="Fecha desde"
+                                >
+
+                            </div>
+
+
+                            <div class="date-field">
+
+                                <label for="fecha-hasta">
+                                    Hasta
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="fecha-hasta"
+                                    title="Fecha hasta"
+                                >
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                class="btn-icon"
+                                data-guia-accion="filtrarPorFecha"
+                                title="Filtrar por fechas"
+                                aria-label="Filtrar por fechas"
+                            >
+
+                                <i class="fa-solid fa-filter"></i>
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="btn-icon"
+                                data-guia-accion="limpiarFiltroFecha"
+                                title="Limpiar fechas"
+                                aria-label="Limpiar fechas"
+                            >
+
+                                <i class="fa-solid fa-rotate-left"></i>
+
+                            </button>
+
+                        </div></dialog>
+</aside>
+
+
+
+                <!-- =================================================
+                     VISOR DE GUÍA
+                ================================================== -->
+
+                <section class="viewer-panel">
+
+
+                    <div class="viewer-card">
+
+
+                        <!-- CABECERA VISOR -->
+
+                        <div class="viewer-header">
+                            <div class="viewer-header-left">
+                                <h2>
+                                    <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                                    Vista de guía
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- ÁREA DEL DOCUMENTO -->
+
+                        <div
+                            id="pdf-area"
+                            class="viewer-area"
+                        >
+
+                            <div
+                                id="salida"
+                                class="viewer-content"
+                            >
+
+
+                                <!-- EMPTY STATE -->
+
+                                <div class="empty-view">
+
+
+                                    <div class="empty-view-icon">
+
+                                        <svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v16H6zM14 2v5h4M9 12h6M9 16h6"/></svg>
+
+                                    </div>
+
+
+                                    <h3>
+                                        Ninguna guía seleccionada
+                                    </h3>
+
+
+                                    <p>
+                                        Seleccione una guía del listado o procese un
+                                        archivo XML para visualizar su contenido.
+                                    </p>
+
+
+                                    <div class="empty-view-help">
+
+                                        <span>
+
+                                            <svg class="guia-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg>
+
+                                            Buscar
+
+                                        </span>
+
+
+                                        <span>
+
+                                            <i class="fa-solid fa-arrow-pointer"></i>
+
+                                            Seleccionar
+
+                                        </span>
+
+
+                                        <span>
+
+                                            <i class="fa-solid fa-file-export"></i>
+
+                                            Exportar
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="../assets/desktop-navegacion.js"></script>
+</body>
+
+</html>

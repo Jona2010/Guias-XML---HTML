@@ -1,0 +1,20 @@
+.sistema-identidad {
+    display: flex;
+    align-items: center;
+    margin: 0 0 20px;
+    padding: 16px 24px;
+    background: #fff;
+    border: 1px solid #c6d5e5;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgb(16 45 77 / 5%);
+}
+.sistema-identidad .sistema-identidad-logo {
+    display: block;
+    width: min(100%, 430px);
+    height: auto;
+    object-fit: contain;
+}
+@media (max-width: 600px) {
+    .sistema-identidad { padding: 12px 16px; margin-bottom: 14px; }
+    .sistema-identidad .sistema-identidad-logo { width: min(100%, 340px); }
+}

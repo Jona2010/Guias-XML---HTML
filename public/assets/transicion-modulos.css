@@ -1,0 +1,39 @@
+@view-transition { navigation: auto; }
+
+/* Capturar por separado el menú y el contenido evita fundir toda la ventana. */
+.desktop-sidebar { view-transition-name: menu-modulos; }
+.desktop-shell-content { view-transition-name: contenido-modulo; }
+
+::view-transition-group(*) { animation-duration: 0s; }
+::view-transition-old(root),
+::view-transition-old(menu-modulos) { display: none; }
+::view-transition-new(root),
+::view-transition-new(menu-modulos) { animation: none; mix-blend-mode: normal; }
+
+::view-transition-old(contenido-modulo) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(contenido-modulo) {
+  animation: entrada-modulo 190ms cubic-bezier(.2,.7,.2,1) both;
+  mix-blend-mode: normal;
+}
+@keyframes entrada-modulo {
+  from { opacity: .35; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Algunas navegaciones locales en Electron no generan capturas entre páginas. */
+@media (prefers-reduced-motion: no-preference) {
+  .entrada-modulo-local .desktop-shell-content {
+    animation: entrada-modulo-local 160ms ease-out;
+  }
+  @keyframes entrada-modulo-local {
+    from { opacity: .86; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(contenido-modulo) { display: none; }
+  ::view-transition-new(contenido-modulo) { animation: none; }
+}

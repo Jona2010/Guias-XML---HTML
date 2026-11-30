@@ -1,0 +1,151 @@
+/* Estructura visual compartida por las pantallas de IntelliAll Desktop. */
+:root {
+    --desktop-font: "Segoe UI", system-ui, sans-serif;
+    --desktop-navy: #0d2945;
+    --desktop-navy-light: #12385c;
+    --desktop-gold: #c7a13a;
+    --desktop-gold-text: #927015;
+    --desktop-background: #f3f6f8;
+    --desktop-surface: #fff;
+    --desktop-border: #dce4eb;
+    --desktop-text: #172033;
+}
+
+body {
+    font-family: var(--desktop-font);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+.desktop-sidebar {
+    min-height: 100vh;
+    padding: 18px 14px;
+    background: linear-gradient(180deg, var(--desktop-navy), var(--desktop-navy-light));
+    color: #fff;
+}
+
+.desktop-sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 12px 10px;
+    border-radius: 14px;
+    background: var(--desktop-surface);
+    box-shadow: 0 5px 15px rgb(0 0 0 / 10%);
+}
+
+.desktop-sidebar-logo {
+    display: block;
+    width: 195px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.desktop-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+}
+
+.desktop-sidebar-nav button {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: rgb(255 255 255 / 82%);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, opacity .2s ease;
+}
+
+.desktop-sidebar-nav button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 9%);
+    color: #fff;
+}
+
+.desktop-sidebar-nav button.active {
+    padding-left: 12px;
+    border-left: 4px solid var(--desktop-gold);
+    background: rgb(255 255 255 / 13%);
+    color: #fff;
+}
+
+.desktop-sidebar-nav button:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+}
+
+.desktop-sidebar-nav button:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 55%);
+    outline-offset: 2px;
+}
+
+.desktop-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    gap: 20px;
+    margin-bottom: 14px;
+}
+
+.desktop-header > :first-child {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.desktop-header-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--desktop-gold-text);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.desktop-header h1 {
+    margin: 0;
+    color: var(--desktop-navy);
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+.desktop-header p {
+    margin: 6px 0 0;
+    color: #52677c;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.desktop-user {
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 14px;
+    background: var(--desktop-surface);
+    color: var(--desktop-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .desktop-sidebar-nav button {
+        transition: none;
+    }
+}
+

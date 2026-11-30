@@ -1,0 +1,207 @@
+/* Tema claro IntelliAll. Se carga al final; contenido documental/PDF conserva su estilo. */
+:root {
+ --light-bg:#f3f5f8;
+ --light-surface:#fff;
+ --light-border:#e3e8ef;
+ --light-text:#26384a;
+ --light-muted:#5b6d7f;
+ --light-primary:#226f9b;
+ --light-soft:#edf4f8;
+ --light-radius:6px;
+ --shell-bg:var(--light-bg);
+ --shell-surface:var(--light-surface);
+ --shell-border:var(--light-border);
+ --shell-text:var(--light-text);
+ --shell-muted:var(--light-muted);
+ --shell-primary:var(--light-primary);
+ --shell-soft:var(--light-soft);
+ --shell-header:96px;
+ --ui-primary:var(--light-primary);
+ --ui-border:var(--light-border);
+ --ui-muted:var(--light-muted);
+ --ui-radius:var(--light-radius);
+ --ui-control-radius:5px;
+ --ui-soft:#fafbfd;
+ --ui-dialog-shadow:0 12px 40px rgb(38 56 74 / 14%);
+}
+body.desktop-light { font-family:"Segoe UI",system-ui,sans-serif; background:var(--light-bg); color:var(--light-text); color-scheme:light; }
+.desktop-light .desktop-sidebar { padding:15px 12px !important; border-color:var(--light-border); }
+.desktop-light .desktop-sidebar-brand { height:62px !important; min-height:62px; padding:4px 8px 12px !important; margin-bottom:12px !important; }
+.desktop-light .desktop-sidebar-logo { width:155px !important; }
+.light-profile { display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 8px 18px; margin-bottom:16px; border-bottom:1px solid #edf0f4; text-align:center; flex-shrink:0; }
+.light-profile-avatar { display:grid; place-items:center; width:44px; height:44px; margin-bottom:4px; border-radius:50%; background:#edf3f7; color:#55738c; border:3px solid #f7f9fb; }
+.light-profile-avatar svg { width:24px; height:24px; }
+.desktop-light .light-profile strong { font-size:12px; font-weight:600 !important; color:var(--light-text); line-height:18px; overflow-wrap:anywhere; max-width:100%; }
+.light-profile>span:last-child { font-size:11px; color:var(--light-muted); line-height:16px; }
+.desktop-light .desktop-sidebar-nav::before { content:'NAVEGACIÓN'; font-size:9px; letter-spacing:.08em; padding:0 12px 10px; }
+.desktop-light .desktop-sidebar-nav { gap:3px !important; }
+.desktop-light .desktop-sidebar-nav button { font-size:12px !important; height:40px; min-height:40px; border-radius:5px; color:var(--light-muted); }
+.desktop-light .desktop-sidebar-nav button.active { background:var(--light-soft) !important; color:var(--light-primary) !important; }
+.desktop-light .desktop-sidebar-nav button:hover:not(:disabled) { background:#f5f7fa; }
+.desktop-light .panel-nav-icono { width:16px; height:16px; flex-basis:16px; }
+.desktop-light .desktop-header { margin-bottom:18px !important; }
+.desktop-light .desktop-header-label { font-size:9px !important; line-height:12px !important; color:#82671f !important; letter-spacing:.035em; margin-bottom:3px !important; }
+.desktop-light .desktop-header h1 { font-size:22px !important; line-height:26px !important; color:var(--light-text); }
+.desktop-light .desktop-header p { font-size:11px !important; line-height:16px !important; margin-top:4px !important; }
+.desktop-light .panel-avatar { width:32px; height:32px; flex-basis:32px; }
+.desktop-light .desktop-user { font-size:11px !important; }
+.desktop-light :is(.inventory-tabs,.epp-tabs) { background:#fff; border:1px solid var(--light-border); border-radius:var(--light-radius); }
+.desktop-light :is(.inventory-tab,.epp-tab) { border-radius:4px; color:var(--light-muted); }
+.desktop-light :is(.inventory-tab,.epp-tab).active { background:var(--light-soft) !important; color:var(--light-primary) !important; box-shadow:inset 0 -2px var(--light-primary); }
+.desktop-light :is(.btn,.admin-btn,.resumen-actualizar) { border-radius:5px !important; }
+.desktop-light :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar) { background:var(--light-primary) !important; border-color:var(--light-primary) !important; }
+.desktop-light :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar):hover:not(:disabled) { background:#195e87 !important; border-color:#195e87 !important; }
+.desktop-light :is(.btn,.admin-btn,.resumen-actualizar):focus-visible { outline:2px solid var(--light-primary); outline-offset:2px; }
+.desktop-light :is(.module-card,.indicador,.unidades-panel,.panel-atencion,.epp-panel,.epp-panel-heading,.equipment-panel,.detail-panel,.admin-panel,.resumen-panel,.resumen-indicador,.movimiento-resumen-card,.epp-producto-card,.epp-r-tarjeta,.personal-indicadores>div,.epp-entregas-metricas article) {
+ border-radius:var(--light-radius) !important; box-shadow:none !important; border-color:var(--light-border);
+}
+.desktop-light :is(.resumen-header,#equipos-action-bar,#herramientas-action-bar,#consumibles-action-bar) { border:1px solid var(--light-border); border-radius:var(--light-radius) !important; box-shadow:none; background:#fff; }
+/* Tablas de trabajo; se excluyen las tablas del documento de guia y exportacion. */
+.desktop-light :is(.equipment-table,.movimientos-table,.epp-panel table,.admin-tabla table,.pc-table,.pa-tabla,.resumen-panel table) th {
+ background:#f4f7fa !important; color:#52677b !important; font-size:11px; line-height:17px; font-weight:600 !important;
+ border-color:var(--light-border);
+}
+.desktop-light :is(.equipment-table,.movimientos-table,.epp-panel table,.admin-tabla table,.pc-table,.pa-tabla,.resumen-panel table) td { border-color:#edf0f4; }
+.desktop-light :is(.equipment-table,.movimientos-table,.epp-panel table,.admin-tabla table,.pc-table) tbody tr:not(.active):hover { background:#f7fafc; }
+.desktop-light :is(.inventory-modal-card,.epp-modal-tarjeta) { border-radius:8px !important; }
+.desktop-light :is(.inventory-modal-header,.epp-modal-cabecera) h2 { font-size:21px !important; line-height:27px !important; }
+.desktop-light :is(.inventory-modal-footer,.epp-modal-pie) { background:#fbfcfd !important; }
+.desktop-light :is(.inventory-modal-card,.epp-modal-tarjeta) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]) {
+ border-radius:5px !important;
+}
+/* Ficha y cursos de Personal, y dialogos de Administracion. */
+.desktop-light :is(#pc-ficha,.administracion dialog) { border:1px solid var(--light-border); border-radius:8px; background:#fff; color:var(--light-text); box-shadow:var(--ui-dialog-shadow); }
+.desktop-light :is(#pc-ficha,.administracion dialog)::backdrop { background:rgb(38 56 74 / 42%); }
+.desktop-light :is(.pc-heading,.pc-preview-actions,.admin-modal-actions) { border-color:var(--light-border); }
+.desktop-light :is(.pc-alertas-panel,.pa-persona,.pc-acreditacion,.pc-editor-details,.pc-cabecera-editor,.personal-unidades) { border-radius:var(--light-radius) !important; }
+.desktop-light :is(.pc-cabecera-editor,.pc-editor-details) { background:#fafbfd; border-color:var(--light-border); }
+.desktop-light :is(.pc-cabecera-editor,.pc-editor-details,.administracion dialog) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=hidden]) { border-radius:5px; font-family:inherit; font-size:13px; }
+/* Dashboard: bloques compactos de la referencia, con los datos ya disponibles. */
+.desktop-light.panel-dashboard .panel-bienvenida h2 { font-size:19px; line-height:25px; }
+.desktop-light.panel-dashboard .indicadores { gap:15px; }
+.desktop-light.panel-dashboard .indicador { padding:16px; min-height:124px; }
+.desktop-light.panel-dashboard .indicador h3 { font-size:12px; min-height:24px; }
+.desktop-light.panel-dashboard .indicador strong { font-size:27px; margin:6px 0; color:var(--light-text); }
+.desktop-light.panel-dashboard .indicador.alerta { border-color:#e6cb8a; }
+.desktop-light.panel-dashboard .indicador.alerta strong { color:#8a6415; }
+.desktop-light.panel-dashboard .panel-kpi-icono { border-radius:50%; width:31px; height:31px; }
+.desktop-light.panel-dashboard .panel-operacion { gap:16px; margin-top:16px; }
+.desktop-light.panel-dashboard :is(.unidades-panel,.panel-atencion) { padding:18px; }
+.desktop-light.panel-dashboard :is(.unidades-panel,.panel-atencion) h2 { font-size:15px; }
+.desktop-light.panel-dashboard .panel-distribucion { gap:18px; }
+.desktop-light.panel-dashboard .panel-anillo { width:124px; height:124px; padding:10px; background:conic-gradient(#4085ae var(--asignacion,0%),#edf1f5 0); }
+.desktop-light.panel-dashboard .panel-anillo strong { color:var(--light-text); font-weight:600 !important; }
+.desktop-light.panel-dashboard .panel-pendiente { padding:13px 0; }
+.desktop-light.panel-dashboard .panel-pendiente:last-child { padding-bottom:0; }
+.desktop-light.panel-dashboard .resumen-actualizar { background:#fff; font-size:12px; }
+.desktop-light.panel-dashboard .module-card { padding:14px; border-color:var(--light-border); }
+.desktop-light.panel-dashboard .module-icon { background:var(--light-soft); color:var(--light-primary); border-radius:5px; }
+.desktop-light.panel-dashboard .module-description { font-size:11px; }
+/* Login sin tema oscuro ni dependencias externas. */
+.desktop-light.desktop-login .login-card { border-radius:8px; border-color:var(--light-border); border-top:2px solid #c7a13a; padding:30px; box-shadow:0 6px 24px rgb(38 56 74 / 5%); }
+.desktop-light.desktop-login .brand-logo-login { width:225px; }
+.desktop-light.desktop-login .brand-centered { margin-bottom:24px; padding-bottom:22px; }
+.desktop-light.desktop-login .login-heading h2 { font-size:23px; color:var(--light-text); }
+.desktop-light.desktop-login .field input { border-radius:5px; border-color:#dce4ec; background:#fafbfd; }
+.desktop-light.desktop-login #btn-login { border-radius:5px; background:var(--light-primary); border-color:var(--light-primary); }
+.desktop-light.desktop-login #btn-login:hover:not(:disabled) { background:#195e87; }
+@media (max-width:760px) {
+ :root { --shell-header:144px; }
+ .light-profile { padding-bottom:12px; margin-bottom:12px; }
+ .desktop-light .desktop-sidebar-brand { height:58px !important; min-height:58px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .desktop-light :is(.epp-producto-card,.module-card) { transition:none; }
+}
+
+/* Referencia elegida: navegacion azul grisaceo y tarjetas de color, contenido claro. */
+:root {
+ --ref-sidebar:#3e4d64;
+ --ref-sidebar-dark:#344258;
+ --ref-accent:#bd543b;
+ --light-bg:#f4f6fa;
+ --light-text:#2b394b;
+ --light-border:#e8ecf2;
+ --light-primary:#b34e36;
+ --light-soft:#fff2ed;
+ --shell-sidebar:224px;
+ --shell-header:96px;
+ --ui-radius:5px;
+ --light-radius:5px;
+}
+.admin-reference .desktop-sidebar {
+ background:var(--ref-sidebar) !important; border-right:0; padding:16px 12px !important;
+ box-shadow:2px 0 7px rgb(29 44 63 / 8%); color:#e7edf5;
+}
+.admin-reference .desktop-sidebar-brand {
+ height:66px !important; min-height:66px; background:#fff !important; border:0 !important;
+ border-radius:5px !important; padding:10px !important; margin-bottom:16px !important;
+}
+.admin-reference .desktop-sidebar-logo { width:160px !important; }
+.admin-reference .light-profile { border-color:rgb(255 255 255 / 12%); padding-bottom:16px; }
+.admin-reference .light-profile-avatar { background:#52647d; border-color:#63758e; color:#fff; }
+.admin-reference .light-profile strong { color:#f6f8fc; }
+.admin-reference .light-profile>span:last-child { color:#d0dae7; }
+.admin-reference .desktop-sidebar-nav::before { color:#b6c4d5; }
+.admin-reference .desktop-sidebar-nav button { color:#e3e9f2; font-size:12px !important; height:42px; min-height:42px; }
+.admin-reference .desktop-sidebar-nav button.active {
+ background:var(--ref-sidebar-dark) !important; color:#fff !important;
+ border-left:3px solid #ffad8a !important;
+}
+.admin-reference .desktop-sidebar-nav button:hover:not(:disabled) { background:#4a5d77; color:#fff; }
+.admin-reference .desktop-sidebar-nav button:disabled { color:#e3e9f2; opacity:.5; }
+.admin-reference .desktop-sidebar button:focus-visible { outline-color:#ffd3c2; }
+.admin-reference .desktop-header { box-shadow:0 2px 7px rgb(38 56 74 / 5%); border-bottom:0; }
+.admin-reference .desktop-header-label { color:#94502f !important; }
+.admin-reference .panel-avatar { background:#fff1eb; color:#a44a35; }
+.admin-reference :is(.inventory-tab,.epp-tab).active { background:#fff0e9 !important; color:#9a412c !important; box-shadow:inset 0 -2px #cf694a; }
+.admin-reference :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar):hover:not(:disabled) { background:#963f2a !important; border-color:#963f2a !important; }
+.admin-reference :is(.inventory-modal-card,.epp-modal-tarjeta) { border-radius:7px !important; }
+.admin-reference :is(.inventory-modal-header,.epp-modal-cabecera) { border-top:2px solid #df8768 !important; }
+.admin-reference :is(.pc-heading,.admin-panel-cabecera) { border-color:var(--light-border); }
+.admin-reference :is(.inventory-modal-footer,.epp-modal-pie) { background:#fff !important; }
+.admin-reference.panel-dashboard .panel-bienvenida { padding-top:2px; }
+.admin-reference.panel-dashboard .indicadores { gap:18px; }
+.admin-reference.panel-dashboard .indicador {
+ --metric-color:#bb5138;
+ position:relative; display:flex; flex-direction:column; padding:16px 16px 0;
+ background:var(--metric-color) !important; border:0 !important;
+ border-radius:4px !important; min-height:142px; overflow:hidden; color:#fff;
+}
+.admin-reference.panel-dashboard .indicador:nth-child(2) { --metric-color:#087765; }
+.admin-reference.panel-dashboard .indicador:nth-child(3) { --metric-color:#346fa5; }
+.admin-reference.panel-dashboard .indicador:nth-child(4) { --metric-color:#866014; }
+.admin-reference.panel-dashboard .indicador h3 { color:#fff; font-size:12px; min-height:24px; padding-right:38px; }
+.admin-reference.panel-dashboard .indicador strong { color:#fff !important; font-size:29px; line-height:34px; margin:5px 0 10px; font-weight:600 !important; }
+.admin-reference.panel-dashboard .indicador p:not(.dato-error) {
+ color:#fff; margin:auto -16px 0; padding:9px 16px; border-top:1px solid rgb(255 255 255 / 30%);
+ background:rgb(0 0 0 / 5%); font-size:11px; line-height:16px; min-height:35px;
+}
+.admin-reference.panel-dashboard .indicador .dato-error:not(:empty) { color:#fff; background:rgb(0 0 0 / 12%); margin:0 -16px; padding:8px 16px; }
+.admin-reference.panel-dashboard .panel-kpi-icono { top:16px; right:14px; width:32px; height:32px; border-radius:4px; background:rgb(255 255 255 / 16%); color:#fff; }
+.admin-reference.panel-dashboard .panel-kpi-icono svg { width:20px; height:20px; }
+.admin-reference.panel-dashboard .panel-operacion { margin-top:20px; gap:18px; grid-template-columns:minmax(0,2fr) minmax(270px,1fr); }
+.admin-reference.panel-dashboard :is(.unidades-panel,.panel-atencion) { border:0; border-radius:5px !important; padding:20px; box-shadow:0 2px 12px rgb(37 56 78 / 4%) !important; }
+.admin-reference.panel-dashboard .panel-distribucion { grid-template-columns:minmax(0,1fr) 155px; min-height:205px; }
+.admin-reference.panel-dashboard .unidad-proporcion progress::-webkit-progress-value { background:#d17150; }
+.admin-reference.panel-dashboard .unidad-proporcion progress::-moz-progress-bar { background:#d17150; }
+.admin-reference.panel-dashboard .panel-anillo { background:conic-gradient(#cf7755 var(--asignacion,0%),#edf0f4 0); padding:10px; }
+.admin-reference.panel-dashboard .panel-anillo strong { color:var(--light-text) !important; }
+.admin-reference.panel-dashboard .panel-punto { background:#db8162; }
+.admin-reference.panel-dashboard .panel-pendiente button { color:#a54a32; }
+.admin-reference.panel-dashboard .module-card { border:0; box-shadow:0 2px 12px rgb(37 56 78 / 4%) !important; padding:16px; }
+.admin-reference.panel-dashboard .module-card:hover { background:#fffaf7; }
+.admin-reference.panel-dashboard .module-icon { background:#fff1ea; color:#ac573b; }
+.admin-reference :is(.equipment-table,.movimientos-table,.epp-panel table,.admin-tabla table,.pc-table,.resumen-panel table) th { background:#f6f7fa !important; }
+.admin-reference.desktop-login .login-page { background:linear-gradient(90deg,var(--ref-sidebar) 0%,var(--ref-sidebar) 28%,var(--light-bg) 28%,var(--light-bg) 100%); }
+.admin-reference.desktop-login .login-card { border:1px solid #e3e8ef; border-top:3px solid #d77a59; border-radius:6px; box-shadow:0 8px 30px rgb(38 56 74 / 8%); }
+.admin-reference.desktop-login #btn-login { background:var(--light-primary); border-color:var(--light-primary); }
+.admin-reference.desktop-login #btn-login:hover:not(:disabled) { background:#963f2a; }
+@media (max-width:1250px) {
+ .admin-reference.panel-dashboard .panel-operacion { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:760px) {
+ :root { --shell-sidebar:180px; }
+ .admin-reference.panel-dashboard .panel-distribucion { grid-template-columns:minmax(0,1fr); }
+ .admin-reference.desktop-login .login-page { background:var(--light-bg); }
+}

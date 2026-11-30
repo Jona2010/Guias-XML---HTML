@@ -1,0 +1,116 @@
+/* Política visual común. Se carga después de los estilos de cada módulo.
+   Las prioridades explícitas unifican componentes antiguos con selectores por ID. */
+:root { --desktop-border:#d7e0e8; --desktop-secondary:#435b70; --desktop-primary:#126b9b; }
+.desktop-corporativo { font-family:"Segoe UI",system-ui,sans-serif; font-weight:400; }
+.desktop-corporativo :is(h1,h2,h3,h4,.module-name) { font-weight:600 !important; }
+.desktop-corporativo strong { font-weight:600 !important; }
+.desktop-corporativo .desktop-header h1 { font-size:30px; line-height:1.2; }
+.desktop-corporativo :is(.desktop-header-label,.section-eyebrow,.epp-eyebrow,.pc-eyebrow) { font-weight:600 !important; letter-spacing:.04em; }
+.desktop-corporativo :is(.desktop-header p,.module-description,.panel-title p,.panel-title-description,.epp-panel-heading p,.detail-empty p,.resumen-estado) { color:var(--desktop-secondary) !important; }
+.desktop-corporativo .desktop-sidebar { background:var(--desktop-navy) !important; }
+.desktop-corporativo .desktop-sidebar-brand { box-shadow:none !important; border-radius:10px; }
+.desktop-corporativo .desktop-sidebar-nav button { border-radius:7px; }
+.desktop-corporativo .desktop-user { border-radius:8px; }
+.desktop-corporativo button {
+ font-weight:600 !important;
+ transition-property:background-color,border-color,color,opacity !important;
+ transition-duration:120ms !important;
+ transition-timing-function:ease-out !important;
+}
+.desktop-corporativo button:not(.module-card) { border-radius:7px; }
+.desktop-corporativo button:hover { transform:none !important; box-shadow:none !important; }
+.desktop-corporativo :is(.btn-primary,.btn-primario,.admin-primario) { background:var(--desktop-primary) !important; border-color:var(--desktop-primary) !important; }
+.desktop-corporativo :is(.btn-primary,.btn-primario,.admin-primario):hover:not(:disabled) { background:#105c85 !important; border-color:#105c85 !important; }
+.desktop-corporativo button:focus-visible { outline:2px solid #126fa5; outline-offset:2px; }
+.desktop-corporativo .desktop-sidebar button:focus-visible { outline-color:#d1e6f5; }
+.desktop-corporativo :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { border-radius:6px; }
+.desktop-corporativo :is(.module-card,.indicador,.unidades-panel,.epp-panel,.epp-panel-heading,.equipment-panel,.detail-panel,.admin-panel,.resumen-panel,.resumen-indicador,.movimiento-resumen-card,.personal-indicadores>div) { border-radius:9px !important; box-shadow:none !important; }
+.desktop-corporativo :is(.indicador,.resumen-indicador,.movimiento-resumen-card,.personal-indicadores>div,.pa-indicadores>div,.epp-r-metrica,.epp-ent-metrica) strong { font-weight:700 !important; font-variant-numeric:tabular-nums; }
+.desktop-corporativo th { font-weight:600 !important; }
+/* Filtrar, actualizar cifras o pasar el puntero no debe animar los registros. */
+.desktop-corporativo :is(.equipment-table tbody tr,.movimientos-table tbody tr,.admin-tabla tbody tr,#epp-trabajadores-body tr,.personal-indicadores>div,.movimiento-resumen-card,.pa-indicadores>div,.pa-persona,.pa-tabla-scroll,.admin-panel,.detail-empty,.indicador,.module-card) { animation:none !important; }
+.desktop-corporativo :is(.personal-unidades,.pc-alertas-panel)[open] > :not(summary) { animation:none !important; }
+/* Se conserva una aparición breve al abrir diálogos, sin desplazamiento. */
+.desktop-corporativo :is(dialog[open],.inventory-modal:not(.hidden) .inventory-modal-card,.epp-modal:not([hidden]) .epp-modal-tarjeta,.epp-panel-detalle) { animation:corporativo-apertura 140ms ease-out !important; }
+@keyframes corporativo-apertura { from { opacity:.8; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+ .desktop-corporativo button { transition:none !important; }
+ .desktop-corporativo :is(dialog[open],.inventory-modal:not(.hidden) .inventory-modal-card,.epp-modal:not([hidden]) .epp-modal-tarjeta,.epp-panel-detalle) { animation:none !important; }
+}
+
+/* Componentes interiores: una escala comun, sin afectar navegacion ni PDF. */
+:root {
+ --ui-primary:#126b9b;
+ --ui-border:#dce5ed;
+ --ui-muted:#506276;
+ --ui-surface:#fff;
+ --ui-soft:#f9fbfd;
+ --ui-radius:11px;
+ --ui-control-radius:7px;
+ --ui-dialog-shadow:0 18px 50px rgb(13 41 69 / 18%);
+}
+.desktop-corporativo :is(.btn,.admin-btn) {
+ min-height:36px !important; padding:8px 12px !important; font-size:13px !important; line-height:18px !important;
+ border-radius:var(--ui-control-radius) !important; box-shadow:none !important;
+}
+.desktop-corporativo :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar) {
+ background:var(--ui-primary) !important; border-color:var(--ui-primary) !important; color:#fff !important;
+}
+.desktop-corporativo :is(.btn-primary,.btn-primario,.admin-primario,.epp-producto-editar):hover:not(:disabled) {
+ background:#105c85 !important; border-color:#105c85 !important;
+}
+.desktop-corporativo :is(.module-card,.indicador,.unidades-panel,.epp-panel,.epp-panel-heading,.equipment-panel,.detail-panel,.admin-panel,.resumen-panel,.resumen-indicador,.movimiento-resumen-card,.epp-producto-card,.epp-r-tarjeta,.epp-entregas-metricas article) {
+ border-radius:var(--ui-radius) !important; box-shadow:none !important;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) {
+ border:1px solid var(--ui-border) !important;
+ border-radius:var(--ui-radius) !important;
+ background:var(--ui-surface) !important;
+ box-shadow:var(--ui-dialog-shadow) !important;
+}
+.desktop-corporativo :is(.inventory-modal-header,.epp-modal-cabecera) {
+ padding:18px 20px !important; background:var(--ui-surface) !important;
+ border-top:0 !important; border-bottom:1px solid var(--ui-border) !important;
+}
+.desktop-corporativo :is(.inventory-modal-header,.epp-modal-cabecera) h2 {
+ font-size:22px !important; font-weight:600 !important; line-height:28px !important; margin:3px 0 0 !important;
+}
+.desktop-corporativo :is(.inventory-modal-footer,.epp-modal-pie) {
+ background:var(--ui-surface) !important; border-top:1px solid var(--ui-border) !important;
+ padding:12px 20px !important; gap:10px !important;
+}
+.desktop-corporativo :is(.inventory-modal-footer,.epp-modal-pie) .btn {
+ min-height:38px !important; padding:9px 14px !important; font-size:13px !important; line-height:18px !important;
+}
+.desktop-corporativo :is(.inventory-modal-backdrop,.epp-modal-fondo) {
+ background:rgb(13 41 69 / 48%) !important; backdrop-filter:none !important;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) :is(label,legend) {
+ font-family:inherit; font-size:12px !important; font-weight:600 !important;
+ color:var(--ui-muted); text-transform:none; letter-spacing:normal;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]) {
+ box-sizing:border-box; font-family:inherit !important; font-size:13px !important; font-weight:400 !important;
+ border-radius:var(--ui-control-radius) !important; border-color:var(--ui-border);
+ background:var(--ui-soft); color:#172033; line-height:18px;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) :is(input,select):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]) {
+ height:42px !important; min-height:42px !important; padding:10px 11px !important;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) textarea {
+ min-height:84px; padding:10px 11px !important; resize:vertical;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) :is(input,select,textarea):focus-visible {
+ outline:2px solid var(--ui-primary) !important; outline-offset:2px !important;
+ border-color:var(--ui-primary) !important; box-shadow:none !important;
+}
+/* Los estados no editables siguen siendo distinguibles. */
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) :is(input,select,textarea):disabled {
+ opacity:.65; cursor:not-allowed;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) input[readonly] {
+ background:#edf2f6; color:#506276;
+}
+.desktop-corporativo :is(.inventory-modal-card,.epp-modal-tarjeta) td :is(input,select):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]) {
+ height:36px !important; min-height:36px !important; padding:7px 9px !important;
+}

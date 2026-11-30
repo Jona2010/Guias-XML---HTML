@@ -1,0 +1,132 @@
+/* Marco comun: una sola medida y presentacion para los siete puntos de entrada. */
+:root {
+    --shell-sidebar:220px;
+    --shell-gutter:24px;
+    --shell-header:104px;
+    --shell-bg:#f5f7fa;
+    --shell-surface:#fff;
+    --shell-border:#e4eaf0;
+    --shell-text:#0d2945;
+    --shell-muted:#506276;
+    --shell-primary:#126b9b;
+    --shell-soft:#eaf3f9;
+    --shell-gold:#c7a13a;
+}
+body.desktop-shell { margin:0; background:var(--shell-bg); font-family:"Segoe UI",system-ui,sans-serif; }
+body.desktop-shell.shell-grid,.desktop-shell .epp-layout {
+    display:grid !important;
+    grid-template-columns:var(--shell-sidebar) minmax(0,1fr) !important;
+    width:100%; min-height:100vh;
+}
+.desktop-shell .desktop-sidebar {
+    box-sizing:border-box; width:var(--shell-sidebar) !important; max-width:none !important;
+    min-height:100vh !important; height:100vh; position:sticky; top:0; align-self:start;
+    padding:20px 14px !important; margin:0; gap:0 !important;
+    background:var(--shell-surface) !important; border-right:1px solid var(--shell-border);
+    display:flex !important; flex-direction:column !important; overflow-y:auto;
+}
+.desktop-shell .desktop-sidebar-brand {
+    box-sizing:border-box; display:flex; align-items:center; justify-content:center;
+    width:100% !important; max-width:none !important; height:79px !important; min-height:79px;
+    flex-shrink:0; margin:0 0 18px !important; padding:6px 8px 18px !important;
+    border:0; border-bottom:1px solid #edf1f5; border-radius:0 !important;
+    background:transparent !important; box-shadow:none !important;
+}
+.desktop-shell .desktop-sidebar-logo { display:block; width:180px !important; max-width:100% !important; height:auto !important; object-fit:contain; }
+.desktop-shell .desktop-sidebar-nav { width:100%; display:flex !important; flex-direction:column !important; gap:5px !important; }
+.desktop-shell .desktop-sidebar-nav::before { content:'ESPACIO DE TRABAJO'; box-sizing:border-box; display:block; color:#68798b; font-size:10px; line-height:14px; letter-spacing:.09em; font-weight:600; padding:0 12px 12px; }
+.desktop-shell .desktop-sidebar-nav button {
+    box-sizing:border-box; display:flex !important; align-items:center; justify-content:flex-start;
+    gap:11px; width:100%; height:42px; min-height:42px; flex-shrink:0;
+    margin:0; padding:10px 12px !important; border:0 !important; border-radius:7px;
+    background:transparent; color:var(--shell-muted); font-size:13px !important;
+    line-height:20px; font-weight:500 !important; text-align:left; white-space:nowrap;
+}
+.desktop-shell .desktop-sidebar-nav button.active {
+    border-left:3px solid var(--shell-gold) !important; padding-left:9px !important;
+    background:var(--shell-soft) !important; color:var(--shell-primary) !important; font-weight:600 !important;
+}
+.desktop-shell .desktop-sidebar-nav button:hover:not(:disabled) { background:#f0f5f9; color:var(--shell-text); }
+.desktop-shell .desktop-sidebar-nav button:disabled { opacity:.45; cursor:not-allowed; }
+.desktop-shell .desktop-sidebar button:focus-visible { outline:2px solid var(--shell-primary); outline-offset:2px; }
+.desktop-shell .panel-nav-icono { width:18px; height:18px; flex:0 0 18px; }
+.desktop-shell .desktop-shell-content {
+    box-sizing:border-box; min-width:0; width:100%;
+    padding:0 var(--shell-gutter) 20px !important;
+    background:var(--shell-bg) !important;
+}
+.desktop-shell .desktop-header {
+    box-sizing:border-box; display:flex !important; align-items:center !important; justify-content:space-between;
+    flex-wrap:nowrap; gap:20px; flex-shrink:0;
+    height:var(--shell-header); min-height:var(--shell-header); max-height:none;
+    width:calc(100% + var(--shell-gutter) * 2) !important;
+    margin:0 calc(-1 * var(--shell-gutter)) 20px !important;
+    padding:16px var(--shell-gutter) !important;
+    background:var(--shell-surface) !important; border:0; border-bottom:1px solid var(--shell-border);
+    border-radius:0; box-shadow:none;
+}
+.desktop-shell .desktop-header>:first-child { min-width:0; flex:1 1 0; align-self:flex-start; }
+.desktop-shell .desktop-header-label { display:block; font-size:10px !important; font-weight:600 !important; line-height:14px !important; letter-spacing:.04em; margin:0 0 4px !important; color:#927015 !important; }
+.desktop-shell .desktop-header h1 { margin:0 !important; padding:0; font-size:24px !important; line-height:29px !important; font-weight:600 !important; color:var(--shell-text); }
+.desktop-shell .desktop-header p { margin:5px 0 0 !important; font-size:12px !important; line-height:17px !important; color:var(--shell-muted) !important; }
+.desktop-shell .panel-cuenta { box-sizing:border-box; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex:0 1 auto; min-width:0; max-width:340px; }
+.desktop-shell .panel-avatar { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; border-radius:50%; background:var(--shell-soft); color:var(--shell-primary); }
+.desktop-shell .panel-avatar svg { width:19px; height:19px; }
+.desktop-shell .desktop-user { margin:0; padding:0 !important; border:0 !important; border-radius:0; box-shadow:none; background:transparent !important; color:var(--shell-text); font-size:12px !important; line-height:18px; text-align:left !important; max-width:290px; white-space:normal; overflow-wrap:anywhere; flex-shrink:1; }
+
+/* Login: mismos colores, fuente, bordes, controles y foco del marco compartido. */
+body.desktop-login { margin:0; background:var(--shell-bg); color:var(--shell-text); font-family:"Segoe UI",system-ui,sans-serif; }
+.desktop-login .login-page { min-height:100vh; padding:24px; }
+.desktop-login .login-card { max-width:460px; padding:32px; border:1px solid var(--shell-border); border-top:3px solid var(--shell-gold); border-radius:11px; background:var(--shell-surface); box-shadow:0 5px 22px rgb(13 41 69 / 4%); }
+.desktop-login .brand-centered { margin-bottom:26px; padding-bottom:24px; border-bottom:1px solid #edf1f5; }
+.desktop-login .brand-logo-login { width:240px; max-width:100%; }
+.desktop-login .login-heading { margin-bottom:24px; }
+.desktop-login .login-heading h2 { color:var(--shell-text); font-size:24px; line-height:29px; font-weight:600; margin-bottom:8px; }
+.desktop-login .login-heading p { color:var(--shell-muted); font-size:13px; line-height:20px; }
+.desktop-login .field label { color:var(--shell-muted); font-size:12px; font-weight:600; }
+.desktop-login .field input { height:46px; padding:0 12px; border:1px solid #d9e4ed; background:#f9fbfd; border-radius:7px; font-family:inherit; font-size:14px; color:var(--shell-text); }
+.desktop-login .field input:focus { border-color:var(--shell-primary); outline:2px solid var(--shell-primary); outline-offset:2px; box-shadow:none; }
+.desktop-login #btn-login { height:46px; border:1px solid var(--shell-primary); border-radius:7px; background:var(--shell-primary); color:#fff; font-family:inherit; font-size:14px; font-weight:600; transition:background-color 120ms ease-out; }
+.desktop-login #btn-login:hover:not(:disabled) { background:#105c85; transform:none; filter:none; box-shadow:none; }
+.desktop-login #btn-login:focus-visible { outline:2px solid var(--shell-primary); outline-offset:3px; }
+.desktop-login #btn-login:disabled { opacity:.65; cursor:wait; }
+.desktop-login .login-error { border:1px solid #f1d6d6; border-radius:7px; background:#fff3f3; color:#a52c2c; font-size:13px; line-height:20px; }
+.desktop-login .login-footer { margin-top:24px; padding-top:18px; color:var(--shell-muted); border-color:var(--shell-border); font-size:11px; }
+@media (max-width:1100px) {
+    :root { --shell-gutter:18px; }
+    .desktop-shell .panel-cuenta { max-width:245px; }
+    .desktop-shell .desktop-header p { max-width:100%; }
+}
+@media (max-width:760px) {
+    :root { --shell-sidebar:180px; --shell-gutter:12px; --shell-header:144px; }
+    .desktop-shell .desktop-header { flex-wrap:wrap; gap:8px; align-content:center; }
+    .desktop-shell .desktop-header>:first-child { flex-basis:100%; }
+    .desktop-shell .panel-cuenta { max-width:100%; justify-content:flex-start; }
+}
+@media (max-width:540px) {
+    .desktop-login .login-page { padding:16px; }
+    .desktop-login .login-card { padding:24px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .desktop-login .field input,.desktop-login #btn-login { transition:none; }
+}
+
+/* Acceso de sesion, independiente de la navegacion entre modulos. */
+.desktop-shell .desktop-sesion { margin-top:auto; padding:18px 0 2px; flex-shrink:0; }
+.desktop-shell .desktop-sesion button {
+ display:flex; align-items:center; gap:11px; width:100%; min-height:40px;
+ padding:10px 12px; border:1px solid #d9e2eb; border-radius:5px;
+ background:transparent; color:#506276; font:inherit; font-size:12px;
+ text-align:left; cursor:pointer;
+}
+.desktop-shell .desktop-sesion button svg { width:17px; height:17px; flex:0 0 17px; }
+.desktop-shell .desktop-sesion button:hover:not(:disabled) { background:#f0f5f9; }
+.desktop-shell .desktop-sesion button:focus-visible { outline:2px solid #b34e36; outline-offset:2px; }
+.desktop-shell .desktop-sesion button:disabled { opacity:.65; cursor:wait; }
+.desktop-shell .desktop-sesion-estado { font-size:11px; line-height:17px; margin:9px 5px 0; color:#9b3d2c; }
+.desktop-shell .desktop-sesion-estado[hidden] { display:none; }
+.admin-reference .desktop-sesion { border-top:1px solid rgb(255 255 255 / 14%); margin-top:auto; }
+.admin-reference .desktop-sesion button { border-color:rgb(255 255 255 / 22%); color:#f2f5fa; }
+.admin-reference .desktop-sesion button:hover:not(:disabled) { background:#4a5d77; }
+.admin-reference .desktop-sesion button:focus-visible { outline-color:#ffd3c2; }
+.admin-reference .desktop-sesion-estado { color:#ffe1d6; }

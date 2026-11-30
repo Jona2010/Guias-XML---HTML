@@ -1,0 +1,50 @@
+html[data-paleta="blanco"] {
+  --paleta-canvas: #f4f5f6;
+  --paleta-panel: #ffffff;
+  --paleta-soft: #f1f3f4;
+  --paleta-selected: #e2e6ea;
+  --paleta-hero: #ccd3da;
+  --paleta-line: #d5dadd;
+  --paleta-accent: #475565;
+  --paleta-deep: #293847;
+  --paleta-ink: #202a34;
+  --paleta-muted: #515e69;
+}
+html[data-paleta="azul"] {
+  --paleta-canvas: #eaf1f8;
+  --paleta-panel: #f8fbff;
+  --paleta-soft: #e2edf8;
+  --paleta-selected: #cddff2;
+  --paleta-hero: #a5c6e7;
+  --paleta-line: #bfcedf;
+  --paleta-accent: #235b91;
+  --paleta-deep: #18466f;
+  --paleta-ink: #192e44;
+  --paleta-muted: #435a70;
+}
+html[data-paleta="rojo"] {
+  --paleta-canvas: #faf0f0;
+  --paleta-panel: #fffafa;
+  --paleta-soft: #fae9e9;
+  --paleta-selected: #f4d6d8;
+  --paleta-hero: #e8b3b9;
+  --paleta-line: #e5c9cc;
+  --paleta-accent: #963847;
+  --paleta-deep: #712937;
+  --paleta-ink: #39252a;
+  --paleta-muted: #694d54;
+}
+
+html { background-color:var(--paleta-canvas,#f2ede6); }
+
+.glass-paleta { display:inline-flex;position:relative;align-items:center;flex:none;color:var(--paleta-deep,#87402c); }
+.glass-paleta svg { position:absolute;left:11px;width:19px;height:19px;pointer-events:none;z-index:1; }
+body.desktop-glass label.glass-paleta select {
+ box-sizing:border-box;min-height:42px;width:auto;max-width:100%;padding:6px 8px 6px 37px!important;
+ font:600 14px/1.4 "Segoe UI",sans-serif;color:inherit!important;background-color:var(--paleta-panel,#fffdf9)!important;
+ border:1px solid var(--paleta-line,#d5c3b3)!important;border-radius:10px;cursor:pointer;
+}
+.glass-paleta select:focus-visible { outline:3px solid var(--paleta-accent,#9d462f)!important;outline-offset:2px; }
+.desktop-header .glass-paleta {margin-inline-start:auto;}
+.login-card .login-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;}
+.login-heading p {flex:1 0 100%;}

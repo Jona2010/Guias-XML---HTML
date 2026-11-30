@@ -1,0 +1,83 @@
+/* Tema compartido IntelliAll: marco beige/coral, controles legibles y superficies solidas. */
+body.desktop-glass {
+ --shell-sidebar:224px; --shell-gutter:24px; --shell-header:104px;
+ --glass-bg:var(--paleta-canvas,#f2ede6); --glass-surface:#fff; --glass-line:var(--paleta-line,#e0d6cb);
+ --glass-ink:var(--paleta-ink,#322a26); --glass-muted:var(--paleta-muted,#64584f); --glass-coral:var(--paleta-accent,#9d462f);
+ --light-bg:var(--glass-bg); --light-surface:var(--glass-surface); --light-border:var(--glass-line);
+ --light-text:var(--glass-ink); --light-muted:var(--glass-muted); --light-primary:var(--glass-coral); --light-soft:var(--paleta-soft,#f7e8de);
+ --shell-bg:var(--glass-bg); --shell-surface:var(--paleta-panel,#fffdf9); --shell-border:var(--glass-line);
+ --shell-text:var(--glass-ink); --shell-muted:var(--glass-muted); --shell-primary:var(--glass-coral); --shell-soft:var(--paleta-soft,#f7e8de);
+ --ui-primary:var(--glass-coral); --ui-border:var(--glass-line); --ui-muted:var(--glass-muted);
+ --ui-radius:12px; --ui-control-radius:10px; --ui-soft:var(--paleta-soft,#faf8f4);
+ color:var(--glass-ink); background:var(--glass-bg); font:14px/1.55 "Segoe UI",system-ui,sans-serif;
+}
+.desktop-glass .desktop-shell-content { background:var(--glass-bg) !important; }
+.desktop-glass .desktop-sidebar {
+ background:var(--paleta-panel,#fbf7f0) !important; color:var(--glass-ink); border-right:1px solid var(--glass-line);
+ padding:24px 12px !important; box-shadow:none; overflow-x:hidden;
+}
+.desktop-glass .desktop-sidebar-brand {
+ background:transparent !important; height:64px !important; min-height:64px;
+ padding:0 5px !important; margin:0 0 20px !important; border:0; justify-content:flex-start;
+}
+.desktop-glass .desktop-sidebar-logo { width:180px !important; filter:none; opacity:1; }
+.desktop-glass .desktop-logo-emblema { display:none; position:relative; width:36px; height:40px; overflow:hidden; flex:0 0 36px; background:#fff; }
+.desktop-glass .desktop-logo-emblema img { display:block; position:absolute; max-width:none; width:137.2px; height:41.9px; left:-2.7px; top:-1.1px; object-fit:fill; filter:none; opacity:1; }
+.desktop-glass .desktop-menu-toggle {
+ display:flex; align-items:center; gap:10px; min-height:42px; width:100%; margin:0 0 22px; padding:10px 12px;
+ border:1px solid var(--paleta-line,#d9cbbb); border-radius:10px; background:var(--paleta-soft,#f6efe6); color:var(--paleta-muted,#5f5148);
+ font:inherit; font-size:13px; text-align:left; cursor:pointer; flex-shrink:0;
+}
+.desktop-glass .desktop-menu-toggle svg { width:18px; height:18px; flex:0 0 18px; }
+.desktop-glass .desktop-sidebar-nav { gap:7px !important; }
+.desktop-glass .desktop-sidebar-nav::before { content:'ESPACIO DE TRABAJO'; color:var(--paleta-muted,#6c5748); font-size:11px; letter-spacing:1px; padding:0 12px 12px; }
+.desktop-glass .desktop-sidebar-nav button {
+ height:auto; min-height:44px; color:var(--paleta-muted,#5f5148); font-size:14px !important;
+ border:0 !important; border-radius:12px; padding:12px !important; gap:12px;
+ transition:background-color 160ms ease,color 160ms ease;
+}
+.desktop-glass .desktop-sidebar-nav button.active { background:var(--paleta-selected,#f2d6c7) !important; color:var(--paleta-deep,#833923) !important; box-shadow:inset 3px 0 var(--paleta-accent,#b55b40); border:0 !important; padding-left:12px !important; }
+.desktop-glass .desktop-sidebar-nav button:hover:not(:disabled) { background:var(--paleta-selected,#eee4d8); color:var(--paleta-muted,#4d3428); }
+.desktop-glass .desktop-sidebar-nav button:disabled { color:var(--paleta-muted,#64584f); opacity:.55; }
+.desktop-glass .panel-nav-icono { width:19px; height:19px; flex:0 0 19px; }
+.desktop-glass .light-profile { flex-direction:row; align-items:center; text-align:left; flex-wrap:wrap; gap:2px 10px; padding:20px 4px 12px; margin:28px 0 0; margin-top:auto; border:0; border-top:1px solid var(--glass-line); }
+.desktop-glass .light-profile-avatar { background:var(--paleta-selected,#efe3d3); color:var(--paleta-muted,#78543d); border:0; width:34px; height:34px; margin:0; flex:0 0 34px; grid-row:1 / 3; }
+.desktop-glass .light-profile strong { color:var(--glass-ink); font-size:12px; text-align:left; flex:1 1 120px; }
+.desktop-glass .light-profile>span:last-child { color:var(--glass-muted); font-size:12px; padding-left:44px; margin-top:-9px; width:100%; }
+.desktop-glass .desktop-sesion { margin-top:0; padding-top:12px; border-top:0; }
+.desktop-glass .desktop-sesion button { min-height:42px; background:var(--paleta-panel,#fffdf9); border:1px solid var(--paleta-line,#d5c3b3); color:var(--paleta-deep,#87402c); border-radius:10px; font-size:13px; }
+.desktop-glass .desktop-sesion button:hover:not(:disabled) { background:var(--paleta-soft,#f7e8de); }
+.desktop-glass .desktop-sesion-estado { color:#9b3328; font-size:12px; }
+.desktop-glass .desktop-header { background:var(--paleta-panel,#fffdf9) !important; box-shadow:none; border-bottom:1px solid var(--glass-line); height:auto; min-height:104px; }
+.desktop-glass .desktop-header-label { font-size:11px !important; line-height:16px !important; color:var(--paleta-muted,#6c5748) !important; letter-spacing:1px; }
+.desktop-glass .desktop-header h1 { font-size:24px !important; line-height:30px !important; color:var(--glass-ink); }
+.desktop-glass .desktop-header p { color:var(--glass-muted) !important; font-size:13px !important; line-height:20px !important; }
+.desktop-glass .desktop-user { color:var(--glass-muted); font-size:13px !important; line-height:20px; }
+.desktop-glass .panel-avatar { background:var(--paleta-soft,#f6e8dc); color:var(--glass-coral); }
+.desktop-glass :is(.desktop-menu-toggle,.desktop-sesion button,.desktop-sidebar-nav button):focus-visible { outline:3px solid var(--paleta-deep,#744c31); outline-offset:2px; }
+/* Preferencia visual independiente de la sesion y de los permisos. */
+html.desktop-menu-contraido body.desktop-glass { --shell-sidebar:68px; }
+html.desktop-menu-contraido .desktop-glass .desktop-sidebar { padding-left:12px !important; padding-right:12px !important; }
+html.desktop-menu-contraido .desktop-glass :is(.desktop-sidebar-logo,.desktop-nav-texto,.desktop-menu-texto,.light-profile strong,.light-profile>span:last-child,.desktop-sesion button>span) { display:none !important; }
+html.desktop-menu-contraido .desktop-glass .desktop-logo-emblema { display:block; }
+html.desktop-menu-contraido .desktop-glass .desktop-sidebar-brand { padding:0 4px !important; }
+html.desktop-menu-contraido .desktop-glass .desktop-sidebar-nav::before { content:none; }
+html.desktop-menu-contraido .desktop-glass :is(.desktop-sidebar-nav button,.desktop-menu-toggle,.desktop-sesion button) { justify-content:center; padding-left:10px !important; padding-right:10px !important; gap:0; }
+html.desktop-menu-contraido .desktop-glass .light-profile { padding-left:4px; }
+@media(max-width:1100px) { .desktop-glass { --shell-gutter:18px; } }
+@media(max-width:760px) {
+ body.desktop-glass { --shell-sidebar:62px; --shell-gutter:12px; }
+ .desktop-glass .desktop-sidebar { padding-left:8px !important; padding-right:8px !important; }
+ .desktop-glass :is(.desktop-sidebar-logo,.desktop-nav-texto,.desktop-menu-toggle,.light-profile strong,.light-profile>span:last-child,.desktop-sesion button>span) { display:none !important; }
+ .desktop-glass .desktop-logo-emblema { display:block; }
+ .desktop-glass .desktop-sidebar-brand { padding:0 4px !important; }
+ .desktop-glass .desktop-sidebar-nav::before { content:none; }
+ .desktop-glass :is(.desktop-sidebar-nav button,.desktop-sesion button) { justify-content:center; padding:12px 10px !important; }
+ .desktop-glass .desktop-header { flex-wrap:wrap; align-content:center; gap:8px; }
+ .desktop-glass .desktop-header>:first-child { flex-basis:100%; }
+ .desktop-glass .light-profile { padding-left:4px; }
+}
+@media(prefers-reduced-motion:reduce) { .desktop-glass :is(.desktop-sidebar-nav button,.desktop-menu-toggle) { transition:none; } }
+/* Evita que las reglas de los temas anteriores alteren el marco aprobado. */
+.desktop-glass .desktop-menu-toggle { background:var(--paleta-soft,#f6efe6) !important; color:var(--paleta-muted,#5f5148) !important; }
+.desktop-glass .desktop-sesion button { background:var(--paleta-panel,#fffdf9) !important; color:var(--paleta-deep,#87402c) !important; }
