@@ -150,10 +150,14 @@ function actualizarConexionBD(orden, respuesta) {
     if (indicador.textContent !== estado[1]) indicador.textContent = estado[1];
 }
 
-async function obtenerGuiaParaComparar(id) {
-    const { data, error } = await fetchJSON(`${API_URL}/guias/${encodeURIComponent(id)}`);
-    if (error || !data?.data) throw new Error(error || "No se pudo abrir una de las guías.");
-    return data.data;
+async function leerXMLParaComparar(archivo, etiqueta) {
+    try {
+        const guia = await leerArchivoGuiaXML(archivo);
+        if (!guia.numero) throw new Error("Falta el número de la guía.");
+        return guia;
+    } catch (error) {
+        throw new Error(`${etiqueta} · ${error.message || "No se pudo leer el XML."}`);
+    }
 }
 
 function compararBienes(base, destino) {
@@ -164,7 +168,7 @@ function compararBienes(base, destino) {
         codigo(item), descripcion(item), item.cantidad == null || item.cantidad === "" ? "" : Number(item.cantidad),
         normalizar(item.unidad)
     ]);
-    const pendientesBase = [];
+    let pendientesBase = [];
     const pendientesDestino = [...destino];
     for (const item of base) {
         const indice = pendientesDestino.findIndex(candidato => firma(candidato) === firma(item));
@@ -173,48 +177,173 @@ function compararBienes(base, destino) {
     }
 
     const modificados = [];
-    const eliminados = [];
-    for (const anterior of pendientesBase) {
-        const mismoCodigo = nuevo => codigo(anterior) && codigo(anterior) === codigo(nuevo);
-        const mismaDescripcion = nuevo =>
-            (!codigo(anterior) || !codigo(nuevo)) && descripcion(anterior) && descripcion(anterior) === descripcion(nuevo);
-        let indice = pendientesDestino.findIndex(mismoCodigo);
-        if (indice < 0) indice = pendientesDestino.findIndex(mismaDescripcion);
-        if (indice < 0) eliminados.push(anterior);
-        else modificados.push([anterior, pendientesDestino.splice(indice, 1)[0]]);
+    const mismaLinea = (anterior, nuevo) => {
+        const linea = normalizar(anterior.linea);
+        return linea && linea === normalizar(nuevo.linea) &&
+            base.filter(item => normalizar(item.linea) === linea).length === 1 &&
+            destino.filter(item => normalizar(item.linea) === linea).length === 1;
+    };
+    const criterios = [
+        (anterior, nuevo) => codigo(anterior) && codigo(anterior) === codigo(nuevo),
+        (anterior, nuevo) => (!codigo(anterior) || !codigo(nuevo)) &&
+            descripcion(anterior) && descripcion(anterior) === descripcion(nuevo),
+        mismaLinea
+    ];
+    for (const coincide of criterios) {
+        pendientesBase = pendientesBase.filter(anterior => {
+            const indice = pendientesDestino.findIndex(nuevo => coincide(anterior, nuevo));
+            if (indice < 0) return true;
+            modificados.push([anterior, pendientesDestino.splice(indice, 1)[0]]);
+            return false;
+        });
     }
-    return { agregados: pendientesDestino, eliminados, modificados };
+
+    return { agregados: pendientesDestino, eliminados: pendientesBase, modificados };
 }
 
-function renderizarComparacion(contenedor, cambios, original, nueva) {
+function compararDatosGuia(original, modificada) {
+    const campos = [
+        ["Número de guía", guia => guia.numero],
+        ["Fecha de emisión", guia => guia.fecha_emision],
+        ["Hora de emisión", guia => guia.hora_emision],
+        ["Remitente", guia => guia.remitente.razon_social],
+        ["RUC del remitente", guia => guia.remitente.ruc],
+        ["Destinatario", guia => guia.destinatario.nombre],
+        ["Inicio de traslado", guia => guia.fecha_inicio_traslado],
+        ["Motivo de traslado", guia => guia.traslado.motivo],
+        ["Peso total", guia => {
+            const { peso_total, unidad_peso } = guia.traslado;
+            if (!peso_total) return "";
+            const peso = Number(peso_total);
+            return [Number.isFinite(peso) ? peso : peso_total, unidad_peso].filter(valor => valor !== "").join(" ");
+        }],
+        ["Punto de partida", guia => guia.partida.direccion],
+        ["Punto de llegada", guia => guia.llegada.direccion]
+    ];
+
+    return campos.map(([campo, obtener]) => [campo, obtener(original) || "", obtener(modificada) || ""])
+        .filter(([, antes, despues]) => antes !== despues);
+}
+
+function renderizarComparacion(contenedor, original, modificada) {
+    const cambios = compararBienes(original.items, modificada.items);
+    const datos = compararDatosGuia(original, modificada);
     const filas = [
         ...cambios.modificados.map(([antes, despues]) => ["modificado", "Modificado", antes, despues]),
         ...cambios.agregados.map(item => ["agregado", "Agregado", null, item]),
         ...cambios.eliminados.map(item => ["eliminado", "Eliminado", item, null])
     ];
     const describir = item => item
-        ? [item.codigo_bien, item.descripcion, [item.cantidad, item.unidad].filter(v => v != null && v !== "").join(" ")].filter(Boolean).join(" · ")
+        ? [item.linea && `Línea ${item.linea}`, item.codigo_bien, item.descripcion,
+            [item.cantidad, item.unidad].filter(v => v != null && v !== "").join(" ")].filter(Boolean).join(" · ")
         : "—";
+    const etiquetaOriginal = `SUNAT · ${escapeHtml(original.numero)}`;
+    const etiquetaModificada = `Modificada · ${escapeHtml(modificada.numero)}`;
+    const columnas = `<th scope="col">${etiquetaOriginal}</th><th scope="col">${etiquetaModificada}</th>`;
+    const valores = (antes, despues) => `
+        <td data-columna="${etiquetaOriginal}">${escapeHtml(antes || "—")}</td>
+        <td data-columna="${etiquetaModificada}">${escapeHtml(despues || "—")}</td>`;
+
     contenedor.innerHTML = `
-        <div class="comparar-resumen">
-            <span>${iconoGuia("agregado")} ${cambios.agregados.length} ${cambios.agregados.length === 1 ? "agregado" : "agregados"}</span>
-            <span>${iconoGuia("eliminado")} ${cambios.eliminados.length} ${cambios.eliminados.length === 1 ? "eliminado" : "eliminados"}</span>
-            <span>${iconoGuia("modificado")} ${cambios.modificados.length} ${cambios.modificados.length === 1 ? "modificado" : "modificados"}</span>
-        </div>
-        ${filas.length ? `<div class="comparar-tabla-scroll"><table class="comparar-tabla">
-            <thead><tr>
-                <th scope="col">Cambio</th>
-                <th scope="col">Antes · ${escapeHtml(original.numero)}</th>
-                <th scope="col">Después · ${escapeHtml(nueva.numero)}</th>
-            </tr></thead>
-            <tbody>${filas.map(([icono, etiqueta, antes, despues]) => `<tr>
-                <th scope="row"><span class="comparar-cambio ${icono}">${iconoGuia(icono)} ${etiqueta}</span></th>
-                <td data-columna="Antes · ${escapeHtml(original.numero)}">${escapeHtml(describir(antes))}</td>
-                <td data-columna="Después · ${escapeHtml(nueva.numero)}">${escapeHtml(describir(despues))}</td>
-            </tr>`).join("")}</tbody>
-        </table></div>` : "<p>Las dos guías tienen los mismos bienes, cantidades y unidades.</p>"}
+        <section>
+            <h3>Datos de la guía</h3>
+            ${datos.length ? `<div class="comparar-tabla-scroll"><table class="comparar-tabla">
+                <thead><tr><th scope="col">Campo</th>${columnas}</tr></thead>
+                <tbody>${datos.map(([campo, antes, despues]) => `<tr>
+                    <th scope="row">${escapeHtml(campo)}</th>${valores(antes, despues)}
+                </tr>`).join("")}</tbody>
+            </table></div>` : "<p>Los datos de la guía coinciden.</p>"}
+        </section>
+        <section>
+            <h3>Bienes transportados</h3>
+            <div class="comparar-resumen">
+                <span>${iconoGuia("agregado")} Agregados: ${cambios.agregados.length}</span>
+                <span>${iconoGuia("eliminado")} Eliminados: ${cambios.eliminados.length}</span>
+                <span>${iconoGuia("modificado")} Modificados: ${cambios.modificados.length}</span>
+            </div>
+            ${filas.length ? `<div class="comparar-tabla-scroll"><table class="comparar-tabla">
+                <thead><tr><th scope="col">Cambio</th>${columnas}</tr></thead>
+                <tbody>${filas.map(([icono, etiqueta, antes, despues]) => `<tr>
+                    <th scope="row"><span class="comparar-cambio ${icono}">${iconoGuia(icono)} ${etiqueta}</span></th>
+                    ${valores(describir(antes), describir(despues))}
+                </tr>`).join("")}</tbody>
+            </table></div>` : "<p>Los bienes, cantidades y unidades coinciden.</p>"}
+        </section>
     `;
 }
+
+function renderizarDiferenciasPDF(contenedor, original, editado, { retiradas, añadidas }) {
+    const titulo = "<h3>Texto de los PDF</h3>";
+    const paginasSinTexto = (paginas, nombre) => {
+        const numeros = paginas.filter(pagina => !pagina.lineas.length).map(pagina => pagina.numero);
+        return numeros.length ? `<p>${nombre} · páginas sin texto extraíble: ${numeros.join(", ")}. Revísalas visualmente.</p>` : "";
+    };
+    const avisos = paginasSinTexto(original, "Original") + paginasSinTexto(editado, "Editado");
+    if (![original, editado].every(paginas => paginas.some(pagina => pagina.lineas.length))) {
+        contenedor.innerHTML = titulo + avisos + "<p>Para comparar el texto se necesita texto extraíble en ambos PDF.</p>";
+        return;
+    }
+
+    const columna = (titulo, lineas) => `
+        <div><h4>${titulo} (${lineas.length})</h4>
+            ${lineas.length ? `<ul>${lineas.map(({ numero, texto }) =>
+                `<li><small>Pág. ${numero}</small> · ${escapeHtml(texto)}</li>`
+            ).join("")}</ul>` : "<p>Sin líneas.</p>"}
+        </div>`;
+    contenedor.innerHTML = titulo + `
+        <p>Compara el texto extraído. La maquetación, las imágenes y las firmas se revisan visualmente.</p>
+        ${avisos}
+        ${retiradas.length || añadidas.length ? `<div class="comparar-pdf-columnas">
+            ${columna("Solo en el PDF original", retiradas)}
+            ${columna("Solo en el PDF editado", añadidas)}
+        </div>` : "<p>El texto extraído coincide.</p>"}`;
+}
+
+function renderizarCrucePDF(contenedor, guias, pdfs) {
+    const [original, modificada] = guias;
+    const textosPDF = pdfs.map(paginas => paginas.map(({ numero, lineas }) =>
+        [numero, normalizarTexto(lineas.join(" "))]
+    ).filter(([, texto]) => texto));
+    const visibles = new Set(["Número de guía", "Remitente", "RUC del remitente", "Destinatario",
+        "Motivo de traslado", "Punto de partida", "Punto de llegada"]);
+    const datos = compararDatosGuia(original, modificada).filter(([campo]) => campo !== "Número de guía");
+    const filas = [["Número de guía", original.numero, modificada.numero], ...datos];
+    const bienes = compararBienes(original.items, modificada.items);
+    const pares = [
+        ...bienes.modificados,
+        ...bienes.agregados.map(item => [null, item]),
+        ...bienes.eliminados.map(item => [item, null])
+    ];
+    for (const [antes, despues] of pares) {
+        filas.push([`Bien · línea ${despues?.linea || antes?.linea || "sin número"}`, antes?.descripcion, despues?.descripcion, true]);
+    }
+
+    function celda(valor, paginas, buscar, columna) {
+        const termino = normalizarTexto(valor);
+        const coincidencias = buscar && termino.length >= 4
+            ? paginas.filter(([, texto]) => ` ${texto} `.includes(` ${termino} `))
+            : [];
+        const status = !valor ? "Sin valor en el XML"
+            : !buscar || termino.length < 4 ? "Revisión manual"
+            : !paginas.length ? "PDF sin texto extraíble"
+            : coincidencias.length ? `Localizado en pág. ${coincidencias.map(([numero]) => numero).join(", ")}`
+            : "Sin coincidencia textual";
+        return `<td data-columna="${columna}">${escapeHtml(valor || "—")}<br><small>${status}</small></td>`;
+    }
+
+    contenedor.innerHTML = `
+        <h3>Referencias del XML en cada PDF</h3>
+        <p>Las páginas indicadas contienen el texto buscado. Revisa la fila en el PDF para confirmar el contexto, la cantidad y la unidad.</p>
+        <div class="comparar-tabla-scroll"><table class="comparar-tabla">
+            <thead><tr><th scope="col">Campo</th><th scope="col">Original</th><th scope="col">Editado</th></tr></thead>
+            <tbody>${filas.map(([campo, antes, despues, bien]) => `
+                <tr><th scope="row">${escapeHtml(campo)}</th>
+                    ${celda(antes, textosPDF[0], bien || visibles.has(campo), "Original")}
+                    ${celda(despues, textosPDF[1], bien || visibles.has(campo), "Editado")}
+                </tr>`).join("")}</tbody>
+        </table></div>`;
+}
+
 
 function exportarPaginaHistorial() {
     const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
@@ -308,120 +437,109 @@ document.addEventListener("DOMContentLoaded", () => {
     const estado = document.getElementById("comparar-estado");
     const resultado = document.getElementById("comparar-resultado");
     const ejecutar = formulario.querySelector("[type=submit]");
-    let solicitud = 0;
-    const campos = [...formulario.querySelectorAll("[data-comparar-campo]")].map(seccion => {
-        const buscar = seccion.querySelector('input[type="search"]');
-        const lista = seccion.querySelector("select");
-        const coincidencias = seccion.querySelector(".comparar-coincidencias");
-        const elegida = seccion.querySelector(".comparar-elegida");
-        const botonBuscar = seccion.querySelector("[data-buscar-guia]");
-        let registros = [];
-        let versionBusqueda = 0;
+    const { base, destino, pdfOriginal, pdfEditado } = formulario.elements;
+    const opcionesPDF = formulario.querySelector(".comparar-documentos-pdf");
+    let solicitud;
 
-        function actualizarElegida() {
-            const guia = registros.find(g => String(g.id) === lista.value);
-            const fecha = guia && formatearFecha(obtenerFechaOperativa(guia));
-            elegida.textContent = guia ? [guia.destinatario_nombre, fecha].filter(Boolean).join(" · ") : "";
-            ejecutar.disabled = !formulario.elements.base.value || !formulario.elements.destino.value;
-            resultado.replaceChildren();
-            estado.textContent = "";
-            solicitud++;
-        }
+    function actualizarArchivos() {
+        solicitud?.abort();
+        const xmlListos = base.files.length && destino.files.length;
+        const pdfListos = pdfOriginal.files.length && pdfEditado.files.length;
+        ejecutar.disabled = !xmlListos && !pdfListos;
+        resultado.replaceChildren();
+        estado.textContent = "";
+    }
 
-        function cargar(guias, seleccionado = "", contexto = "Guías de la página actual") {
-            registros = guias;
-            lista.replaceChildren(new Option("Elige una guía", ""), ...guias.map(guia =>
-                new Option(`${guia.numero} · ${guia.destinatario_nombre || "Sin cliente"}`, String(guia.id))
-            ));
-            lista.value = seleccionado;
-            if (lista.selectedIndex < 0) lista.selectedIndex = 0;
-            coincidencias.textContent = contexto;
-            actualizarElegida();
-        }
-
-        async function buscarGuias() {
-            const version = ++versionBusqueda;
-            const termino = buscar.value.trim();
-            if (!termino) {
-                cargar(guiasPaginaHistorial);
-                return;
-            }
-            coincidencias.textContent = "Buscando guías…";
-            const { data, error } = await fetchJSON(`${API_URL}/buscar?q=${encodeURIComponent(termino)}`);
-            if (version !== versionBusqueda || !dialogo.open) return;
-            if (error) {
-                coincidencias.textContent = error;
-                return;
-            }
-            const guias = data?.data || [];
-            cargar(guias, guias.length === 1 ? String(guias[0].id) : "",
-                guias.length === 1 ? "1 guía encontrada" :
-                guias.length ? `${guias.length} guías encontradas` : "No se encontraron guías.");
-        }
-
-        lista.addEventListener("change", actualizarElegida);
-        botonBuscar.addEventListener("click", buscarGuias);
-        buscar.addEventListener("keydown", evento => {
-            if (evento.key !== "Enter") return;
-            evento.preventDefault();
-            buscarGuias();
-        });
-
-        return {
-            reiniciar(seleccionada) {
-                versionBusqueda++;
-                buscar.value = "";
-                const guias = seleccionada && !guiasPaginaHistorial.some(g => g.id === seleccionada.id)
-                    ? [seleccionada, ...guiasPaginaHistorial]
-                    : guiasPaginaHistorial;
-                cargar(guias, seleccionada ? String(seleccionada.id) : "");
-            }
-        };
-    });
-
+    formulario.addEventListener("change", actualizarArchivos);
     document.querySelectorAll("[data-abrir-comparacion]").forEach(boton => {
         boton.addEventListener("click", () => {
-            const actual = ultimaGuiaCargada;
-            const seleccionada = actual?.id ? {
-                id: actual.id,
-                numero: actual.numero,
-                destinatario_nombre: actual.destinatario?.nombre,
-                fecha_emision: actual.fecha_emision,
-                fecha_inicio_traslado: actual.fecha_inicio_traslado
-            } : guiasPaginaHistorial.find(g => g.numero === actual?.numero);
-            campos[0].reiniciar(seleccionada);
-            campos[1].reiniciar();
+            formulario.reset();
+            opcionesPDF.open = false;
+            actualizarArchivos();
             dialogo.showModal();
-            formulario.elements[seleccionada ? "destino" : "base"].focus();
+            base.focus();
         });
     });
     document.getElementById("cerrar-comparacion").addEventListener("click", () => dialogo.close());
-    dialogo.addEventListener("close", () => { solicitud++; });
-    formulario.addEventListener("submit", async event => {
-        event.preventDefault();
-        const base = formulario.elements.base.value;
-        const destino = formulario.elements.destino.value;
-        const id = ++solicitud;
-        resultado.replaceChildren();
-        if (base === destino) {
-            estado.textContent = "Elige dos guías distintas.";
+    dialogo.addEventListener("close", () => { solicitud?.abort(); });
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        const archivosXML = [base.files[0], destino.files[0]];
+        const archivosPDF = [pdfOriginal.files[0], pdfEditado.files[0]];
+        const xmlListos = archivosXML.every(Boolean);
+        const pdfListos = archivosPDF.every(Boolean);
+        if (archivosXML.some(Boolean) && !xmlListos) {
+            estado.textContent = "Completa la pareja XML con el original y el generado.";
             return;
         }
+        if (archivosPDF.some(Boolean) && !pdfListos) {
+            estado.textContent = "Completa la pareja PDF con el original y el editado.";
+            return;
+        }
+        if (!xmlListos && !pdfListos) return;
+
+        const carga = new AbortController();
+        solicitud?.abort();
+        solicitud = carga;
+        resultado.replaceChildren();
         ejecutar.disabled = true;
-        estado.textContent = "Comparando bienes…";
+        estado.textContent = "Leyendo los documentos…";
+
         try {
-            const [original, nueva] = await Promise.all([
-                obtenerGuiaParaComparar(base), obtenerGuiaParaComparar(destino)
+            const [xml, pdf] = await Promise.allSettled([
+                xmlListos ? Promise.all([
+                    leerXMLParaComparar(archivosXML[0], "XML original de SUNAT"),
+                    leerXMLParaComparar(archivosXML[1], "Guía modificada")
+                ]) : null,
+                pdfListos ? (async () => {
+                    const lector = await import("./comparar-pdf.mjs");
+                    const documentos = await Promise.all(archivosPDF.map(async (archivo, posicion) => {
+                        try {
+                            return await lector.leerTextoPDF(archivo, carga.signal);
+                        } catch (error) {
+                            const nombre = posicion ? "PDF editado" : "PDF original";
+                            const detalle = error.name === "PasswordException" ? "El archivo está protegido con contraseña."
+                                : "No se pudo extraer el texto. Verifica que el archivo abra como PDF.";
+                            throw new Error(`${nombre} · ${detalle}`);
+                        }
+                    }));
+                    return { documentos, cambios: lector.diferenciasTextoPDF(...documentos) };
+                })() : null
             ]);
-            if (id !== solicitud) return;
-            estado.textContent = `${original.numero} → ${nueva.numero}`;
-            renderizarComparacion(resultado, compararBienes(original.items || [], nueva.items || []), original, nueva);
-        } catch (error) {
-            if (id === solicitud) estado.textContent = error.message;
+            if (carga.signal.aborted || !dialogo.open) return;
+
+            const errores = [xml, pdf].filter(respuesta => respuesta.status === "rejected")
+                .map(respuesta => respuesta.reason.message);
+            const guias = xml.value;
+            const lectura = pdf.value;
+            if (guias) {
+                const contenidoXML = document.createElement("div");
+                renderizarComparacion(contenidoXML, ...guias);
+                resultado.append(contenidoXML);
+            }
+            if (lectura) {
+                const contenidoPDF = document.createElement("section");
+                renderizarDiferenciasPDF(contenidoPDF, ...lectura.documentos, lectura.cambios);
+                resultado.append(contenidoPDF);
+            }
+            if (guias && lectura) {
+                const cruce = document.createElement("section");
+                renderizarCrucePDF(cruce, guias, lectura.documentos);
+                resultado.append(cruce);
+            }
+
+            if (guias) {
+                const [original, modificada] = guias;
+                errores.unshift(original.numero === modificada.numero
+                    ? `Comparación de la guía ${original.numero}`
+                    : `Los XML tienen números de guía distintos (${original.numero} y ${modificada.numero}).`);
+            }
+            estado.textContent = errores.join(" · ") || "Comparación de PDF lista.";
         } finally {
-            if (id === solicitud) ejecutar.disabled = false;
+            if (solicitud === carga && !carga.signal.aborted) ejecutar.disabled = false;
         }
     });
+
 
     document.getElementById("cabecera-total").addEventListener("click", restablecerHistorial);
     document.getElementById("cabecera-ultima").addEventListener("click", () => {

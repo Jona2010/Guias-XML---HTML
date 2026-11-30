@@ -135,6 +135,72 @@ async function leerRespuestaJSON(url, options) {
 // ============================================================
 // LEER XML
 // ============================================================
+async function leerArchivoGuiaXML(archivo) {
+    const xml = new DOMParser().parseFromString(await archivo.text(), "text/xml");
+    if (xml.querySelector("parsererror")) throw new Error("El archivo XML está malformado.");
+
+    const raiz = xml.documentElement;
+    if (raiz?.localName !== "DespatchAdvice" ||
+        raiz.namespaceURI !== "urn:oasis:names:specification:ubl:schema:xsd:DespatchAdvice-2") {
+        throw new Error("Selecciona una guía de remisión UBL.");
+    }
+
+    function datoPrincipal(nombre) {
+        const nodo = Array.from(raiz.children).find(
+            hijo => hijo.namespaceURI === UBL.cbc && hijo.localName === nombre
+        );
+        return nodo?.textContent.trim() || "";
+    }
+
+    const remitente = first(raiz, UBL.cac, "DespatchSupplierParty");
+    const destinatario = first(raiz, UBL.cac, "DeliveryCustomerParty");
+    const envio = first(raiz, UBL.cac, "Shipment");
+    const etapa = first(envio, UBL.cac, "ShipmentStage");
+    const periodo = first(etapa, UBL.cac, "TransitPeriod");
+    const entrega = first(raiz, UBL.cac, "DeliveryAddress");
+    const salida = first(raiz, UBL.cac, "DespatchAddress");
+    const items = Array.from(raiz.getElementsByTagNameNS(UBL.cac, "DespatchLine"), linea => {
+        const item = first(linea, UBL.cac, "Item");
+        const codigo = ["SellersItemIdentification", "BuyersItemIdentification", "StandardItemIdentification"]
+            .map(tipo => val(first(item, UBL.cac, tipo), UBL.cbc, "ID"))
+            .find(Boolean);
+        const nombre = val(item, UBL.cbc, "Name");
+        const detalle = val(item, UBL.cbc, "Description");
+        const descripcion = [nombre, detalle].find(texto => texto && !texto.toLowerCase().includes("indicador")) ||
+            val(linea, UBL.cbc, "Name") || val(linea, UBL.cbc, "Description") || "Item sin descripción";
+
+        return {
+            linea: val(linea, UBL.cbc, "ID"),
+            codigo_bien: codigo || null,
+            descripcion,
+            cantidad: val(linea, UBL.cbc, "DeliveredQuantity"),
+            unidad: attr(linea, UBL.cbc, "DeliveredQuantity", "unitCode")
+        };
+    });
+
+    return {
+        numero: datoPrincipal("ID"),
+        fecha_emision: datoPrincipal("IssueDate"),
+        hora_emision: datoPrincipal("IssueTime"),
+        fecha_inicio_traslado: val(periodo, UBL.cbc, "StartDate") || null,
+        remitente: {
+            ruc: val(remitente, UBL.cbc, "ID"),
+            razon_social: val(remitente, UBL.cbc, "RegistrationName")
+        },
+        destinatario: {
+            nombre: val(destinatario, UBL.cbc, "RegistrationName")
+        },
+        traslado: {
+            motivo: val(envio, UBL.cbc, "HandlingInstructions"),
+            peso_total: val(envio, UBL.cbc, "GrossWeightMeasure"),
+            unidad_peso: attr(envio, UBL.cbc, "GrossWeightMeasure", "unitCode")
+        },
+        llegada: { direccion: val(entrega, UBL.cbc, "Line") },
+        partida: { direccion: val(salida, UBL.cbc, "Line") },
+        items
+    };
+}
+
 async function leerGuia() {
     const file = document.getElementById("xmlfile").files[0];
     if (!file) { mostrarAlerta("Selecciona la guía XML", "error"); return; }
@@ -147,200 +213,7 @@ async function leerGuia() {
     boton.setAttribute("aria-busy", "true");
     boton.innerHTML = `${iconoGuia("cargando")} Procesando XML…`;
     try {
-        const xml = new DOMParser().parseFromString(await file.text(), "text/xml");
-        if (xml.querySelector("parsererror")) {
-            mostrarAlerta("El archivo XML está malformado.", "error");
-            return;
-        }
-
-
-        const raiz = xml.documentElement;
-        if (raiz?.localName !== "DespatchAdvice" || raiz.namespaceURI !== "urn:oasis:names:specification:ubl:schema:xsd:DespatchAdvice-2") {
-            mostrarAlerta("Selecciona una guía de remisión UBL.", "error"); return;
-        }
-        let guia = {};
-
-        // ========================================================
-        // IDENTIFICACIÓN
-        // ========================================================
-
-        guia.numero =
-            val(
-                xml,
-                UBL.cbc,
-                "ID"
-            );
-
-
-        guia.fecha_emision =
-            val(
-                xml,
-                UBL.cbc,
-                "IssueDate"
-            );
-
-
-        guia.hora_emision =
-            val(
-                xml,
-                UBL.cbc,
-                "IssueTime"
-            );
-
-
-        // ========================================================
-        // REMITENTE
-        // ========================================================
-
-        const remitente =
-            first(
-                xml,
-                UBL.cac,
-                "DespatchSupplierParty"
-            );
-
-
-        guia.remitente = {
-
-            ruc:
-                val(
-                    remitente,
-                    UBL.cbc,
-                    "ID"
-                ),
-
-            razon_social:
-                val(
-                    remitente,
-                    UBL.cbc,
-                    "RegistrationName"
-                )
-
-        };
-
-
-        // ========================================================
-        // DESTINATARIO
-        // ========================================================
-
-        const destinatario =
-            first(
-                xml,
-                UBL.cac,
-                "DeliveryCustomerParty"
-            );
-
-
-        guia.destinatario = {
-
-            nombre:
-                val(
-                    destinatario,
-                    UBL.cbc,
-                    "RegistrationName"
-                )
-
-        };
-
-
-        // ========================================================
-        // TRASLADO
-        // ========================================================
-
-        const shipment =
-            first(
-                xml,
-                UBL.cac,
-                "Shipment"
-            );
-
-
-        const shipmentStage =
-            first(
-                shipment,
-                UBL.cac,
-                "ShipmentStage"
-            );
-
-
-        const transitPeriod =
-            first(
-                shipmentStage,
-                UBL.cac,
-                "TransitPeriod"
-            );
-
-
-        guia.fecha_inicio_traslado =
-            val(
-                transitPeriod,
-                UBL.cbc,
-                "StartDate"
-            ) || null;
-
-
-        guia.traslado = {
-
-            motivo:
-                val(
-                    shipment,
-                    UBL.cbc,
-                    "HandlingInstructions"
-                ),
-
-            peso_total:
-                val(
-                    shipment,
-                    UBL.cbc,
-                    "GrossWeightMeasure"
-                )
-
-        };
-
-        const deliveryAddress = first(xml, UBL.cac, "DeliveryAddress");
-        const despatchAddress = first(xml, UBL.cac, "DespatchAddress");
-        guia.llegada = { direccion: val(deliveryAddress, UBL.cbc, "Line") };
-        guia.partida = { direccion: val(despatchAddress, UBL.cbc, "Line") };
-
-        guia.items = [];
-        const lineas = xml.getElementsByTagNameNS(UBL.cac, "DespatchLine");
-
-        for (let i = 0; i < lineas.length; i++) {
-            const l = lineas[i];
-            const itemNode = first(l, UBL.cac, "Item");
-
-            let codigoBien = "";
-            const seller = first(itemNode, UBL.cac, "SellersItemIdentification");
-            codigoBien = val(seller, UBL.cbc, "ID");
-            if (!codigoBien) {
-                const buyer = first(itemNode, UBL.cac, "BuyersItemIdentification");
-                codigoBien = val(buyer, UBL.cbc, "ID");
-            }
-            if (!codigoBien) {
-                const standard = first(itemNode, UBL.cac, "StandardItemIdentification");
-                codigoBien = val(standard, UBL.cbc, "ID");
-            }
-
-            const name = itemNode ? val(itemNode, UBL.cbc, "Name") : "";
-            const desc = itemNode ? val(itemNode, UBL.cbc, "Description") : "";
-
-            let descripcion = "";
-            if (name && !name.toLowerCase().includes("indicador")) {
-                descripcion = name;
-            } else if (desc && !desc.toLowerCase().includes("indicador")) {
-                descripcion = desc;
-            } else {
-                descripcion = val(l, UBL.cbc, "Name") || val(l, UBL.cbc, "Description") || "Item sin descripción";
-            }
-
-            guia.items.push({
-                linea: val(l, UBL.cbc, "ID"),
-                codigo_bien: codigoBien || null,
-                descripcion: descripcion,
-                cantidad: val(l, UBL.cbc, "DeliveredQuantity"),
-                unidad: attr(l, UBL.cbc, "DeliveredQuantity", "unitCode")
-            });
-        }
+        const guia = await leerArchivoGuiaXML(file);
 
         console.log(
             "📅 Fechas XML:",
@@ -370,7 +243,7 @@ async function leerGuia() {
         if (!buscando) await mostrarHistorial();
     } catch (error) {
         console.error("Error al procesar XML:", error);
-        mostrarAlerta("No se pudo procesar el archivo XML.", "error");
+        mostrarAlerta(error.message || "No se pudo procesar el archivo XML.", "error");
     } finally {
         // Keep short operations visible for one cycle of feedback.
         const tiempoRestante = 650 - (performance.now() - inicioProcesamiento);

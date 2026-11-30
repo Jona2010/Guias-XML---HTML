@@ -791,36 +791,37 @@
             <div data-tutorial></div>
         </dialog>
         <dialog id="comparar-guias" aria-labelledby="titulo-comparar">
+            <header><h2 id="titulo-comparar">Comparar guías</h2><button type="button" id="cerrar-comparacion" aria-label="Cerrar comparación">✕</button></header>
             <form id="comparar-form">
-                <header><h2 id="titulo-comparar">Comparar guías</h2><button type="button" id="cerrar-comparacion" aria-label="Cerrar comparación">✕</button></header>
-                <p>Elige dos guías. Puedes usar el historial visible o buscar otro documento.</p>
+                <p>Carga una pareja de archivos o ambas. Los documentos se leen en tu navegador.</p>
                 <div class="comparar-campos">
-                    <fieldset data-comparar-campo="base">
-                        <legend>Guía original</legend>
-                        <p>Es el punto de partida de la comparación.</p>
-                        <div class="comparar-busqueda">
-                            <input type="search" aria-label="Buscar guía original" placeholder="Número o cliente">
-                            <button type="button" data-buscar-guia>Buscar</button>
-                        </div>
-                        <label for="comparar-base">Seleccionar guía original</label>
-                        <select id="comparar-base" name="base" required></select>
-                        <p class="comparar-coincidencias" role="status"></p>
-                        <p class="comparar-elegida"></p>
+                    <fieldset>
+                        <legend>XML original de SUNAT</legend>
+                        <label for="comparar-base">Selecciona el XML original</label>
+                        <input id="comparar-base" name="base" type="file" accept=".xml,application/xml,text/xml">
                     </fieldset>
-                    <fieldset data-comparar-campo="destino">
-                        <legend>Guía nueva</legend>
-                        <p>Verás qué se agregó, se quitó o cambió aquí.</p>
-                        <div class="comparar-busqueda">
-                            <input type="search" aria-label="Buscar guía nueva" placeholder="Número o cliente">
-                            <button type="button" data-buscar-guia>Buscar</button>
-                        </div>
-                        <label for="comparar-destino">Seleccionar guía nueva</label>
-                        <select id="comparar-destino" name="destino" required></select>
-                        <p class="comparar-coincidencias" role="status"></p>
-                        <p class="comparar-elegida"></p>
+                    <fieldset>
+                        <legend>XML generado</legend>
+                        <label for="comparar-destino">Selecciona tu XML modificado o generado</label>
+                        <input id="comparar-destino" name="destino" type="file" accept=".xml,application/xml,text/xml">
                     </fieldset>
                 </div>
-                <button type="submit">Ver diferencias</button>
+                <details class="comparar-documentos-pdf">
+                    <summary>Comparar también los PDF</summary>
+                    <div class="comparar-campos">
+                        <fieldset>
+                            <legend>PDF original</legend>
+                            <label for="comparar-pdf-original">Selecciona el PDF descargado</label>
+                            <input id="comparar-pdf-original" name="pdfOriginal" type="file" accept=".pdf,application/pdf">
+                        </fieldset>
+                        <fieldset>
+                            <legend>PDF editado</legend>
+                            <label for="comparar-pdf-editado">Selecciona el PDF que modificaste</label>
+                            <input id="comparar-pdf-editado" name="pdfEditado" type="file" accept=".pdf,application/pdf">
+                        </fieldset>
+                    </div>
+                </details>
+                <button type="submit" disabled>Ver diferencias</button>
                 <p id="comparar-estado" role="status"></p>
             </form>
             <div id="comparar-resultado"></div>
