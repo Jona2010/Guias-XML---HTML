@@ -549,6 +549,14 @@
                          RESUMEN BÚSQUEDA AVANZADA
                     ============================================== -->
 
+                    <section id="resumen-filtro-fechas" class="filtro-resultado-activo" hidden>
+                        <div role="status">
+                            <strong id="rango-filtro-fechas"></strong>
+                            <span id="total-filtro-fechas"></span>
+                        </div>
+                        <button type="button" data-guia-accion="limpiarFiltroFecha">Quitar filtro</button>
+                    </section>
+
                     <section
                         id="resumen-busqueda-avanzada"
                         class="search-summary"
@@ -563,7 +571,7 @@
                                     Resultados encontrados
                                 </span>
 
-                                <strong id="total-resultados-avanzados">
+                                <strong id="total-resultados-avanzados" role="status">
                                     0 guías
                                 </strong>
 
@@ -574,6 +582,11 @@
 
                         </div>
 
+
+                        <div class="acciones-filtros-aplicados">
+                            <button type="button" data-guia-accion="toggleBusquedaAvanzada">Editar filtros</button>
+                            <button type="button" data-guia-accion="limpiarBusquedaAvanzada">Quitar filtros</button>
+                        </div>
 
                         <div
                             id="criterios-busqueda-avanzada"
@@ -605,7 +618,7 @@
                                 >
 
                                 <span>
-                                    Seleccionar todas
+                                    Seleccionar todos los resultados
                                 </span>
 
                             </label>
@@ -731,6 +744,16 @@
                             id="paginacion-guias"
                             class="paginacion-fija"
                         ></div>
+                        <nav id="paginacion-avanzada" class="paginacion-fija" aria-label="Páginas de búsqueda avanzada" hidden>
+                            <div class="paginacion paginacion-numerada">
+                                <span class="paginacion-info" id="rango-resultados-avanzados" role="status"></span>
+                                <div class="paginacion-controls">
+                                    <button type="button" class="btn-icon" data-guia-accion="paginaAvanzadaAnterior" aria-label="Página anterior de resultados">‹</button>
+                                    <span id="pagina-resultados-avanzados"></span>
+                                    <button type="button" class="btn-icon" data-guia-accion="paginaAvanzadaSiguiente" aria-label="Página siguiente de resultados">›</button>
+                                </div>
+                            </div>
+                        </nav>
 
                     </section>
 
@@ -888,65 +911,24 @@
                             </div>
 
                         </dialog>
-<dialog id="guias-dialog-fechas" class="panel-busqueda-avanzada guias-dialog-fechas" aria-labelledby="guias-fechas-titulo"><header class="guias-dialog-heading"><div><h2 id="guias-fechas-titulo">Filtrar por fechas</h2><p>Consulta las guías dentro del periodo que necesitas.</p></div><button id="guias-cerrar-fechas" type="button" class="btn-icon" aria-label="Cerrar filtro de fechas">✕</button></header><div class="date-filter">
-
-
-                            <div class="date-field">
-
-                                <label for="fecha-desde">
-                                    Desde
-                                </label>
-
-                                <input
-                                    type="date"
-                                    id="fecha-desde"
-                                    title="Fecha desde"
-                                >
-
-                            </div>
-
-
-                            <div class="date-field">
-
-                                <label for="fecha-hasta">
-                                    Hasta
-                                </label>
-
-                                <input
-                                    type="date"
-                                    id="fecha-hasta"
-                                    title="Fecha hasta"
-                                >
-
-                            </div>
-
-
-                            <button
-                                type="button"
-                                class="btn-icon"
-                                data-guia-accion="filtrarPorFecha"
-                                title="Filtrar por fechas"
-                                aria-label="Filtrar por fechas"
-                            >
-
-                                <i class="fa-solid fa-filter"></i>
-
-                            </button>
-
-
-                            <button
-                                type="button"
-                                class="btn-icon"
-                                data-guia-accion="limpiarFiltroFecha"
-                                title="Limpiar fechas"
-                                aria-label="Limpiar fechas"
-                            >
-
-                                <i class="fa-solid fa-rotate-left"></i>
-
-                            </button>
-
-                        </div></dialog>
+<dialog id="guias-dialog-fechas" class="panel-busqueda-avanzada guias-dialog-fechas" aria-labelledby="guias-fechas-titulo">
+    <header class="guias-dialog-heading">
+        <div>
+            <h2 id="guias-fechas-titulo">Filtrar por fechas</h2>
+            <p>Usa la fecha de traslado o la de emisión cuando la guía no tiene fecha de traslado.</p>
+        </div>
+        <button id="guias-cerrar-fechas" type="button" class="btn-icon" aria-label="Cerrar filtro de fechas">✕</button>
+    </header>
+    <div class="date-filter">
+        <div class="date-field"><label for="fecha-desde">Desde</label><input type="date" id="fecha-desde"></div>
+        <div class="date-field"><label for="fecha-hasta">Hasta</label><input type="date" id="fecha-hasta"></div>
+    </div>
+    <p id="error-filtro-fechas" role="alert" hidden></p>
+    <div class="acciones-filtros-aplicados">
+        <button type="button" class="btn btn-primary" data-guia-accion="filtrarPorFecha">Aplicar filtro</button>
+        <button type="button" data-guia-accion="limpiarFiltroFecha">Quitar filtro</button>
+    </div>
+</dialog>
 </aside>
 
 

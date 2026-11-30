@@ -6418,3 +6418,74 @@ tr.fila-activa
 @media (pointer: coarse) {
     .guia-bienes-busqueda .btn-orden { min-height: 44px; }
 }
+
+.filtro-resultado-activo[hidden], #paginacion-avanzada[hidden], #error-filtro-fechas[hidden] {
+    display: none !important;
+}
+.filtro-resultado-activo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 3px;
+    padding: 8px 10px;
+    border: 1px solid var(--paleta-line, #d3dfeb);
+    border-radius: 9px;
+    background: var(--paleta-soft, #eaf2fa);
+}
+.filtro-resultado-activo strong,
+.filtro-resultado-activo span { display: block; }
+.filtro-resultado-activo span { color: var(--paleta-muted, #52677d); font-size: 0.875rem; }
+.acciones-filtros-aplicados { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.acciones-filtros-aplicados button,
+.filtro-resultado-activo button {
+    padding: 6px 9px;
+    min-height: 36px;
+    border: 1px solid var(--paleta-line, #d3dfeb);
+    border-radius: 7px;
+    background: var(--paleta-panel, #fff);
+    color: var(--paleta-deep, #173550);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.acciones-filtros-aplicados button.btn-primary {
+    background: var(--paleta-accent, #245d94);
+    color: #fff;
+}
+.acciones-filtros-aplicados button:disabled { opacity: 0.55; cursor: default; }
+#error-filtro-fechas { margin: 6px 0; color: #9c2530; }
+#paginacion-avanzada .paginacion-controls { white-space: nowrap; }
+#paginacion-avanzada .paginacion-controls button { font-size: 1.15rem; }
+.guia-avanzada-vista-previa {
+    display: grid;
+    gap: 2px;
+    margin-top: 5px;
+    font-size: 0.8rem;
+}
+.guia-avanzada-vista-previa > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+    .acciones-filtros-aplicados button, .filtro-resultado-activo button { min-height: 44px; }
+}
+
+body.desktop-glass .guias-module .guias-dialog-fechas .date-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.seleccionar-guia-avanzada {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    min-height: 22px;
+    cursor: pointer;
+}
+.seleccionar-guia-avanzada input { margin: 0; width: 17px; height: 17px; }
+@media (pointer: coarse) {
+    .seleccionar-guia-avanzada { min-width: 44px; min-height: 44px; }
+}

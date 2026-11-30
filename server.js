@@ -534,14 +534,27 @@ app.get("/buscar-avanzado", async (req, res) => {
         const guias = await query("SELECT g.* FROM guias g WHERE " + condiciones.join(" AND ") +
             " ORDER BY COALESCE(g.fecha_inicio_traslado, g.fecha_emision) DESC, g.id DESC", params);
         if (!guias.length) return res.json({ ok: true, total: 0, data: [] });
-        const ids = guias.map(g => g.id);
-        const items = await query("SELECT * FROM guia_items WHERE guia_id IN (" + ids.map(() => "?").join(",") + ") ORDER BY CAST(linea AS UNSIGNED)", ids);
-        const termino = producto.trim().toLocaleLowerCase();
-        const data = guias.map(g => {
-            const detalle = items.filter(i => i.guia_id === g.id);
-            const coincidencias = termino ? detalle.filter(i =>
-                (String(i.descripcion || "") + " " + String(i.codigo_bien || "")).toLocaleLowerCase().includes(termino)) : detalle;
-            return { ...g, items: detalle, items_coincidentes: coincidencias, cantidad_coincidencias: coincidencias.length };
+        const ids = guias.map(guia => guia.id);
+        const productoFiltrado = producto.trim();
+        const termino = `%${productoFiltrado}%`;
+        const sqlCoincidencia = productoFiltrado ? "(i.descripcion LIKE ? OR i.codigo_bien LIKE ?)" : "1";
+        const items = await query(`
+            SELECT i.*, ${sqlCoincidencia} AS coincide_producto
+            FROM guia_items AS i
+            WHERE i.guia_id IN (${ids.map(() => "?").join(",")})
+            ORDER BY CAST(i.linea AS UNSIGNED)
+        `, productoFiltrado ? [termino, termino, ...ids] : ids);
+
+        const detallePorGuia = new Map(ids.map(id => [id, { items: [], items_coincidentes: [] }]));
+        for (const { coincide_producto, ...item } of items) {
+            const detalle = detallePorGuia.get(item.guia_id);
+            detalle.items.push(item);
+            if (coincide_producto) detalle.items_coincidentes.push(item);
+        }
+
+        const data = guias.map(guia => {
+            const detalle = detallePorGuia.get(guia.id);
+            return { ...guia, ...detalle, cantidad_coincidencias: detalle.items_coincidentes.length };
         });
         res.json({ ok: true, total: data.length, data });
     } catch (error) {

@@ -67,6 +67,7 @@ let cargaGuiaActual = null;
 let debounceTimer = null;
 let ordenPeticionesBD = 0;
 let tokenFiltroFecha = 0;
+let rangoFechaAplicado = null;
 let tokenBusquedaAvanzada = 0;
 let busquedaController = null;
 let tokenBusqueda = 0;
@@ -80,6 +81,7 @@ let ordenDireccion = 'desc'; // 'asc' o 'desc'
 // BÚSQUEDA AVANZADA
 // ============================================================
 let resultadosBusquedaAvanzada = [];
+let paginaAvanzada = 0;
 let guiasSeleccionadasAvanzadas = new Set();
 let filtrosBusquedaAvanzadaActuales = {};
 let busquedaAvanzadaActiva = false;
@@ -734,7 +736,7 @@ async function mostrarHistorial() {
             .value
             .trim();
 
-    if (textoBuscador) {
+    if (textoBuscador || rangoFechaAplicado || busquedaAvanzadaActiva) {
         return;
     }
 
@@ -925,6 +927,8 @@ async function filtrarGuias() {
         return;
     }
 
+    if (rangoFechaAplicado) limpiarFiltroFecha({ recargar: false });
+    if (busquedaAvanzadaActiva) limpiarBusquedaAvanzada({ recargar: false });
     contPaginacion.hidden = true;
     mostrarControlesOrdenamiento(false);
     resultadosBusqueda = [];
@@ -1319,130 +1323,104 @@ function restablecerHistorial() {
     limpiarBusquedaAvanzada();
 }
 
-async function filtrarPorFecha() {
-    const desde = document.getElementById("fecha-desde").value;
-    const hasta = document.getElementById("fecha-hasta").value;
-
-    if (!desde || !hasta) {
-        mostrarAlerta("Selecciona ambas fechas", "error");
-        return;
-    }
-
-    const contHistorial = document.getElementById("historial-lista");
-    const contBuscador = document.getElementById("historial-busqueda");
-
-    contHistorial.style.display = "none";
-    contBuscador.style.display = "block";
-
-    contBuscador.innerHTML = `
-        <div class="loading-state">
-            <div class="spinner"></div>
-            <p>Filtrando desde ${escapeHtml(formatearFecha(desde))} hasta ${escapeHtml(formatearFecha(hasta))}</p>
-        </div>
-    `;
-
-    const token = ++tokenFiltroFecha;
-    const { data, error } = await fetchJSON(`${API_URL}/buscar-por-fecha?desde=${desde}&hasta=${hasta}`);
-
-    if (token !== tokenFiltroFecha) return;
-    if (error) {
-        contBuscador.innerHTML = `<div class="empty-state"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#error"></use></svg><p>${escapeHtml(error)}</p></div>`;
-        return;
-    }
-
-    if (!data || !data.data || data.data.length === 0) {
-        contBuscador.innerHTML = `
-            <div class="empty-state">
-                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#fecha"></use></svg>
-                <p>Sin resultados en ese rango</p>
-            </div>
-        `;
-        return;
-    }
-
-    // 🔥 CORREGIDO: Ordenar por fecha (más reciente primero) y luego por número de guía
-    const guiasOrdenadas =
-        data.data.sort((a, b) => {
-
-            const fechaA =
-                obtenerFechaOperativa(a);
-
-            const fechaB =
-                obtenerFechaOperativa(b);
-
-
-            if (fechaA !== fechaB) {
-
-                return fechaB.localeCompare(
-                    fechaA
-                );
-
-            }
-
-
-            const numA =
-                a.numero || "";
-
-            const numB =
-                b.numero || "";
-
-
-            return numB.localeCompare(
-                numA
-            );
-
-        });
-
-    // Mostrar resultados en tabla
-    let html = `
-    <table class="historial-tabla" role="table">
-        <thead role="rowgroup">
-            <tr role="row">
-                <th scope="col" style="width:35%;">N° Guía</th>
-                <th scope="col" style="width:40%;">Cliente</th>
-                <th scope="col" style="width:25%;">
-                    Traslado
-                </th>
-            </tr>
-        </thead>
-        <tbody role="rowgroup">
-    `;
-
-    guiasOrdenadas.forEach(g => {
-        html += `
-        <tr role="row" data-id="${escapeHtml(g.id)}" data-guia-id="${escapeHtml(g.id)}" tabindex="0">
-            <td role="cell"><span class="guia-numero">${iconoGuia('documento')} ${escapeHtml(g.numero)}</span></td>
-            <td role="cell"><span class="guia-cliente">${escapeHtml(g.destinatario_nombre || "—")}</span></td>
-            <td role="cell">
-                <span class="guia-fecha">
-                    ${escapeHtml(formatearFecha(obtenerFechaOperativa(g)))}
-                </span>
-            </td>
-        </tr>`;
-    });
-
-    html += `</tbody></table>`;
-    contBuscador.innerHTML = html;
-    actualizarGuiaSeleccionada(contBuscador);
-}
-
-function actualizarIndicadorFiltroFechas() {
+function actualizarIndicadorFiltroFechas(rango, mensaje = "") {
     const boton = document.getElementById("guias-abrir-fechas");
-    const activo = Boolean(document.getElementById("fecha-desde").value || document.getElementById("fecha-hasta").value);
+    const resumen = document.getElementById("resumen-filtro-fechas");
+    const activo = Boolean(rango);
     boton.querySelector(".guias-filtro-activo").hidden = !activo;
     boton.classList.toggle("tiene-filtro", activo);
     boton.title = activo ? "Filtrar por fechas · Filtro activo" : "Filtrar por fechas";
     boton.setAttribute("aria-label", boton.title);
+    resumen.hidden = !activo;
+    if (rango) {
+        document.getElementById("rango-filtro-fechas").textContent =
+            `Fechas aplicadas · ${formatearFecha(rango.desde)} al ${formatearFecha(rango.hasta)}`;
+        document.getElementById("total-filtro-fechas").textContent = mensaje;
+    }
+}
+
+function filtrarPorFecha() {
+    const desde = document.getElementById("fecha-desde").value;
+    const hasta = document.getElementById("fecha-hasta").value;
+    const aviso = document.getElementById("error-filtro-fechas");
+    const mensaje = !desde || !hasta ? "Selecciona ambas fechas."
+        : desde > hasta ? "La fecha inicial debe ser anterior o igual a la final." : "";
+    aviso.textContent = mensaje;
+    aviso.hidden = !mensaje;
+    if (mensaje) return;
+
+    limpiarBusqueda({ recargar: false, enfocar: false });
+    if (busquedaAvanzadaActiva) limpiarBusquedaAvanzada({ recargar: false });
+    rangoFechaAplicado = { desde, hasta };
+    document.getElementById("guias-dialog-fechas").close();
+    return consultarFiltroFechas();
+}
+
+async function consultarFiltroFechas() {
+    const { desde, hasta } = rangoFechaAplicado;
+    const historial = document.getElementById("historial-lista");
+    const resultados = document.getElementById("historial-busqueda");
+    document.getElementById("paginacion-guias").hidden = true;
+    historial.style.display = "none";
+    resultados.style.display = "block";
+    buscando = true;
+    actualizarIndicadorFiltroFechas(rangoFechaAplicado, "Buscando guías…");
+    resultados.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Filtrando guías…</p></div>';
+    resultados.closest(".results-scroll-area").scrollTop = 0;
+
+    const token = ++tokenFiltroFecha;
+    const params = new URLSearchParams({ desde, hasta });
+    const { data, error } = await fetchJSON(`${API_URL}/buscar-por-fecha?${params}`);
+    if (token !== tokenFiltroFecha) return;
+    if (error || !Array.isArray(data?.data)) {
+        actualizarIndicadorFiltroFechas(rangoFechaAplicado, "Error al cargar las guías");
+        resultados.innerHTML = `<div class="empty-state">${iconoGuia("error")}
+            <p>${escapeHtml(error || "No se pudo aplicar el filtro.")}</p></div>`;
+        return;
+    }
+
+    const guias = [...data.data].sort((a, b) => obtenerFechaOperativa(b).localeCompare(obtenerFechaOperativa(a)) ||
+        String(b.numero ?? "").localeCompare(String(a.numero ?? "")));
+    actualizarIndicadorFiltroFechas(rangoFechaAplicado, `${guias.length} ${guias.length === 1 ? "guía" : "guías"} en el rango`);
+    if (!guias.length) {
+        resultados.innerHTML = `<div class="empty-state">${iconoGuia("fecha")}<p>Sin guías en este rango.</p></div>`;
+        return;
+    }
+
+    resultados.innerHTML = `
+        <table class="historial-tabla" role="table">
+            <thead role="rowgroup"><tr role="row">
+                <th scope="col" style="width:35%;">N° Guía</th>
+                <th scope="col" style="width:40%;">Cliente</th>
+                <th scope="col" style="width:25%;">Traslado</th>
+            </tr></thead>
+            <tbody role="rowgroup">${guias.map(guia => `
+                <tr role="row" data-id="${escapeHtml(guia.id)}" data-guia-id="${escapeHtml(guia.id)}" tabindex="0">
+                    <td role="cell"><span class="guia-numero">${iconoGuia("documento")} ${escapeHtml(guia.numero)}</span></td>
+                    <td role="cell"><span class="guia-cliente">${escapeHtml(guia.destinatario_nombre || "—")}</span></td>
+                    <td role="cell"><span class="guia-fecha">${escapeHtml(formatearFecha(obtenerFechaOperativa(guia)))}</span></td>
+                </tr>`).join("")}</tbody>
+        </table>`;
+    actualizarGuiaSeleccionada(resultados);
 }
 
 function limpiarFiltroFecha({ recargar = true } = {}) {
+    const estabaAplicado = Boolean(rangoFechaAplicado);
     tokenFiltroFecha++;
+    rangoFechaAplicado = null;
     document.getElementById("fecha-desde").value = "";
     document.getElementById("fecha-hasta").value = "";
-    document.getElementById("historial-busqueda").style.display = "none";
-    document.getElementById("historial-lista").style.display = "block";
-    actualizarIndicadorFiltroFechas();
-    if (recargar) mostrarHistorial();
+    document.getElementById("error-filtro-fechas").hidden = true;
+    actualizarIndicadorFiltroFechas(null);
+    if (!recargar) return;
+
+    const dialogo = document.getElementById("guias-dialog-fechas");
+    if (dialogo.open) dialogo.close();
+    document.getElementById("guias-abrir-fechas").focus();
+    if (estabaAplicado) {
+        pagina = 0;
+        mostrarHistorial();
+    }
 }
 
 // ============================================================
@@ -1604,515 +1582,119 @@ async function buscarGuiasAvanzado() {
     }
 
 
-    busquedaAvanzadaActiva = true;
-    buscando = true;
+    limpiarBusqueda({ recargar: false, enfocar: false });
+    if (rangoFechaAplicado) limpiarFiltroFecha({ recargar: false });
+    busquedaAvanzadaActiva = buscando = true;
+    filtrosBusquedaAvanzadaActuales = { producto, partida, llegada, desde, hasta };
+    resultadosBusquedaAvanzada = [];
+    guiasSeleccionadasAvanzadas.clear();
+    paginaAvanzada = 0;
 
-    filtrosBusquedaAvanzadaActuales = {
-        producto,
-        partida,
-        llegada,
-        desde,
-        hasta
-    };
+    document.getElementById("historial-lista").style.display = "none";
+    document.getElementById("paginacion-guias").hidden = true;
+    document.getElementById("paginacion-avanzada").hidden = true;
+    const listado = document.getElementById("historial-avanzado");
+    listado.style.display = "block";
+    listado.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Buscando guías…</p></div>';
+    listado.closest(".results-scroll-area").scrollTop = 0;
+    const desdeDialogo = document.getElementById("panel-busqueda-avanzada").open;
+    activarModoResultadosAvanzados();
+    actualizarResumenBusquedaAvanzada("Buscando guías…");
+    if (desdeDialogo) document.querySelector('#resumen-busqueda-avanzada [data-guia-accion="toggleBusquedaAvanzada"]').focus();
+    actualizarBarraSeleccionAvanzada();
 
-
-    // Limpiar buscador normal visualmente
-    const buscadorNormal =
-        document.getElementById("buscador");
-
-    if (buscadorNormal) {
-        buscadorNormal.value = "";
-    }
-
-    const btnLimpiar =
-        document.getElementById("btn-limpiar");
-
-    if (btnLimpiar) {
-        btnLimpiar.style.display = "none";
-    }
-
-    mostrarControlesOrdenamiento(false);
-
-
-    // Contenedores
-    const historialNormal =
-        document.getElementById("historial-lista");
-
-    const historialBusqueda =
-        document.getElementById("historial-busqueda");
-
-    const historialAvanzado =
-        document.getElementById("historial-avanzado");
-
-    const resumen =
-        document.getElementById("resumen-busqueda-avanzada");
-
-    const barraSeleccion =
-        document.getElementById("barra-seleccion-guias");
-
-
-    if (historialNormal) {
-        historialNormal.style.display = "none";
-    }
-
-    if (historialBusqueda) {
-        historialBusqueda.style.display = "none";
-        historialBusqueda.innerHTML = "";
-    }
-
-    if (historialAvanzado) {
-        historialAvanzado.style.display = "block";
-
-        historialAvanzado.innerHTML = `
-            <div class="loading-state">
-                <div class="spinner"></div>
-                <p>Buscando guías...</p>
-            </div>
-        `;
-    }
-
-    if (resumen) {
-        resumen.style.display = "none";
-    }
-
-    if (barraSeleccion) {
-        barraSeleccion.style.display = "none";
-    }
-
-
-    // Construir URL
-    const params = new URLSearchParams();
-
-    if (producto) params.set("producto", producto);
-    if (partida)  params.set("partida", partida);
-    if (llegada)  params.set("llegada", llegada);
-    if (desde)    params.set("desde", desde);
-    if (hasta)    params.set("hasta", hasta);
-
-    const urlBusqueda =
-        `${API_URL}/buscar-avanzado?${params.toString()}&_=${Date.now()}`;
-
+    const params = new URLSearchParams(Object.entries(filtrosBusquedaAvanzadaActuales).filter(([, valor]) => valor));
     const token = ++tokenBusquedaAvanzada;
-    const { data, error } = await fetchJSON(urlBusqueda, { cache: "no-store" });
+    const { data, error } = await fetchJSON(`${API_URL}/buscar-avanzado?${params}`, { cache: "no-store" });
     if (token !== tokenBusquedaAvanzada || !busquedaAvanzadaActiva) return;
-    if (error) {
-        historialAvanzado.innerHTML = `<div class="sin-resultados-avanzados">
-            ${iconoGuia("error")} <strong>Error en la búsqueda</strong><span>${escapeHtml(error)}</span>
+    if (error || !Array.isArray(data?.data)) {
+        actualizarResumenBusquedaAvanzada("Error al buscar");
+        listado.innerHTML = `<div class="sin-resultados-avanzados">
+            ${iconoGuia("error")} <strong>${escapeHtml(error || "No se pudo realizar la búsqueda.")}</strong>
         </div>`;
         return;
     }
 
-    if (
-        !data ||
-        data.ok !== true ||
-        !Array.isArray(data.data)
-    ) {
-
-        /*console.error(
-            "❌ ESTRUCTURA DE RESPUESTA INCORRECTA:",
-            data
-        );*/
-
-        historialAvanzado.innerHTML = `
-            <div class="sin-resultados-avanzados">
-
-                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#error"></use></svg>
-
-                <strong>No se pudo realizar la búsqueda</strong>
-
-            </div>
-        `;
-
-        return;
-    }
-
-
-    // ========================================================
-    // GUARDAR RESULTADOS RECIBIDOS DEL SERVIDOR
-    // ========================================================
     resultadosBusquedaAvanzada = data.data;
-
-    // ========================================================
-    // ENTREGAR ESPACIO AL LISTADO
-    // ========================================================
-
-    activarModoResultadosAvanzados();
-
-    // ========================================================
-    // LIMPIAR SELECCIÓN ANTERIOR
-    // ========================================================
-    guiasSeleccionadasAvanzadas.clear();
-
-
-    // ========================================================
-    // RENDERIZAR RESULTADOS
-    // ========================================================
-    renderResultadosBusquedaAvanzada(
-        resultadosBusquedaAvanzada
-    );
-
-
-    // ========================================================
-    // ACTUALIZAR RESUMEN
-    // ========================================================
     actualizarResumenBusquedaAvanzada();
-
-
-    // ========================================================
-    // ACTUALIZAR BARRA DE SELECCIÓN
-    // ========================================================
+    renderResultadosBusquedaAvanzada();
     actualizarBarraSeleccionAvanzada();
 }
 
+function renderResultadosBusquedaAvanzada() {
+    const contenedor = document.getElementById("historial-avanzado");
+    const paginacion = document.getElementById("paginacion-avanzada");
+    const total = resultadosBusquedaAvanzada.length;
+    const inicio = paginaAvanzada * limite;
+    const fin = Math.min(inicio + limite, total);
+    const numeroPaginas = Math.ceil(total / limite);
+    paginacion.hidden = total === 0;
 
-// ============================================================
-// RENDER RESULTADOS BÚSQUEDA AVANZADA
-// ============================================================
-function renderResultadosBusquedaAvanzada(guias) {
-
-    const contenedor =
-        document.getElementById("historial-avanzado");
-
-    if (!contenedor) return;
-
-
-    if (!guias || guias.length === 0) {
-
-        contenedor.innerHTML = `
-            <div class="sin-resultados-avanzados">
-
-                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#carpeta"></use></svg>
-
-                <strong>
-                    No se encontraron guías
-                </strong>
-
-                <span>
-                    Prueba cambiando alguno de los criterios.
-                </span>
-
-            </div>
-        `;
-
+    if (!total) {
+        contenedor.innerHTML = `<div class="sin-resultados-avanzados">
+            ${iconoGuia("carpeta")} <strong>No se encontraron guías</strong>
+            <span>Prueba cambiando alguno de los criterios.</span>
+        </div>`;
         return;
     }
 
+    document.getElementById("rango-resultados-avanzados").textContent = `Mostrando ${inicio + 1}–${fin} de ${total}`;
+    document.getElementById("pagina-resultados-avanzados").textContent = `Página ${paginaAvanzada + 1} de ${numeroPaginas}`;
+    paginacion.querySelector('[data-guia-accion="paginaAvanzadaAnterior"]').disabled = paginaAvanzada === 0;
+    paginacion.querySelector('[data-guia-accion="paginaAvanzadaSiguiente"]').disabled = fin === total;
 
-    const productoBuscado =
-        filtrosBusquedaAvanzadaActuales.producto || "";
-
-
-    let html = "";
-
-
-    guias.forEach(g => {
-
-        const seleccionada =
-            guiasSeleccionadasAvanzadas.has(Number(g.id));
-
-
-        const coincidencias =
-            Array.isArray(g.items_coincidentes)
-                ? g.items_coincidentes
-                : [];
-
-        const coincidenciasMostrar =
-            coincidencias.slice(
-                0,
-                1
-            );
-
-
-        const coincidenciasRestantes =
-            Math.max(
-                0,
-                coincidencias.length - 1
-            );
-
-
-        html += `
-
-        <div
-            class="guia-avanzada-card
-                ${seleccionada ? "seleccionada" : ""}"
-            data-id="${escapeHtml(g.id)}"
-        >
-
+    const { producto, partida, llegada } = filtrosBusquedaAvanzadaActuales;
+    contenedor.innerHTML = resultadosBusquedaAvanzada.slice(inicio, fin).map(guia => {
+        const seleccionada = guiasSeleccionadasAvanzadas.has(Number(guia.id));
+        const coincidencias = producto ? guia.items_coincidentes || [] : [];
+        const item = coincidencias[0];
+        const rutas = [
+            [partida, "partida", guia.direccion_partida],
+            [llegada, "llegada", guia.direccion_llegada]
+        ].filter(([criterio, , direccion]) => criterio && direccion);
+        return `<div class="guia-avanzada-card ${seleccionada ? "seleccionada" : ""}" data-id="${escapeHtml(guia.id)}">
             <div class="guia-avanzada-selector">
-
-                <input
-                    type="checkbox"
-                    class="checkbox-guia-avanzada"
-                    data-id="${escapeHtml(g.id)}"
-                    ${seleccionada ? "checked" : ""}
-                >
-
-
-                <div
-                    class="guia-avanzada-contenido"
-                    data-ver-guia="${escapeHtml(g.id)}" role="button" tabindex="0"
-                >
-
+                <label class="seleccionar-guia-avanzada">
+                    <input type="checkbox" class="checkbox-guia-avanzada" data-id="${escapeHtml(guia.id)}"
+                        aria-label="Seleccionar guía ${escapeHtml(guia.numero)}" ${seleccionada ? "checked" : ""}>
+                </label>
+                <div class="guia-avanzada-contenido" data-ver-guia="${escapeHtml(guia.id)}" role="button" tabindex="0">
                     <div class="guia-avanzada-header">
-
-                        <span class="guia-avanzada-numero">
-                            ${iconoGuia('documento')} ${escapeHtml(g.numero || "Sin número")}
-                        </span>
-
-                        <span class="guia-avanzada-fecha">
-                            ${escapeHtml(formatearFecha(obtenerFechaOperativa(g)))}
-                        </span>
-
+                        <span class="guia-avanzada-numero">${iconoGuia("documento")} ${escapeHtml(guia.numero || "Sin número")}</span>
+                        <span class="guia-avanzada-fecha">${escapeHtml(formatearFecha(obtenerFechaOperativa(guia)))}</span>
                     </div>
-
-
-                    <div class="search-client">
-
-                        <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#persona"></use></svg>
-
-                        <span>
-                            ${escapeHtml(
-                                g.destinatario_nombre || "—"
-                            )}
-                        </span>
-
-                    </div>
-
-
-                    <div class="guia-avanzada-ruta">
-
-                        <div class="guia-avanzada-ruta-item">
-
-                            <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#partida"></use></svg>
-
-                            <span>
-                                ${escapeHtml(
-                                    g.direccion_partida || "—"
-                                )}
-                            </span>
-
-                        </div>
-
-
-                        <div class="guia-avanzada-ruta-item">
-
-                            <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#llegada"></use></svg>
-
-                            <span>
-                                ${escapeHtml(
-                                    g.direccion_llegada || "—"
-                                )}
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    ${
-                        productoBuscado
-                        ? `
-                        <div class="coincidencias-avanzadas">
-
-                            <div class="coincidencias-avanzadas-titulo">
-
-                                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#modificado"></use></svg>
-
-                                Coincidencia${
-                                    coincidencias.length !== 1
-                                        ? "s"
-                                        : ""
-                                } (${coincidencias.length})
-
-                            </div>
-
-
-                            ${
-                                coincidencias.length > 0
-
-                                ? coincidenciasMostrar
-                                    .map(item => `
-
-                                        <div class="item-coincidente-avanzado">
-
-                                            <strong>
-                                                ${
-                                                    resaltarPalabrasAvanzado(
-                                                        item.descripcion || "—",
-                                                        productoBuscado
-                                                    )
-                                                }
-                                            </strong>
-
-                                            <div class="item-coincidente-meta">
-
-                                                <span>
-                                                    Cantidad:
-                                                    ${
-                                                        escapeHtml(
-                                                            String(
-                                                                item.cantidad ?? "—"
-                                                            )
-                                                        )
-                                                    }
-                                                </span>
-
-                                                <span>
-                                                    Unidad:
-                                                    ${
-                                                        escapeHtml(
-                                                            String(
-                                                                item.unidad || "—"
-                                                            )
-                                                        )
-                                                    }
-                                                </span>
-
-                                            </div>
-
-                                        </div>
-
-                                    `)
-                                    .join("")
-
-                                + (
-                                    coincidenciasRestantes > 0
-
-                                        ? `
-                                            <div class="coincidencias-mas">
-                                                +${coincidenciasRestantes}
-                                                ${
-                                                    coincidenciasRestantes === 1
-                                                        ? "coincidencia más"
-                                                        : "coincidencias más"
-                                                }
-                                            </div>
-                                        `
-
-                                        : ""
-                                )
-
-                                : `
-                                    <div
-                                        style="
-                                            color:#94a3b8;
-                                            font-size:11px;
-                                        "
-                                    >
-                                        Sin coincidencia de producto
-                                    </div>
-                                `
-                            }
-
-                        </div>
-                        `
-                        : ""
-                    }
-
+                    <div class="search-client">${iconoGuia("persona")} <span>${escapeHtml(guia.destinatario_nombre || "—")}</span></div>
+                    ${rutas.length ? `<div class="guia-avanzada-ruta">${rutas.map(([criterio, icono, direccion]) =>
+                        `<div class="guia-avanzada-ruta-item">${iconoGuia(icono)} <span>${resaltarTexto(direccion, criterio)}</span></div>`
+                    ).join("")}</div>` : ""}
+                    ${item ? `<div class="guia-avanzada-vista-previa">
+                        <strong>${coincidencias.length} ${coincidencias.length === 1 ? "bien coincide" : "bienes coinciden"}</strong>
+                        <span>${resaltarTexto([item.codigo_bien, item.descripcion].filter(Boolean).join(" · "), producto)}</span>
+                    </div>` : ""}
                 </div>
-
             </div>
+        </div>`;
+    }).join("");
 
-        </div>
-
-        `;
-    });
-
-
-    contenedor.innerHTML = html;
     actualizarGuiaSeleccionada(contenedor);
-
-
-    // ========================================================
-    // EVENTOS DE CHECKBOX
-    // ========================================================
-    contenedor
-        .querySelectorAll(".checkbox-guia-avanzada")
-        .forEach(checkbox => {
-
-            checkbox.addEventListener("change", event => {
-
-                event.stopPropagation();
-
-                const id =
-                    Number(event.currentTarget.dataset.id);
-
-                cambiarSeleccionGuiaAvanzada(
-                    id,
-                    event.currentTarget.checked
-                );
-
-            });
-
-        });
-
-
-    // ========================================================
-    // CLICK SOBRE INFORMACIÓN DE LA GUÍA
-    // Abre la guía en el visor
-    // ========================================================
-    contenedor
-        .querySelectorAll("[data-ver-guia]")
-        .forEach(elemento => {
-
-            elemento.addEventListener("click", () => {
-
-                const id =
-                    Number(elemento.dataset.verGuia);
-
-                verGuiaPorId(id);
-
-            });
-
-        });
-}
-
-
-// ============================================================
-// RESALTAR PALABRAS DE LA BÚSQUEDA
-// Ejemplo:
-// multimetro mestek
-// ============================================================
-function resaltarPalabrasAvanzado(texto, busqueda) {
-
-    let resultado =
-        escapeHtml(String(texto || ""));
-
-
-    const palabras =
-        normalizarTexto(busqueda)
-            .split(" ")
-            .filter(Boolean);
-
-
-    palabras.forEach(palabra => {
-
-        const escapada =
-            palabra.replace(
-                /[.*+?^${}()|[\]\\]/g,
-                "\\$&"
-            );
-
-
-        const regex =
-            new RegExp(
-                `(${escapada})`,
-                "gi"
-            );
-
-
-        resultado =
-            resultado.replace(
-                regex,
-                "<mark>$1</mark>"
-            );
-
+    contenedor.querySelectorAll(".checkbox-guia-avanzada").forEach(checkbox => {
+        checkbox.addEventListener("change", () => cambiarSeleccionGuiaAvanzada(checkbox.dataset.id, checkbox.checked));
     });
-
-
-    return resultado;
+    contenedor.querySelectorAll("[data-ver-guia]").forEach(elemento => {
+        elemento.addEventListener("click", () => verGuiaPorId(Number(elemento.dataset.verGuia), producto));
+    });
 }
 
+function cambiarPaginaAvanzada(direccion) {
+    const siguiente = paginaAvanzada + direccion;
+    if (siguiente < 0 || siguiente * limite >= resultadosBusquedaAvanzada.length) return;
+    paginaAvanzada = siguiente;
+    renderResultadosBusquedaAvanzada();
+    const contenedor = document.getElementById("historial-avanzado");
+    contenedor.closest(".results-scroll-area").scrollTop = 0;
+    if (document.activeElement.disabled) contenedor.querySelector("[data-ver-guia]")?.focus();
+    if (typeof enfocarPaginaHistorialMovil === "function") enfocarPaginaHistorialMovil();
+}
 
 // ============================================================
 // SELECCIONAR / DESELECCIONAR UNA GUÍA
@@ -2279,7 +1861,7 @@ function actualizarBarraSeleccionAvanzada() {
 // ============================================================
 // RESUMEN DE BÚSQUEDA AVANZADA
 // ============================================================
-function actualizarResumenBusquedaAvanzada() {
+function actualizarResumenBusquedaAvanzada(mensaje) {
 
     const resumen =
         document.getElementById("resumen-busqueda-avanzada");
@@ -2299,7 +1881,7 @@ function actualizarResumenBusquedaAvanzada() {
     resumen.style.display = "block";
 
 
-    total.textContent =
+    total.textContent = mensaje ||
         `${resultadosBusquedaAvanzada.length} ${
             resultadosBusquedaAvanzada.length === 1
                 ? "guía"
@@ -2417,8 +1999,9 @@ function actualizarResumenBusquedaAvanzada() {
 // ============================================================
 // LIMPIAR BÚSQUEDA AVANZADA
 // ============================================================
-function limpiarBusquedaAvanzada() {
+function limpiarBusquedaAvanzada({ recargar = true } = {}) {
     tokenBusquedaAvanzada++;
+    document.getElementById("paginacion-avanzada").hidden = true;
 
     [
         "av-producto",
@@ -2503,7 +2086,14 @@ function limpiarBusquedaAvanzada() {
 
     pagina = 0;
 
-    mostrarHistorial();
+    if (recargar) {
+        const panel = document.getElementById("panel-busqueda-avanzada");
+        if (panel.open) panel.close();
+        document.getElementById("btn-toggle-avanzada").focus();
+        if (rangoFechaAplicado) consultarFiltroFechas();
+        else if (document.getElementById("buscador").value.trim()) filtrarGuias();
+        else mostrarHistorial();
+    }
 }
 
 // ============================================================
@@ -2674,12 +2264,21 @@ function mostrarAlerta(msg, tipo = "info") {
 // ============================================================
 const accionesGuia = new Map([
     ["leerGuia", leerGuia],
-    ["mostrarHistorial", mostrarHistorial],
+    ["mostrarHistorial", () => {
+        if (rangoFechaAplicado) return consultarFiltroFechas();
+        if (busquedaAvanzadaActiva) return buscarGuiasAvanzado();
+        if (document.getElementById("buscador").value.trim()) return filtrarGuias();
+        return mostrarHistorial();
+    }],
     ["exportarPDF", exportarPDF],
     ["limpiarBusqueda", limpiarBusqueda],
     ["toggleOrdenDireccion", toggleOrdenDireccion],
     ["filtrarPorFecha", filtrarPorFecha],
     ["limpiarFiltroFecha", limpiarFiltroFecha],
+    ["toggleBusquedaAvanzada", toggleBusquedaAvanzada],
+    ["limpiarBusquedaAvanzada", limpiarBusquedaAvanzada],
+    ["paginaAvanzadaAnterior", () => cambiarPaginaAvanzada(-1)],
+    ["paginaAvanzadaSiguiente", () => cambiarPaginaAvanzada(1)],
     ["anteriorPagina", anteriorPagina],
     ["siguientePagina", siguientePagina]
 ]);
@@ -2735,12 +2334,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
-    // Filtro por fecha automático
-    const fechaDesde = document.getElementById("fecha-desde");
-    const fechaHasta = document.getElementById("fecha-hasta");
-    if (fechaDesde) fechaDesde.addEventListener("change", filtrarPorFecha);
-    if (fechaHasta) fechaHasta.addEventListener("change", filtrarPorFecha);
 
     // ========================================================
     // BÚSQUEDA AVANZADA
@@ -3007,11 +2600,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('guias-cerrar-avanzada')?.addEventListener('click',()=>panel.close());
  panel?.addEventListener('close',()=>{boton.classList.remove('activo');boton.setAttribute('aria-expanded','false');});
  const fechas=document.getElementById('guias-dialog-fechas'),abrirFechas=document.getElementById('guias-abrir-fechas');
- abrirFechas.addEventListener('click',()=>{fechas.showModal();abrirFechas.setAttribute('aria-expanded','true');document.getElementById('fecha-desde').focus();});
- document.getElementById('guias-cerrar-fechas').addEventListener('click',()=>fechas.close());
- fechas.addEventListener('close',()=>abrirFechas.setAttribute('aria-expanded','false'));
- document.querySelector('[data-guia-accion="filtrarPorFecha"]').addEventListener('click',()=>{const desde=document.getElementById('fecha-desde').value,hasta=document.getElementById('fecha-hasta').value;if(!desde||!hasta||desde<=hasta)fechas.close();});
- for(const id of ['fecha-desde','fecha-hasta'])document.getElementById(id)?.addEventListener('change',actualizarIndicadorFiltroFechas);
-
+ abrirFechas.addEventListener("click", () => {
+     document.getElementById("fecha-desde").value = rangoFechaAplicado?.desde || "";
+     document.getElementById("fecha-hasta").value = rangoFechaAplicado?.hasta || "";
+     document.getElementById("error-filtro-fechas").hidden = true;
+     fechas.querySelector('[data-guia-accion="limpiarFiltroFecha"]').disabled = !rangoFechaAplicado;
+     fechas.showModal();
+     abrirFechas.setAttribute("aria-expanded", "true");
+     document.getElementById("fecha-desde").focus();
+ });
+ document.getElementById("guias-cerrar-fechas").addEventListener("click", () => fechas.close());
+ fechas.addEventListener("close", () => abrirFechas.setAttribute("aria-expanded", "false"));
+ fechas.addEventListener("input", () => { document.getElementById("error-filtro-fechas").hidden = true; });
 });
 
