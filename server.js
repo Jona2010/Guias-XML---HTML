@@ -1,5 +1,10 @@
 require("dotenv").config();
 
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "8h";
+
 const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2/promise");
@@ -75,6 +80,276 @@ async function query(sql, params = []){
 // ----------------------
 // HEALTH CHECK API
 // ----------------------
+app.post("/api/auth/login", async (req, res) => {
+
+    try {
+
+        const correo =
+            String(req.body.correo || "")
+                .trim()
+                .toLowerCase();
+
+        const password =
+            String(req.body.password || "");
+
+
+        // ----------------------------------------------------
+        // VALIDACIONES BÁSICAS
+        // ----------------------------------------------------
+
+        if (!correo || !password) {
+
+            return res.status(400).json({
+                ok: false,
+                mensaje:
+                    "Ingrese correo y contraseña"
+            });
+
+        }
+
+
+        // ----------------------------------------------------
+        // BUSCAR USUARIO
+        // ----------------------------------------------------
+
+        const usuarios = await query(
+            `
+            SELECT
+
+                u.id,
+                u.correo,
+                u.nombres,
+                u.apellidos,
+                u.cargo,
+                u.password_hash,
+                u.activo,
+                u.requiere_configurar_clave,
+
+                r.id AS rol_id,
+                r.codigo AS rol_codigo,
+                r.nombre AS rol_nombre,
+                r.es_superadmin
+
+            FROM usuarios u
+
+            INNER JOIN roles r
+                ON r.id = u.rol_id
+
+            WHERE LOWER(u.correo) = LOWER(?)
+
+            LIMIT 1
+            `,
+            [
+                correo
+            ]
+        );
+
+
+        // ----------------------------------------------------
+        // USUARIO NO EXISTE
+        // ----------------------------------------------------
+
+        if (usuarios.length === 0) {
+
+            return res.status(401).json({
+                ok: false,
+                mensaje:
+                    "Correo o contraseña incorrectos"
+            });
+
+        }
+
+
+        const usuario =
+            usuarios[0];
+
+
+        // ----------------------------------------------------
+        // USUARIO DESACTIVADO
+        // ----------------------------------------------------
+
+        if (!Number(usuario.activo)) {
+
+            return res.status(403).json({
+                ok: false,
+                mensaje:
+                    "Este usuario está desactivado"
+            });
+
+        }
+
+
+        // ----------------------------------------------------
+        // CONTRASEÑA TODAVÍA NO CONFIGURADA
+        // ----------------------------------------------------
+
+        if (!usuario.password_hash) {
+
+            return res.status(403).json({
+                ok: false,
+                mensaje:
+                    "El usuario todavía no tiene una contraseña configurada"
+            });
+
+        }
+
+
+        // ----------------------------------------------------
+        // VALIDAR CONTRASEÑA CON BCRYPT
+        // ----------------------------------------------------
+
+        const passwordCorrecta =
+            await bcrypt.compare(
+                password,
+                usuario.password_hash
+            );
+
+
+        if (!passwordCorrecta) {
+
+            return res.status(401).json({
+                ok: false,
+                mensaje:
+                    "Correo o contraseña incorrectos"
+            });
+
+        }
+
+
+        // ----------------------------------------------------
+        // GENERAR TOKEN
+        // ----------------------------------------------------
+
+        if (!JWT_SECRET) {
+
+            console.error(
+                "❌ JWT_SECRET no configurado"
+            );
+
+            return res.status(500).json({
+                ok: false,
+                mensaje:
+                    "El servidor de autenticación no está configurado"
+            });
+
+        }
+
+
+        const token =
+            jwt.sign(
+                {
+                    id:
+                        usuario.id,
+
+                    correo:
+                        usuario.correo,
+
+                    rol:
+                        usuario.rol_codigo,
+
+                    es_superadmin:
+                        Boolean(
+                            Number(
+                                usuario.es_superadmin
+                            )
+                        )
+                },
+
+                JWT_SECRET,
+
+                {
+                    expiresIn:
+                        JWT_EXPIRES_IN
+                }
+            );
+
+
+        // ----------------------------------------------------
+        // ACTUALIZAR ÚLTIMO ACCESO
+        // ----------------------------------------------------
+
+        await query(
+            `
+            UPDATE usuarios
+            SET ultimo_acceso = NOW()
+            WHERE id = ?
+            `,
+            [
+                usuario.id
+            ]
+        );
+
+
+        // ----------------------------------------------------
+        // RESPUESTA
+        // ----------------------------------------------------
+
+        return res.json({
+
+            ok: true,
+
+            mensaje:
+                "Inicio de sesión correcto",
+
+            token,
+
+            usuario: {
+
+                id:
+                    usuario.id,
+
+                correo:
+                    usuario.correo,
+
+                nombres:
+                    usuario.nombres,
+
+                apellidos:
+                    usuario.apellidos,
+
+                cargo:
+                    usuario.cargo,
+
+                rol: {
+                    id:
+                        usuario.rol_id,
+
+                    codigo:
+                        usuario.rol_codigo,
+
+                    nombre:
+                        usuario.rol_nombre
+                },
+
+                es_superadmin:
+                    Boolean(
+                        Number(
+                            usuario.es_superadmin
+                        )
+                    )
+
+            }
+
+        });
+
+
+    } catch (error) {
+
+        console.error(
+            "❌ Error /api/auth/login:",
+            error
+        );
+
+        return res.status(500).json({
+            ok: false,
+            mensaje:
+                "Error al iniciar sesión"
+        });
+
+    }
+
+});
+
 app.get("/api/health", (req, res) => {
     res.json({
         ok: true,
