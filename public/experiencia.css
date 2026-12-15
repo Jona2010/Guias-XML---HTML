@@ -457,31 +457,50 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     justify-items: center;
-    height: 106px;
-    padding-top: 8px;
+    height: 132px;
+    padding-top: 10px;
     overflow: hidden;
-    background: #f4f8fc;
-    border-radius: 9px;
+    background: linear-gradient(#d8edff, #f5faff);
+    border-radius: 10px;
+}
+.tutorial-paisaje {
+    position: absolute;
+    inset: auto 0 14px;
+    width: 100%;
+    height: 88px;
 }
 .tutorial-pista {
     position: absolute;
-    inset: auto 16.67% 8px;
-    border-top: 2px dashed #9abbdc;
+    inset: auto 0 0;
+    height: 15px;
+    background: var(--paleta-deep);
+}
+.tutorial-pista::after {
+    content: "";
+    position: absolute;
+    inset: 7px 0 auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #fff 0 18px, transparent 18px 34px);
 }
 .tutorial-parada {
     position: relative;
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--paleta-line);
+    width: 38px;
+    height: 38px;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgb(23 59 96 / 18%);
     border-radius: 10px;
-    background: #fff;
+    --fondo-activo: var(--paleta-accent);
+    --fondo-base: #fff;
+    --texto-base: var(--paleta-accent);
+    --texto-activo: #fff;
+    animation: paso-archivo var(--duracion-tutorial) linear infinite;
     color: var(--paleta-accent);
 }
 .tutorial-camion {
     position: absolute;
-    bottom: 6px;
+    bottom: 12px;
     left: 0;
     width: 100%;
     height: 56px;
@@ -492,7 +511,7 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     position: absolute;
     inset: auto auto 0 0;
     display: block;
-    width: clamp(64px, 14vw, 93px);
+    width: clamp(68px, 15vw, 112px);
     aspect-ratio: 104 / 60;
     transform: translateX(-50%);
     overflow: visible;
@@ -503,17 +522,17 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.camion-caja { fill: #dcecf8; }
-.camion-cabina { fill: #edf6fd; }
-.camion-vidrio { fill: #a9cae5; stroke-width: 1.5; }
-.camion-chasis { fill: #b9d6ed; }
+.camion-caja { fill: var(--paleta-accent); }
+.camion-cabina { fill: #fff; }
+.camion-vidrio { fill: #74c8ff; stroke-width: 1.5; }
+.camion-chasis { fill: #b7d1ed; }
 .camion-rueda {
     transform-box: fill-box;
     transform-origin: center;
     animation: ruedas-tutorial var(--duracion-tutorial) linear infinite;
 }
-.camion-rueda circle { fill: #fff; }
-.camion-rueda path { stroke-width: 1.3; }
+.camion-rueda circle { fill: var(--paleta-deep); }
+.camion-rueda path { stroke: white; stroke-width: 1.8; }
 .camion-guia { animation: carga-tutorial var(--duracion-tutorial) ease-out infinite; }
 .camion-guia path { fill: #fff; stroke-width: 1.2; }
 .camion-guia text { fill: currentColor; stroke: none; font: 700 7px var(--font-family); }
@@ -527,6 +546,10 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     counter-reset: pasos;
 }
 .tutorial-pasos li {
+    --fondo-activo: var(--paleta-selected);
+    --fondo-base: transparent;
+    --texto-base: var(--paleta-deep);
+    --texto-activo: var(--paleta-accent);
     counter-increment: pasos;
     position: relative;
     min-width: 0;
@@ -542,10 +565,10 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     color: var(--paleta-accent);
     font-weight: 700;
 }
-.tutorial-pasos li:nth-child(2) { animation-name: paso-proceso; }
-.tutorial-pasos li:nth-child(3) { animation-name: paso-confirmacion; }
-.tutorial-pasos span { display: block; margin-top: 3px; color: var(--paleta-muted); font-size: 12px; }
-.tutorial-xml.pausado :is(.tutorial-camion, .camion-rueda, .camion-guia, .tutorial-pasos li) { animation-play-state: paused; }
+.parada-proceso, .tutorial-pasos li:nth-child(2) { animation-name: paso-proceso; }
+.parada-guia, .tutorial-pasos li:nth-child(3) { animation-name: paso-confirmacion; }
+.tutorial-pasos span { display: block; margin-top: 3px; color: #425b76; font-size: 12px; }
+.tutorial-xml.pausado :is(.tutorial-parada, .tutorial-camion, .camion-rueda, .camion-guia, .tutorial-pasos li) { animation-play-state: paused; }
 @keyframes camion-tutorial {
     0%, 12% { transform: translateX(16.67%); opacity: 1; }
     12% { animation-timing-function: cubic-bezier(.35, 0, .65, 1); }
@@ -569,20 +592,20 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
     96%, 100% { opacity: 0; transform: translateY(0); }
 }
 @keyframes paso-archivo {
-    0%, 38%, 99%, 100% { background: var(--paleta-selected); }
-    42%, 95% { background: transparent; }
+    0%, 38%, 99%, 100% { background: var(--fondo-activo); color: var(--texto-activo); }
+    42%, 95% { background: var(--fondo-base); color: var(--texto-base); }
 }
 @keyframes paso-proceso {
-    0%, 38%, 78%, 100% { background: transparent; }
-    42%, 74% { background: var(--paleta-selected); }
+    0%, 38%, 78%, 100% { background: var(--fondo-base); color: var(--texto-base); }
+    42%, 74% { background: var(--fondo-activo); color: var(--texto-activo); }
 }
 @keyframes paso-confirmacion {
-    0%, 74%, 100% { background: transparent; }
-    78%, 94% { background: var(--paleta-selected); }
+    0%, 74%, 100% { background: var(--fondo-base); color: var(--texto-base); }
+    78%, 94% { background: var(--fondo-activo); color: var(--texto-activo); }
 }
 @media (prefers-reduced-motion: reduce) {
     /* Preserve the requested slow travel, without spinning wheels or dropping the cargo. */
-    .tutorial-xml :is(.tutorial-camion, .camion-guia, .tutorial-pasos li) {
+    .tutorial-xml :is(.tutorial-parada, .tutorial-camion, .camion-guia, .tutorial-pasos li) {
         animation-duration: var(--duracion-tutorial) !important;
         animation-iteration-count: infinite !important;
     }

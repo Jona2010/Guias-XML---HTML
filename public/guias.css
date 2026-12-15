@@ -923,16 +923,15 @@ img {
 
     position: absolute;
 
-    top: 50%;
+    top: 0;
+    bottom: 0;
+    margin-block: auto;
     right: 10px;
 
     display: none;
     place-items: center;
 
     padding: 0;
-
-    transform:
-        translateY(-50%);
 
     border: 0;
     border-radius: 0;
@@ -982,9 +981,7 @@ img {
     background:
         transparent !important;
 
-    transform:
-        translateY(-50%)
-        scale(.88);
+    transform: scale(.88);
 }
 
 

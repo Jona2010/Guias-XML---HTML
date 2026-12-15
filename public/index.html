@@ -73,6 +73,7 @@
 <meta name="application-name" content="Sistema de Guías de Remisión Electrónica">
 <link rel="stylesheet" href="identidad.css">
 <link rel="stylesheet" href="experiencia.css">
+    <link rel="stylesheet" href="workspace-pro.css">
 
 <link rel="stylesheet" href="inicio.css">
 <script src="inicio.js" defer></script>
@@ -163,6 +164,13 @@
             ================================================== -->
 
             <section class="workspace">
+                <nav class="pro-nav" aria-label="Herramientas de guías">
+                    <button type="button" id="pro-guias" aria-current="page" title="Mostrar todas las guías"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#documento"></use></svg>Guías</button>
+                    <button type="button" id="pro-buscar"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#buscar"></use></svg>Buscar</button>
+                    <button type="button" data-abrir-comparacion aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#comparar"></use></svg>Comparar</button>
+                    <button type="button" id="pro-recientes" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#historial"></use></svg>Recientes</button>
+                    <button type="button" data-abrir-tutorial aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#info"></use></svg>Ayuda</button>
+                </nav>
 
 
                 <!-- =================================================
@@ -734,9 +742,21 @@
 
         </section>
 
+        <dialog id="guias-recientes" aria-labelledby="titulo-recientes">
+            <header><h2 id="titulo-recientes">Guías recientes</h2>
+                <form method="dialog"><button aria-label="Cerrar recientes">✕</button></form>
+            </header>
+            <div id="lista-recientes"></div>
+        </dialog>
         <template id="tutorial-importacion">
             <section class="tutorial-xml" aria-label="Cómo importar una guía XML">
                 <div class="tutorial-via" aria-hidden="true">
+                    <svg class="tutorial-paisaje" viewBox="0 0 800 110" preserveAspectRatio="none" focusable="false">
+                        <path fill="#c1dcf5" d="M0 64 62 37 133 81 244 22 354 87 429 65 490 77 575 30 680 79 752 44 800 68V110H0Z"/>
+                        <path fill="#fff" d="M200 45 244 22 284 46 252 37 239 45 227 37ZM547 46 575 30 607 50 582 43 573 48 565 41Z"/>
+                        <path fill="#90b9df" d="M0 80Q68 55 156 87T328 86T510 90T692 86Q754 58 800 75V110H0Z"/>
+                        <path fill="#6798c5" d="M0 110V88H20V70H42V88H55V60H70V91H92V110ZM800 110V78H777V64H765V91L736 78V91L708 78V110Z"/>
+                    </svg>
                     <div class="tutorial-pista"></div>
                     <span class="tutorial-parada parada-archivo"><svg class="ui-icon"><use href="assets/icons/icons.svg#carpeta"></use></svg></span>
                     <span class="tutorial-parada parada-proceso"><svg class="ui-icon"><use href="assets/icons/icons.svg#procesar"></use></svg></span>
@@ -747,6 +767,8 @@
                             <path class="camion-cabina" d="M65 25h12a8 8 0 0 1 6 3l13 13v9H65z"/>
                             <path class="camion-vidrio" d="M73 30h6l10 10H73z"/>
                             <path class="camion-chasis" d="M7 44h58v6H7a3 3 0 0 1 0-6z"/>
+                            <path d="M9 18h42" stroke="#8dc4f5" stroke-width="2"/>
+                            <path d="M91 45h4" stroke="#fff" stroke-width="3"/>
                             <g class="camion-rueda">
                                 <circle cx="24" cy="49" r="8"/><path d="M24 45v8m-4-4h8"/>
                             </g>

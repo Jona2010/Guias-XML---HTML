@@ -238,6 +238,7 @@ async function leerGuia() {
         if (errorValidacion) { mostrarAlerta(errorValidacion, "error"); return; }
         console.log(`📄 ${guia.numero} → ${guia.items.length} items`);
         cancelarCargaGuia();
+        cerrarImportacion();
         mostrarGuiaBonita(guia);
         guiaSeleccionadaId = null;
         actualizarGuiaSeleccionada();
@@ -259,11 +260,44 @@ async function leerGuia() {
 // ============================================================
 // MOSTRAR GUÍA (VERSIÓN MEJORADA)
 // ============================================================
+function configurarFiltroBienes(visor, items, busqueda) {
+    const campo = visor.querySelector("#buscar-bien");
+    const estado = visor.querySelector("#guia-bienes-estado");
+    const boton = visor.querySelector("#guia-bienes-toggle");
+    const filas = visor.querySelectorAll("#guia-tabla-items tbody tr");
+    let soloCoincidencias = true;
+
+    function actualizar() {
+        const texto = campo.value.trim();
+        const termino = normalizarBusquedaRapida(texto);
+        let cantidad = 0;
+        items.forEach((item, i) => {
+            const fila = filas[i];
+            const coincide = coincideBien(item, termino);
+            if (coincide) cantidad++;
+            fila.hidden = Boolean(termino && soloCoincidencias && !coincide);
+            fila.querySelector(".codigo-bien").innerHTML = resaltarTexto(item.codigo_bien || "-", termino);
+            fila.querySelector(".item-descripcion").innerHTML = resaltarTexto(item.descripcion || "-", termino);
+        });
+        estado.parentElement.hidden = !termino;
+        estado.textContent = soloCoincidencias
+            ? `${cantidad} de ${items.length} bienes coinciden con «${texto}»`
+            : `Mostrando los ${items.length} bienes · ${cantidad} coinciden con «${texto}»`;
+        boton.hidden = cantidad === items.length;
+        boton.textContent = soloCoincidencias ? "Ver todos los bienes" : "Ver solo las coincidencias";
+    }
+    campo.disabled = !items.length;
+    campo.addEventListener("input", () => { soloCoincidencias = true; actualizar(); });
+    boton.addEventListener("click", () => { soloCoincidencias = !soloCoincidencias; actualizar(); });
+    // Una coincidencia de cliente o ruta no debe ocultar la lista de bienes.
+    if (busqueda && items.some(item => coincideBien(item, normalizarBusquedaRapida(busqueda)))) {
+        campo.value = busqueda;
+        actualizar();
+    }
+}
+
 function mostrarGuiaBonita(g, textoBusqueda = "") {
-    const termino = normalizarBusquedaRapida(textoBusqueda);
     const totalBienes = g.items.length;
-    const totalCoincidencias = g.items.filter(item => coincideBien(item, termino)).length;
-    const permiteFiltrar = totalCoincidencias > 0 && totalCoincidencias < totalBienes;
     let html = `
     <div class="guia-card">
 
@@ -329,17 +363,18 @@ function mostrarGuiaBonita(g, textoBusqueda = "") {
             </div>
         </div>
 
-        <div class="guia-items-title">
-            ${iconoGuia('caja')} Bienes transportados (${totalBienes})
+        <div class="pro-bienes">
+            <div class="guia-items-title">Bienes transportados <span>${totalBienes}</span></div>
+            <label>${iconoGuia("buscar")}
+                <input id="buscar-bien" type="search" placeholder="Buscar en la guía"
+                    aria-label="Buscar por código o descripción en esta guía" aria-controls="guia-tabla-items">
+            </label>
         </div>
-        ${totalCoincidencias ? `
-            <div class="guia-bienes-busqueda">
-                <span id="guia-bienes-estado" role="status">
-                    ${totalCoincidencias} de ${totalBienes} bienes coinciden con «${escapeHtml(textoBusqueda)}»
-                </span>
-                ${permiteFiltrar ? `<button type="button" class="btn-orden" id="guia-bienes-toggle"
-                    aria-controls="guia-tabla-items">Ver todos los bienes</button>` : ""}
-            </div>` : ""}
+        <div class="guia-bienes-busqueda" hidden>
+            <span id="guia-bienes-estado" role="status"></span>
+            <button type="button" class="btn-orden" id="guia-bienes-toggle"
+                aria-controls="guia-tabla-items">Ver todos los bienes</button>
+        </div>
         <table class="tabla-items" id="guia-tabla-items" role="table">
             <thead role="rowgroup">
                 <tr role="row">
@@ -356,14 +391,13 @@ function mostrarGuiaBonita(g, textoBusqueda = "") {
         html += `<tr role="row"><td role="cell" colspan="5" class="guia-items-vacio">No hay items registrados</td></tr>`;
     } else {
         g.items.forEach((item, idx) => {
-            const ocultar = permiteFiltrar && !coincideBien(item, termino);
             html += `
-            <tr role="row"${ocultar ? " data-bien-no-coincidente hidden" : ""}>
+            <tr role="row">
                 <td role="cell" data-campo="Línea" class="guia-item-centrado">${escapeHtml(item.linea ?? idx + 1)}</td>
                 <td role="cell" data-campo="Código de bien">
-                    <span class="codigo-bien">${resaltarTexto(item.codigo_bien || "-", termino)}</span>
+                    <span class="codigo-bien">${escapeHtml(item.codigo_bien || "-")}</span>
                 </td>
-                <td role="cell" class="item-descripcion" data-campo="Descripción">${resaltarTexto(item.descripcion || "-", termino)}</td>
+                <td role="cell" class="item-descripcion" data-campo="Descripción">${escapeHtml(item.descripcion || "-")}</td>
                 <td role="cell" data-campo="Cantidad" class="guia-item-centrado">${escapeHtml(item.cantidad ?? "-")}</td>
                 <td role="cell" data-campo="Unidad" class="guia-item-centrado">${escapeHtml(item.unidad || "-")}</td>
             </tr>`;
@@ -374,24 +408,8 @@ function mostrarGuiaBonita(g, textoBusqueda = "") {
     const salida = document.getElementById("salida");
     salida.innerHTML = html;
 
-    const botonBienes = salida.querySelector("#guia-bienes-toggle");
-    if (botonBienes) {
-        const estado = salida.querySelector("#guia-bienes-estado");
-        const filasRestantes = salida.querySelectorAll("[data-bien-no-coincidente]");
-        let soloCoincidencias = true;
-        botonBienes.addEventListener("click", () => {
-            soloCoincidencias = !soloCoincidencias;
-            filasRestantes.forEach(fila => { fila.hidden = soloCoincidencias; });
-            estado.textContent = soloCoincidencias
-                ? `${totalCoincidencias} de ${totalBienes} bienes coinciden con «${textoBusqueda}»`
-                : `Mostrando los ${totalBienes} bienes · ${totalCoincidencias} coinciden con «${textoBusqueda}»`;
-            botonBienes.textContent = soloCoincidencias
-                ? "Ver todos los bienes"
-                : "Ver solo las coincidencias";
-        });
-    }
-
-
+    configurarFiltroBienes(salida, g.items, textoBusqueda);
+    document.getElementById("pdf-area").scrollTop = 0;
     ultimaGuiaCargada = g;
 
 
@@ -500,6 +518,7 @@ async function verGuiaPorId(id, textoBusqueda = "") {
         };
 
         mostrarGuiaBonita(guia, textoBusqueda);
+        registrarReciente(id, guia.numero);
         guiaSeleccionadaId = id;
         actualizarGuiaSeleccionada();
     } finally {

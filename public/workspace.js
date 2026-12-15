@@ -373,6 +373,43 @@ function exportarPaginaHistorial() {
     animarIcono(document.getElementById("resumen-exportar"), "download");
 }
 
+function cerrarImportacion() {
+    document.querySelector(".sistema-identidad").classList.remove("importacion-movil-abierta");
+    document.getElementById("abrir-importacion-movil").setAttribute("aria-expanded", "false");
+}
+
+function registrarReciente(id, numero) {
+    const recientes = leerRecientes().filter(guia => guia.id !== id);
+    recientes.unshift({ id, numero });
+    try { sessionStorage.setItem("guias.recientes", JSON.stringify(recientes.slice(0, 10))); }
+    catch { /* El navegador puede bloquear el almacenamiento. */ }
+}
+
+function leerRecientes() {
+    try {
+        return JSON.parse(sessionStorage.getItem("guias.recientes") || "[]")
+            .filter(guia => Number.isSafeInteger(guia.id) && typeof guia.numero === "string");
+    } catch { return []; }
+}
+
+function abrirRecientes() {
+    const dialogo = document.getElementById("guias-recientes");
+    const lista = document.getElementById("lista-recientes");
+    lista.replaceChildren();
+    for (const {id, numero} of leerRecientes()) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = numero;
+        boton.addEventListener("click", () => {
+            dialogo.close();
+            verGuiaPorId(id);
+        });
+        lista.append(boton);
+    }
+    if (!lista.childElementCount) lista.textContent = "Aquí aparecerán las guías que abras en esta pestaña.";
+    dialogo.showModal();
+}
+
 const formatoMovil = matchMedia("(max-width: 760px), (max-width: 950px) and (max-height: 520px)");
 let posicionHistorialMovil = 0;
 
@@ -406,6 +443,22 @@ function volverAlHistorialMovil() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("pro-guias").addEventListener("click", restablecerHistorial);
+    document.getElementById("pro-buscar").addEventListener("click", () => {
+        const campo = document.getElementById("buscador");
+        if (campo.getClientRects().length) campo.focus();
+        else document.getElementById("btn-toggle-avanzada").click();
+    });
+    document.getElementById("pro-recientes").addEventListener("click", abrirRecientes);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && document.querySelector(".importacion-movil-abierta")) {
+            cerrarImportacion();
+            document.getElementById("abrir-importacion-movil").focus();
+        }
+    });
+    document.addEventListener("click", event => {
+        if (!formatoMovil.matches && !event.target.closest(".sistema-identidad, #resumen-importar")) cerrarImportacion();
+    });
     const plantilla = document.getElementById("tutorial-importacion");
     document.querySelectorAll("[data-tutorial]").forEach(contenedor => {
         contenedor.append(plantilla.content.cloneNode(true));
@@ -547,7 +600,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const id = ultimaGuiaEmitida.id;
         verGuiaPorId(Number(id));
     });
-    document.getElementById("resumen-importar")?.addEventListener("click", () => document.getElementById("xmlfile").click());
+    document.getElementById("resumen-importar")?.addEventListener("click", () => {
+        const abrir = document.getElementById("abrir-importacion-movil");
+        if (abrir.getAttribute("aria-expanded") !== "true") abrir.click();
+        document.getElementById("xmlfile").click();
+    });
     document.getElementById("resumen-buscar")?.addEventListener("click", () => document.getElementById("btn-toggle-avanzada").click());
     document.getElementById("resumen-exportar")?.addEventListener("click", () => {
         try { exportarPaginaHistorial(); }
