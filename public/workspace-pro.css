@@ -1,6 +1,7 @@
 /* Workspace Pro utiliza la paleta de experiencia.css. */
 .pro-nav, #salida .guia-bienes-busqueda[hidden], #guia-bienes-toggle[hidden],
 #salida .tabla-items tbody tr[hidden] { display:none !important; }
+.guia-ruc { display:block; margin-top:3px; font:500 12px/1.45 var(--font-family); color:var(--paleta-accent); overflow-wrap:anywhere; }
 .pro-bienes { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:20px 0 14px; }
 #salida .pro-bienes .guia-items-title { margin:0; padding:0; color:var(--paleta-deep); font:650 17px var(--font-family); }
 .pro-bienes .guia-items-title span { padding:4px 8px; border-radius:6px; background:var(--paleta-selected); color:var(--paleta-accent); font-size:13px; }

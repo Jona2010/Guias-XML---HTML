@@ -5,17 +5,17 @@ const PDF_CONFIG = {
     margen: 12,
     altoPie: 17,
     colores: {
-        titulo: "#153B60",
+        titulo: "#173B60",
         acento: "#245D94",
         texto: "#243447",
-        secundario: "#64748B",
-        fondo: "#F1F5F9",
-        borde: "#D9E2EC",
+        secundario: "#506782",
+        fondo: "#EEF4FA",
+        borde: "#C7D8E9",
         blanco: "#FFFFFF",
         coincidencia: "#FFF5CD"
     },
     fuente: "Inter",
-    tamanos: { numero: 22, titulo: 18, seccion: 12, dato: 10, etiqueta: 8, tabla: 10, pie: 8 }
+    tamanos: { titulo: 18, seccion: 12, dato: 10, tabla: 10, pie: 8 }
 };
 
 let cargaRecursosPDF;
@@ -89,6 +89,7 @@ function datosParaPDFGuia(guia) {
         traslado: fecha(guia.fecha_inicio_traslado),
         remitente: guia.remitente?.razon_social || guia.remitente_nombre,
         ruc: guia.remitente?.ruc || guia.remitente_ruc,
+        rucDestino: guia.destinatario?.ruc || guia.destinatario_ruc,
         destinatario: guia.destinatario?.nombre || guia.destinatario_nombre,
         motivo: guia.traslado?.motivo || guia.motivo,
         peso: peso == null || peso === "" || peso === "-" ? "—" : `${peso} kg`,
@@ -98,13 +99,37 @@ function datosParaPDFGuia(guia) {
     };
 }
 
-function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
+// Sumar cantidades decimales por unidad sin redondeos de coma flotante.
+function resumenCantidadesPDF(items) {
+    const totales = new Map();
+    for (const item of items) {
+        const unidad = String(item.unidad ?? "").trim().toUpperCase();
+        const partes = /^(\d+)(?:[.,](\d+))?$/.exec(String(item.cantidad ?? "").trim());
+        if (!partes || !unidad || unidad === "-") return "Datos incompletos";
+        const decimales = partes[2] || "";
+        const actual = totales.get(unidad) || { suma: 0n, escala: 0 };
+        const escala = Math.max(actual.escala, decimales.length);
+        const suma = actual.suma * 10n ** BigInt(escala - actual.escala)
+            + BigInt(partes[1] + decimales) * 10n ** BigInt(escala - decimales.length);
+        totales.set(unidad, { suma, escala });
+    }
+    return Array.from(totales, ([unidad, { suma, escala }]) => {
+        const valor = String(suma).padStart(escala + 1, "0");
+        const entero = valor.slice(0, valor.length - escala);
+        const fraccion = valor.slice(valor.length - escala).replace(/0+$/, "");
+        return entero + (fraccion ? "." + fraccion : "") + " " + unidad;
+    }).join("    /    ");
+}
+
+function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, guia) {
+    const { numero } = guia;
     const { margen, altoPie, colores, fuente, tamanos } = PDF_CONFIG;
     const ancho = pdf.internal.pageSize.getWidth() - margen * 2;
     const derecha = margen + ancho;
     const alto = pdf.internal.pageSize.getHeight();
     const limite = alto - altoPie;
     const texto = valor => String(valor ?? "").trim() || "—";
+    const breve = guia.items.length <= 3;
     let y = 0;
 
     function estilo(tamano, negrita = false, color = colores.texto) {
@@ -130,17 +155,33 @@ function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
     }
 
     function cabecera(continuacion = false) {
-        const anchoLogo = 40;
-        const altoLogo = anchoLogo * proporcionLogo;
-        pdf.addImage(logo, "PNG", margen, margen, anchoLogo, altoLogo, "logo-guias", "FAST");
-        escribir("Guía de remisión", margen + 45, 21, tamanos.titulo, true, colores.titulo);
-        const lineasNumero = envolver(numero, 64, tamanos.numero, true);
-        escribir(lineasNumero, derecha, 21, tamanos.numero, true, colores.titulo, { align: "right" });
-        const finNumero = 21 + (lineasNumero.length - 1) * 9;
-        const base = Math.max(margen + altoLogo + 3, finNumero + 4);
-        if (continuacion) escribir("Continuación", derecha, base + 1, tamanos.etiqueta, false, colores.secundario, { align: "right" });
-        linea(base + (continuacion ? 4 : 0), colores.acento);
-        y = base + (continuacion ? 9 : 6);
+        const anchoLogo = continuacion ? 34 : 46;
+        pdf.addImage(logo, "PNG", margen, 9, anchoLogo, anchoLogo * proporcionLogo, "logo-guias", "FAST");
+        const fin = { align: "right" };
+        if (continuacion) {
+            escribir(numero, derecha, 15, 15, true, colores.titulo, fin);
+            escribir("Guía de remisión · Continuación", derecha, 21, 9, false, colores.secundario, fin);
+            linea(25);
+            y = 30;
+            return;
+        }
+        const empresa = envolver(guia.remitente, ancho - 55, 13, true);
+        const base = 18 + (empresa.length - 1) * 5.5;
+        escribir(empresa, derecha, 18, 13, true, colores.titulo, fin);
+        escribir("RUC " + texto(guia.ruc), derecha, base + 5.5, 9, false, colores.secundario, fin);
+        y = base + 13;
+        const serie = envolver(numero, 85, 24, true);
+        const altura = 24 + (serie.length - 1) * 10;
+        pdf.setFillColor(colores.titulo);
+        pdf.roundedRect(margen, y, ancho, altura, 3, 3, "F");
+        escribir("Guía de remisión", margen + 6, y + altura / 2 + 2.7, 21, true, colores.blanco);
+        escribir(serie, derecha - 6, y + 15, 24, true, colores.blanco, fin);
+        y += altura + (breve ? 9 : 7);
+        const n = guia.items.length;
+        campos([
+            ["Emisión", guia.emision, 61], ["Inicio de traslado", guia.traslado, 55],
+            ["Peso bruto", guia.peso, 43], ["Bienes", n === 1 ? "1 línea" : n + " líneas", ancho - 159]
+        ], 10);
     }
 
     function reservar(espacio) {
@@ -149,78 +190,86 @@ function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
         cabecera(true);
     }
 
-    function titulo(tituloSeccion, espacioSiguiente = 8) {
-        reservar(8 + espacioSiguiente);
-        escribir(tituloSeccion, margen, y + 4, tamanos.seccion, true, colores.titulo);
-        y += 9;
+    function titulo(indice, nombre, espacioSiguiente = 15) {
+        reservar(15 + espacioSiguiente);
+        escribir(indice, margen, y + 6, 11, true, colores.acento);
+        escribir(nombre, margen + 9, y + 6, 14, true, colores.titulo);
+        linea(y + 9.5);
+        y += breve ? 17 : 13;
     }
 
-    function tarjetas(campos) {
-        const separacion = 4;
-        const anchoTarjeta = (ancho - separacion) / 2;
-        const contenido = campos.map(campo => ({
-            ...campo,
-            lineas: envolver(campo.valor, anchoTarjeta - 8, tamanos.dato, true)
+    function campos(datos, tamano = 10.5) {
+        const columnas = datos.map(([etiqueta, valor, anchoCampo, ruc]) => ({
+            etiqueta, anchoCampo, ruc, lineas: envolver(valor, anchoCampo - 3, tamano, true)
         }));
-        const altura = Math.max(...contenido.map(c => 13 + c.lineas.length * 4.2 + (c.detalle ? 4 : 0)));
-        if (altura > 65) {
-            for (const campo of campos) {
-                bloque(campo.etiqueta, campo.valor);
-                if (campo.detalle) bloque("Identificación", campo.detalle);
+        const altura = (breve ? 11 : 9.5) + Math.max(...columnas.map(c => c.lineas.length + (c.ruc ? 1 : 0))) * 4.5;
+        reservar(altura);
+        let x = margen;
+        for (const campo of columnas) {
+            escribir(campo.etiqueta.toUpperCase(), x, y + 3, 8.5, true, colores.secundario);
+            escribir(campo.lineas, x, y + 9.5, tamano, true, colores.titulo);
+            if (campo.ruc) {
+                escribir("RUC " + campo.ruc, x, y + 9.5 + campo.lineas.length * 4.5, 9, false, colores.acento);
             }
-            return;
+            x += campo.anchoCampo;
         }
-        reservar(altura + 4);
-        contenido.forEach((campo, i) => {
-            const x = margen + i * (anchoTarjeta + separacion);
+        y += altura + (breve ? 2 : 0);
+    }
+
+    function traslado() {
+        titulo("01", "Datos del traslado", 32);
+        campos([["Remitente", guia.remitente, 79, guia.ruc], ["Destinatario", guia.destinatario, ancho - 79, guia.rucDestino]]);
+        campos([["Motivo de traslado", guia.motivo, ancho]]);
+        if (breve) y += 4;
+        titulo("02", "Ruta de traslado", 26);
+        for (const [nombre, direccion] of [["Punto de partida", guia.partida], ["Punto de llegada", guia.llegada]]) {
+            const lineas = envolver(direccion, ancho - 10, 9.5);
+            let inicio = 0;
+            while (inicio < lineas.length) {
+                reservar(16);
+                const cantidad = Math.floor((limite - y - 10) / 4.2);
+                const parte = lineas.slice(inicio, inicio + cantidad);
+                const punto = y + 3;
+                pdf.setFillColor(colores.acento);
+                pdf.circle(margen + 3, punto, 1.7, "F");
+                escribir(nombre + (inicio ? " · continuación" : ""), margen + 10, punto + 1, 11, true, colores.acento);
+                escribir(parte, margen + 10, punto + 7, 9.5, false, colores.texto, { lineHeightFactor: 1.2 });
+                inicio += parte.length;
+                y += (breve ? 16 : 12) + parte.length * 4.2;
+                if (nombre === "Punto de partida" && y + 16 <= limite) {
+                    pdf.setDrawColor(colores.acento);
+                    pdf.setLineDashPattern([1, 1], 0);
+                    pdf.line(margen + 3, punto + 2, margen + 3, y + 1);
+                    pdf.setLineDashPattern([], 0);
+                }
+            }
+        }
+    }
+
+    function resumen(lineas) {
+        while (lineas.length) {
+            reservar(16);
+            const parte = lineas.splice(0, Math.floor((limite - y - 9) / 5));
+            const altura = 9 + parte.length * 5;
             pdf.setFillColor(colores.fondo);
-            pdf.roundedRect(x, y, anchoTarjeta, altura, 2, 2, "F");
-            escribir(campo.etiqueta, x + 4, y + 4.8, tamanos.etiqueta, false, colores.secundario);
-            escribir(campo.lineas, x + 4, y + 10, tamanos.dato, true);
-            if (campo.detalle) escribir(campo.detalle, x + 4, y + 11 + campo.lineas.length * 4.2, 8.5);
-        });
-        y += altura + 4;
-    }
-
-    function iconoRuta(tipo, x, vertical) {
-        pdf.setDrawColor(colores.acento);
-        pdf.setLineWidth(.45);
-        if (tipo === "partida") {
-            pdf.circle(x, vertical, 1.6);
-            pdf.line(x - 1.15, vertical + 1.1, x, vertical + 3);
-            pdf.line(x, vertical + 3, x + 1.15, vertical + 1.1);
-        } else {
-            pdf.line(x - 1.4, vertical - 2, x - 1.4, vertical + 3);
-            pdf.lines([[3, 0], [-.7, 1.1], [.7, 1.1], [-3, 0]], x - 1.4, vertical - 2);
-        }
-    }
-
-    function bloque(etiqueta, valor, icono) {
-        const x = margen + (icono ? 7 : 0);
-        const lineas = envolver(valor, derecha - x, tamanos.dato);
-        let inicio = 0;
-        while (inicio < lineas.length) {
-            reservar(15);
-            const cantidad = Math.max(1, Math.floor((limite - y - 10) / 4.4));
-            const parte = lineas.slice(inicio, inicio + cantidad);
-            if (icono) iconoRuta(icono, margen + 2, y + 3);
-            escribir(etiqueta + (inicio ? " · continuación" : ""), x, y + 3, tamanos.etiqueta, true, colores.secundario);
-            escribir(parte, x, y + 8, tamanos.dato, false, colores.texto, { lineHeightFactor: 1.18 });
-            y += parte.length * 4.4 + 8;
-            inicio += parte.length;
+            pdf.roundedRect(margen, y, ancho, altura, 2, 2, "F");
+            escribir("Resumen de cantidades", margen + 5, y + 8.5, 10, true, colores.titulo);
+            escribir(parte, derecha - 5, y + 8.5, 11, true, colores.acento, { align: "right" });
+            y += altura + 3;
         }
     }
 
     function tabla(items, coincidencias) {
-        titulo(`Bienes transportados (${items.length})`, 22);
+        titulo("03", "Bienes transportados", 44);
         if (!items.length) {
             escribir("Sin bienes registrados.", margen, y + 3, tamanos.dato);
             return;
         }
-        const columnas = [10, 22, ancho - 65, 18, 15];
+        const totales = envolver(resumenCantidadesPDF(items), ancho - 65, 11, true);
+        const columnas = [12, 23, ancho - 73, 19, 19];
         pdf.autoTable({
             startY: y,
-            margin: { top: 38, bottom: altoPie, left: margen, right: margen },
+            margin: { top: 30, bottom: altoPie + (breve ? 19 : 16) + Math.min(4, totales.length) * 5, left: margen, right: margen },
             head: [["N.º", "Código", "Descripción", "Cant.", "Und."]],
             body: items.map((item, i) => [
                 texto(item.linea ?? i + 1), texto(item.codigo_bien), texto(item.descripcion),
@@ -230,8 +279,8 @@ function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
             showHead: "everyPage",
             rowPageBreak: "avoid",
             styles: { font: fuente, fontSize: tamanos.tabla, textColor: colores.texto,
-                cellPadding: 2, valign: "middle", overflow: "linebreak", lineWidth: 0 },
-            headStyles: { fontStyle: "bold", fontSize: 9, textColor: colores.blanco, fillColor: false },
+                cellPadding: { vertical: breve ? 4.5 : 1.5, horizontal: 1.6 }, valign: "middle", overflow: "linebreak", lineWidth: 0 },
+            headStyles: { fontStyle: "bold", fontSize: 9, cellPadding: 2, textColor: colores.blanco, fillColor: false },
             alternateRowStyles: { fillColor: colores.fondo },
             columnStyles: Object.fromEntries(columnas.map((cellWidth, i) =>
                 [i, { cellWidth, halign: i === 2 ? "left" : "center" }])),
@@ -247,6 +296,8 @@ function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
             },
             willDrawCell: pintarBandaTablaPDF(pdf, ancho)
         });
+        y = pdf.lastAutoTable.finalY + (breve ? 8 : 5);
+        resumen(totales);
     }
 
     function pie(primeraPagina) {
@@ -256,11 +307,11 @@ function crearPaginaGuiaPDF(pdf, { logo, proporcionLogo }, numero) {
             pdf.setPage(i);
             linea(alto - 13);
             escribir("Control logístico · Uso interno", margen, alto - 8, tamanos.pie, false, colores.secundario);
-            escribir(`Página ${i - primeraPagina + 1} de ${paginas}`, derecha, alto - 8, tamanos.pie, false, colores.secundario, { align: "right" });
+            escribir(`${numero}    ·    Página ${i - primeraPagina + 1} de ${paginas}`, derecha, alto - 8, tamanos.pie, false, colores.secundario, { align: "right" });
         }
     }
 
-    return { cabecera, tarjetas, titulo, bloque, tabla, pie };
+    return { cabecera, traslado, tabla, pie };
 }
 
 function pintarBandaTablaPDF(pdf, ancho) {
@@ -349,18 +400,9 @@ function renderizarResumenLotePDF(pdf, recursos, guias, filtros) {
 function generarPDFGuia(guia, recursos, pdf = crearDocumentoPDFGuia(recursos), coincidencias = new Set()) {
     const g = datosParaPDFGuia(guia);
     const primeraPagina = pdf.getNumberOfPages();
-    const pagina = crearPaginaGuiaPDF(pdf, recursos, g.numero);
+    const pagina = crearPaginaGuiaPDF(pdf, recursos, g);
     pagina.cabecera();
-    pagina.tarjetas([{ etiqueta: "Emisión", valor: g.emision }, { etiqueta: "Inicio de traslado", valor: g.traslado }]);
-    pagina.titulo("Información general", 22);
-    pagina.tarjetas([
-        { etiqueta: "Remitente", valor: g.remitente, detalle: g.ruc ? `RUC ${g.ruc}` : "" },
-        { etiqueta: "Destinatario", valor: g.destinatario }
-    ]);
-    pagina.tarjetas([{ etiqueta: "Motivo de traslado", valor: g.motivo }, { etiqueta: "Peso bruto", valor: g.peso }]);
-    pagina.titulo("Ruta de traslado", 15);
-    pagina.bloque("Punto de partida", g.partida, "partida");
-    pagina.bloque("Punto de llegada", g.llegada, "llegada");
+    pagina.traslado();
     pagina.tabla(g.items, coincidencias);
     pagina.pie(primeraPagina);
     return pdf;
@@ -378,7 +420,7 @@ async function exportarPDF() {
     try {
         const pdf = generarPDFGuia(guia, await cargarRecursosPDF());
         const nombre = String(guia.numero || "sin_numero").replace(/[<>:"/\|?*]/g, "_");
-        pdf.save("guia_" + nombre + ".pdf");
+        pdf.save("GUIA_" + nombre + ".pdf");
         animarIcono(boton, "download");
         mostrarAlerta("PDF exportado correctamente", "success");
     } catch (error) {

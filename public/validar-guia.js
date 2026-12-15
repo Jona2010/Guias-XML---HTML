@@ -8,6 +8,10 @@ function validarGuia(g) {
     const fecha = new Date(g.fecha_emision + "T00:00:00Z");
     if (Number.isNaN(fecha.getTime()) || !fecha.toISOString().startsWith(g.fecha_emision + "T")) return "La fecha de emisión no existe.";
     if (!texto(g.remitente?.ruc) || !/^\d{11}$/.test(g.remitente?.ruc || "")) return "El RUC del remitente debe tener 11 dígitos.";
+    if (g.destinatario?.ruc != null && g.destinatario.ruc !== "" &&
+        (!texto(g.destinatario.ruc) || !/^\d{11}$/.test(g.destinatario.ruc))) {
+        return "El RUC del destinatario debe tener 11 dígitos.";
+    }
     if (!texto(g.remitente?.razon_social) || !texto(g.destinatario?.nombre)) return "Falta el nombre del remitente o destinatario.";
     if (![g.hora_emision, g.traslado?.motivo, g.partida?.direccion, g.llegada?.direccion].every(opcional)) return "Revisa los datos del traslado.";
     if (g.fecha_inicio_traslado && (!/^\d{4}-\d{2}-\d{2}$/.test(g.fecha_inicio_traslado) ||

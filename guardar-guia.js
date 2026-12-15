@@ -10,9 +10,9 @@ async function guardarEnTransaccion(pool, g) {
         const [result] = await conn.query(`
             INSERT INTO guias
             (numero, fecha_emision, hora_emision, remitente_ruc,
-             remitente_nombre, destinatario_nombre, motivo, peso_total,
+             remitente_nombre, destinatario_nombre, destinatario_ruc, motivo, peso_total,
              direccion_partida, direccion_llegada, fecha_inicio_traslado)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
         `, [
             g.numero,
             g.fecha_emision,
@@ -20,6 +20,7 @@ async function guardarEnTransaccion(pool, g) {
             g.remitente.ruc,
             g.remitente.razon_social,
             g.destinatario.nombre,
+            g.destinatario.ruc || null,
             g.traslado?.motivo,
             g.traslado?.peso_total === "" ? null : g.traslado?.peso_total,
             g.partida?.direccion,

@@ -209,6 +209,7 @@ function compararDatosGuia(original, modificada) {
         ["Remitente", guia => guia.remitente.razon_social],
         ["RUC del remitente", guia => guia.remitente.ruc],
         ["Destinatario", guia => guia.destinatario.nombre],
+        ["RUC del destinatario", guia => guia.destinatario.ruc],
         ["Inicio de traslado", guia => guia.fecha_inicio_traslado],
         ["Motivo de traslado", guia => guia.traslado.motivo],
         ["Peso total", guia => {
@@ -304,7 +305,7 @@ function renderizarCrucePDF(contenedor, guias, pdfs) {
     const textosPDF = pdfs.map(paginas => paginas.map(({ numero, lineas }) =>
         [numero, normalizarTexto(lineas.join(" "))]
     ).filter(([, texto]) => texto));
-    const visibles = new Set(["Número de guía", "Remitente", "RUC del remitente", "Destinatario",
+    const visibles = new Set(["Número de guía", "Remitente", "RUC del remitente", "Destinatario", "RUC del destinatario",
         "Motivo de traslado", "Punto de partida", "Punto de llegada"]);
     const datos = compararDatosGuia(original, modificada).filter(([campo]) => campo !== "Número de guía");
     const filas = [["Número de guía", original.numero, modificada.numero], ...datos];

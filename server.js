@@ -412,6 +412,16 @@ app.get("/buscar", async (req, res) => {
             .replace(/[\u0300-\u036f]/g, "")
             .trim();
 
+        // Un RUC completo puede corresponder a cientos de guías. El detalle
+        // de sus bienes se carga al abrirlas, sin limitar el historial a 100.
+        if (/^\d{11}$/.test(termino)) {
+            const empresas = await query(`
+                SELECT id, numero, fecha_emision, fecha_inicio_traslado,
+                       remitente_ruc, destinatario_ruc, destinatario_nombre
+                FROM guias WHERE remitente_ruc = ? OR destinatario_ruc = ?
+                ORDER BY fecha_emision DESC, id DESC`, [termino, termino]);
+            if (empresas.length) return res.json({ ok: true, data: empresas });
+        }
         const like = `%${termino}%`;
 
         const guias = await query(`
@@ -422,6 +432,8 @@ app.get("/buscar", async (req, res) => {
                 ON i.guia_id = g.id
 
             WHERE
+
+                g.remitente_ruc LIKE ? OR g.destinatario_ruc LIKE ? OR
 
                 -- NÚMERO DE GUÍA
                 REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
@@ -512,6 +524,7 @@ app.get("/buscar", async (req, res) => {
             LIMIT 100
 
         `, [
+            like, like,
             like,
             like,
             like,

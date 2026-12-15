@@ -137,6 +137,22 @@ async function leerRespuestaJSON(url, options) {
 // ============================================================
 // LEER XML
 // ============================================================
+function leerRucParte(parte) {
+    // Solo identificaciones de la empresa, nunca ID de domicilio o de contacto.
+    const hijos = (nodo, ns, nombre) => Array.from(nodo?.children || [])
+        .filter(hijo => hijo.namespaceURI === ns && hijo.localName === nombre);
+    const documentos = hijos(parte, UBL.cac, "Party")
+        .flatMap(party => hijos(party, UBL.cac, "PartyIdentification"))
+        .flatMap(id => hijos(id, UBL.cbc, "ID"));
+    const declarados = documentos.filter(id => id.getAttribute("schemeID")?.trim() === "6");
+    // Algunos XML históricos solo incluyen un ID, sin atributo de tipo.
+    const candidatos = declarados.length ? declarados :
+        documentos.filter(id => documentos.length === 1 && !id.getAttribute("schemeID")?.trim());
+    const valores = new Set(candidatos.map(id => id.textContent.trim()));
+    const [ruc] = valores;
+    return valores.size === 1 && /^\d{11}$/.test(ruc) ? ruc : null;
+}
+
 async function leerArchivoGuiaXML(archivo) {
     const xml = new DOMParser().parseFromString(await archivo.text(), "text/xml");
     if (xml.querySelector("parsererror")) throw new Error("El archivo XML está malformado.");
@@ -186,10 +202,11 @@ async function leerArchivoGuiaXML(archivo) {
         hora_emision: datoPrincipal("IssueTime"),
         fecha_inicio_traslado: val(periodo, UBL.cbc, "StartDate") || null,
         remitente: {
-            ruc: val(remitente, UBL.cbc, "ID"),
+            ruc: leerRucParte(remitente),
             razon_social: val(remitente, UBL.cbc, "RegistrationName")
         },
         destinatario: {
+            ruc: leerRucParte(destinatario),
             nombre: val(destinatario, UBL.cbc, "RegistrationName")
         },
         traslado: {
@@ -297,6 +314,7 @@ function configurarFiltroBienes(visor, items, busqueda) {
 }
 
 function mostrarGuiaBonita(g, textoBusqueda = "") {
+    const mostrarRuc = ruc => ruc && ruc !== "-" ? `<small class="guia-ruc">RUC ${escapeHtml(ruc)}</small>` : "";
     const totalBienes = g.items.length;
     let html = `
     <div class="guia-card">
@@ -318,11 +336,13 @@ function mostrarGuiaBonita(g, textoBusqueda = "") {
         <div class="guia-meta">
             <div class="guia-meta-item">
                 <label>${iconoGuia("persona")} Remitente</label>
-                <span>${escapeHtml(g.remitente.razon_social)} (${escapeHtml(g.remitente.ruc)})</span>
+                <span>${escapeHtml(g.remitente.razon_social)}</span>
+                ${mostrarRuc(g.remitente.ruc)}
             </div>
             <div class="guia-meta-item">
                 <label>${iconoGuia("persona")} Destinatario</label>
                 <span>${escapeHtml(g.destinatario.nombre)}</span>
+                ${mostrarRuc(g.destinatario.ruc)}
             </div>
             <div class="guia-meta-item">
                 <label>${iconoGuia("motivo")} Motivo de traslado</label>
@@ -496,6 +516,7 @@ async function verGuiaPorId(id, textoBusqueda = "") {
                 razon_social: g.remitente_nombre || "-"
             },
             destinatario: {
+                ruc: g.destinatario_ruc || null,
                 nombre: g.destinatario_nombre || "-"
             },
             traslado: {
@@ -1052,7 +1073,7 @@ function resaltarTexto(valor, busqueda) {
     return html + escapeHtml(texto.slice(anterior));
 }
 
-function renderResultadosBusqueda(resultados, texto) {
+function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
     resultadosBusqueda = resultados;
     textoBusquedaActual = texto;
     mostrarControlesOrdenamiento(true);
@@ -1061,10 +1082,12 @@ function renderResultadosBusqueda(resultados, texto) {
     const contenedor = document.getElementById("historial-busqueda");
     const termino = normalizarBusquedaRapida(texto);
     const totalGuias = resultados.length;
-    const resumen = totalGuias === 100 ? "100 guías mostradas · límite de búsqueda"
+    const resumen = totalGuias === 100 && !resultados.every(g => [g.remitente_ruc, g.destinatario_ruc].includes(texto)) ? "100 guías mostradas · límite de búsqueda"
         : totalGuias === 1 ? "1 guía encontrada" : `${totalGuias} guías encontradas`;
 
-    const tarjetas = resultados.map(g => {
+    const tarjetas = resultados.slice(0, limiteVisible).map(g => {
+        const roles = [["Remitente", g.remitente_ruc], ["Destinatario", g.destinatario_ruc]]
+            .filter(([, ruc]) => ruc && String(ruc).includes(termino));
         const coincidencias = (g.items || []).filter(item => coincideBien(item, termino));
         const rutas = [["partida", g.direccion_partida], ["llegada", g.direccion_llegada]]
             .filter(([, direccion]) => normalizarBusquedaRapida(direccion).includes(termino));
@@ -1079,6 +1102,7 @@ function renderResultadosBusqueda(resultados, texto) {
                 ${iconoGuia("persona")}
                 <span>${resaltarTexto(g.destinatario_nombre || "—", termino)}</span>
             </div>
+            ${roles.map(([rol, ruc]) => `<div class="guia-ruc">${rol} · RUC ${resaltarTexto(ruc, termino)}</div>`).join("")}
             ${coincidencias.length ? `<div class="search-items">
                 <strong>${iconoGuia("caja")} Bienes coincidentes (${coincidencias.length})</strong>
                 ${coincidencias.slice(0, 2).map(item => `
@@ -1101,6 +1125,17 @@ function renderResultadosBusqueda(resultados, texto) {
     }).join("");
 
     contenedor.innerHTML = `<p class="resumen-busqueda-guias" role="status">${resumen}</p>${tarjetas}`;
+    if (totalGuias > limiteVisible) {
+        const mas = document.createElement("button");
+        mas.type = "button";
+        mas.className = "btn-orden";
+        mas.textContent = `Mostrar más guías (${limiteVisible} de ${totalGuias})`;
+        mas.addEventListener("click", () => {
+            renderResultadosBusqueda(resultados, texto, limiteVisible + 100);
+            contenedor.querySelectorAll(".search-result-card")[limiteVisible]?.focus({ preventScroll: true });
+        });
+        contenedor.append(mas);
+    }
     actualizarGuiaSeleccionada(contenedor);
 }
 
