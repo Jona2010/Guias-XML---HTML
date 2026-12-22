@@ -3,7 +3,7 @@ import { getDocument, GlobalWorkerOptions } from "./assets/vendor/pdfjs/pdf.min.
 const recursos = new URL("./assets/vendor/pdfjs/", import.meta.url);
 GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", recursos).href;
 
-export async function leerTextoPDF(archivo, signal) {
+export async function leerTextoPDF(archivo, signal, conPosiciones = false) {
     const data = new Uint8Array(await archivo.arrayBuffer());
     signal.throwIfAborted();
     const carga = getDocument({
@@ -40,7 +40,15 @@ export async function leerTextoPDF(archivo, signal) {
             }
 
             cerrarLinea();
-            paginas.push({ numero, lineas });
+            const datos = { numero, lineas };
+            if (conPosiciones) {
+                const vista = pagina.getViewport({ scale: 1 });
+                datos.textos = items.filter(i => i.str?.trim()).map(i => {
+                    const [x, y] = vista.convertToViewportPoint(i.transform[4], i.transform[5]);
+                    return { x: x / vista.width, y: y / vista.width, texto: i.str.trim() };
+                });
+            }
+            paginas.push(datos);
             pagina.cleanup();
         }
         return paginas;

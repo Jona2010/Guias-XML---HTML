@@ -555,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const estado = document.getElementById("comparar-estado");
     const resultado = document.getElementById("comparar-resultado");
     const ejecutar = formulario.querySelector("[type=submit]");
-    const { base, destino, pdfOriginal, pdfEditado } = formulario.elements;
+    const { base, destino, pdfOriginal, pdfEditado, modo, pdfCruce } = formulario.elements;
     const opcionesPDF = formulario.querySelector(".comparar-documentos-pdf");
     let solicitud;
 
@@ -563,7 +563,11 @@ document.addEventListener("DOMContentLoaded", () => {
         solicitud?.abort();
         const xmlListos = base.files.length && destino.files.length;
         const pdfListos = pdfOriginal.files.length && pdfEditado.files.length;
-        ejecutar.disabled = !xmlListos && !pdfListos;
+        const mixto = modo.value === "mixto";
+        destino.closest("fieldset").hidden = mixto;
+        opcionesPDF.hidden = mixto;
+        pdfCruce.closest("fieldset").hidden = !mixto;
+        ejecutar.disabled = mixto ? !(base.files.length && pdfCruce.files.length) : !xmlListos && !pdfListos;
         resultado.replaceChildren();
         estado.textContent = "";
     }
@@ -586,15 +590,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const archivosPDF = [pdfOriginal.files[0], pdfEditado.files[0]];
         const xmlListos = archivosXML.every(Boolean);
         const pdfListos = archivosPDF.every(Boolean);
-        if (archivosXML.some(Boolean) && !xmlListos) {
+        const mixto = modo.value === "mixto";
+        if (mixto && (!archivosXML[0] || !pdfCruce.files[0])) return;
+        if (!mixto && archivosXML.some(Boolean) && !xmlListos) {
             estado.textContent = "Completa la pareja XML con el original y el generado.";
             return;
         }
-        if (archivosPDF.some(Boolean) && !pdfListos) {
+        if (!mixto && archivosPDF.some(Boolean) && !pdfListos) {
             estado.textContent = "Completa la pareja PDF con el original y el editado.";
             return;
         }
-        if (!xmlListos && !pdfListos) return;
+        if (!mixto && !xmlListos && !pdfListos) return;
 
         const carga = new AbortController();
         solicitud?.abort();
@@ -604,6 +610,20 @@ document.addEventListener("DOMContentLoaded", () => {
         estado.textContent = "Leyendo los documentos…";
 
         try {
+            if (mixto) {
+                const archivo = pdfCruce.files[0];
+                const guia = await leerXMLParaComparar(archivosXML[0], "Guía XML");
+                const lector = await import("./comparar-pdf.mjs");
+                const cruce = await import("./cruce-guia.mjs");
+                carga.signal.throwIfAborted();
+                const paginas = await lector.leerTextoPDF(archivo, carga.signal, true);
+                if (carga.signal.aborted || !dialogo.open) return;
+                const informe = cruce.comparar(guia, paginas);
+                cruce.mostrar(resultado, informe);
+                estado.textContent = "Comparación de la guía " + guia.numero;
+                resultado.scrollIntoView({ block: "start" });
+                return;
+            }
             const [xml, pdf] = await Promise.allSettled([
                 xmlListos ? Promise.all([
                     leerXMLParaComparar(archivosXML[0], "XML original de SUNAT"),
@@ -653,6 +673,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     : `Los XML tienen números de guía distintos (${original.numero} y ${modificada.numero}).`);
             }
             estado.textContent = errores.join(" · ") || "Comparación de PDF lista.";
+        } catch (error) {
+            if (carga.signal.aborted) return;
+            estado.textContent = error.name === "PasswordException" ? "El PDF está protegido con contraseña."
+                : error.name === "InvalidPDFException" ? "El PDF no es válido."
+                : error.message || "No se pudo completar la comparación.";
         } finally {
             if (solicitud === carga && !carga.signal.aborted) ejecutar.disabled = false;
         }

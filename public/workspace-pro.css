@@ -283,3 +283,37 @@ body.desktop-glass #panel-historial #paginacion-guias button[aria-current="page"
     #importar-xml footer { flex-wrap: wrap; }
     #importar-xml .xml-archivo { padding: 9px; }
 }
+
+/* Comparación local de la representación SUNAT y el XML */
+#comparar-form [hidden], .informe-cruce.filtrado .igual { display:none; }
+.tipo-comparacion, .cruce-titulo {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+}
+.tipo-comparacion { font-weight:600; margin-top:12px; }
+.tipo-comparacion select {
+    padding:10px; border:1px solid var(--paleta-line); color:var(--paleta-deep);
+    background:white; max-width:100%; font:inherit; border-radius:8px;
+}
+#comparar-form > p, .informe-cruce p { font-size:13px; margin:12px 0; line-height:1.5; }
+.informe-cruce { font-size:14px; color:var(--paleta-deep); overflow-wrap:anywhere; }
+#comparar-resultado { scroll-margin-top:70px; }
+.informe-cruce .alerta-cruce { padding:12px; border-radius:8px; color:#854909; background:#fff4df; font-weight:600; }
+.informe-cruce label, .informe-cruce summary { display:block; padding:12px 0; cursor:pointer; }
+.informe-cruce summary { display:list-item; font-weight:600; padding:12px; background:var(--paleta-soft); border-radius:8px; }
+.informe-cruce h3 { margin:18px 0 0; font-size:17px; }
+.informe-cruce article {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:14px;
+    border:1px solid var(--paleta-line); border-radius:10px; margin:10px 0; gap:12px; line-height:1.5;
+}
+.cruce-titulo, .informe-cruce article p { grid-column:1/-1; }
+.cruce-titulo span, .informe-cruce article p {
+    font-size:13px; border-radius:6px; margin:0; padding:4px 8px;
+    background:#fff4df; color:#854909;
+}
+.igual .cruce-titulo span { background:#e5f7ee; color:#116243; }
+.informe-cruce small { display:block; font-weight:600; color:var(--paleta-accent); margin-bottom:3px; }
+.informe-cruce article > div > div + div { margin-top:9px; }
+@media (max-width:580px) {
+    .informe-cruce article { grid-template-columns:minmax(0,1fr); }
+    .tipo-comparacion select { width:100%; font-size:15px; }
+}

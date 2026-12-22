@@ -851,21 +851,32 @@
         <dialog id="comparar-guias" aria-labelledby="titulo-comparar">
             <header><h2 id="titulo-comparar">Comparar guías</h2><button type="button" id="cerrar-comparacion" aria-label="Cerrar comparación">✕</button></header>
             <form id="comparar-form">
-                <p>Carga una pareja de archivos o ambas. Los documentos se leen en tu navegador.</p>
+                <label class="tipo-comparacion">Tipo de comparación
+                    <select name="modo">
+                        <option value="mixto">XML con PDF de SUNAT</option>
+                        <option value="pares">Dos XML, dos PDF o ambos pares</option>
+                    </select>
+                </label>
+                <p>Los archivos se leen en tu navegador. Para el cruce usa un PDF con texto seleccionable.</p>
                 <div class="comparar-campos">
                     <fieldset>
-                        <legend>XML original de SUNAT</legend>
+                        <legend>Guía XML</legend>
                         <label for="comparar-base">Selecciona el XML original</label>
                         <input id="comparar-base" name="base" type="file" accept=".xml,application/xml,text/xml">
                     </fieldset>
                     <fieldset>
+                        <legend>PDF de SUNAT</legend>
+                        <label for="pdf-cruce">Selecciona la representación impresa</label>
+                        <input id="pdf-cruce" name="pdfCruce" type="file" accept=".pdf,application/pdf">
+                    </fieldset>
+                    <fieldset hidden>
                         <legend>XML generado</legend>
                         <label for="comparar-destino">Selecciona tu XML modificado o generado</label>
                         <input id="comparar-destino" name="destino" type="file" accept=".xml,application/xml,text/xml">
                     </fieldset>
                 </div>
-                <details class="comparar-documentos-pdf">
-                    <summary>Comparar también los PDF</summary>
+                <details class="comparar-documentos-pdf" hidden>
+                    <summary>Comparar dos PDF</summary>
                     <div class="comparar-campos">
                         <fieldset>
                             <legend>PDF original</legend>

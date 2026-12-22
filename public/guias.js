@@ -201,6 +201,7 @@ async function leerArchivoGuiaXML(archivo) {
         numero: datoPrincipal("ID"),
         fecha_emision: datoPrincipal("IssueDate"),
         hora_emision: datoPrincipal("IssueTime"),
+        placa: val(etapa, UBL.cbc, "LicensePlateID"),
         fecha_inicio_traslado: val(periodo, UBL.cbc, "StartDate") || null,
         remitente: {
             ruc: leerRucParte(remitente),
