@@ -356,6 +356,8 @@ function configurarImportacionXML() {
             procesar.disabled = respuesta.status === 409;
             return;
         }
+        cacheBusqueda.clear();
+        paginaHistorialRenderizada = -1;
         dialogo.close();
         cancelarCargaGuia();
         mostrarGuiaBonita(g);
@@ -600,6 +602,7 @@ async function guardarGuia(g) {
 }
 
 function enviarGuiaXML(g, signal) {
+    cacheBusqueda.clear();
     return fetchJSON(`${API_URL}/guardar-guia`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -913,7 +916,7 @@ async function mostrarHistorial() {
             .value
             .trim();
 
-    if (textoBuscador || rangoFechaAplicado || busquedaAvanzadaActiva) {
+    if (textoBuscador.length >= 2 || (textoBuscador && buscando) || rangoFechaAplicado || busquedaAvanzadaActiva) {
         return;
     }
 
@@ -970,8 +973,7 @@ async function mostrarHistorial() {
     const solicitud = ++solicitudHistorial;
     const paginaConsultada = pagina;
     const { data, error } = await fetchJSON(`${API_URL}/guias?limit=${limite}&offset=${paginaConsultada * limite}`);
-    if (solicitud !== solicitudHistorial || buscando ||
-        document.getElementById("buscador").value.trim()) return;
+    if (solicitud !== solicitudHistorial || buscando) return;
 
     if (error) {
         contHistorial.innerHTML = `<div class="empty-state"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#error"></use></svg><p>${escapeHtml(error)}</p></div>`;
@@ -1086,7 +1088,16 @@ async function mostrarHistorial() {
 // ============================================================
 // BUSCADOR
 // ============================================================
-async function filtrarGuias() {
+const cacheBusqueda = new Map();
+let busquedaLimitada = false;
+
+function estadoBusqueda(mensaje = "") {
+    const estado = document.getElementById("estado-busqueda");
+    if (estado) estado.textContent = mensaje;
+}
+
+async function filtrarGuias(usarCache = false) {
+    clearTimeout(debounceTimer);
     const input = document.getElementById("buscador");
     const texto = input.value.trim();
 
@@ -1119,20 +1130,26 @@ async function filtrarGuias() {
     const signal = busquedaController.signal;
     const token = ++tokenBusqueda;
 
+    const clave = texto.toLowerCase();
+    const anterior = usarCache && cacheBusqueda.get(clave);
+    let data, error;
+    if (anterior && anterior.vence > Date.now()) {
+        data = anterior.data;
+    } else {
+        estadoBusqueda(`Buscando «${texto}»…`);
+        ({ data, error } = await fetchJSON(`${API_URL}/buscar?q=${encodeURIComponent(texto)}`, { signal }));
+        if (token !== tokenBusqueda || input.value.trim() !== texto || signal.aborted) return;
+        if (!error && data?.data) {
+            if (cacheBusqueda.size >= 12) cacheBusqueda.delete(cacheBusqueda.keys().next().value);
+            cacheBusqueda.set(clave, { data, vence: Date.now() + 30000 });
+        }
+    }
+
+    estadoBusqueda();
     contHistorial.style.display = "none";
     contBuscador.style.display = "block";
-
-    contBuscador.innerHTML = `
-        <div class="loading-state">
-            <div class="spinner"></div>
-            <p>Buscando <strong>"${escapeHtml(texto)}"</strong></p>
-        </div>
-    `;
-
-    const { data, error } = await fetchJSON(`${API_URL}/buscar?q=${encodeURIComponent(texto)}`, { signal });
-
-    if (token !== tokenBusqueda || input.value.trim() !== texto) return;
-    if (error === "__ABORTED__") return;
+    contBuscador.closest(".results-scroll-area")?.scrollTo(0, 0);
+    busquedaLimitada = Boolean(data?.limitado);
 
     if (error) {
         contBuscador.innerHTML = `<div class="empty-state"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#error"></use></svg><p>${escapeHtml(error)}</p></div>`;
@@ -1210,7 +1227,7 @@ function resaltarTexto(valor, busqueda) {
     return html + escapeHtml(texto.slice(anterior));
 }
 
-function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
+function renderResultadosBusqueda(resultados, texto, limiteVisible = 20) {
     resultadosBusqueda = resultados;
     textoBusquedaActual = texto;
     mostrarControlesOrdenamiento(true);
@@ -1219,13 +1236,14 @@ function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
     const contenedor = document.getElementById("historial-busqueda");
     const termino = normalizarBusquedaRapida(texto);
     const totalGuias = resultados.length;
-    const resumen = totalGuias === 100 && !resultados.every(g => [g.remitente_ruc, g.destinatario_ruc].includes(texto)) ? "100 guías mostradas · límite de búsqueda"
+    const resumen = busquedaLimitada ? "Primeras 100 guías · Escribe más para precisar"
         : totalGuias === 1 ? "1 guía encontrada" : `${totalGuias} guías encontradas`;
 
     const tarjetas = resultados.slice(0, limiteVisible).map(g => {
         const roles = [["Remitente", g.remitente_ruc], ["Destinatario", g.destinatario_ruc]]
             .filter(([, ruc]) => ruc && String(ruc).includes(termino));
         const coincidencias = (g.items || []).filter(item => coincideBien(item, termino));
+        const totalBienes = g.cantidad_coincidencias ?? coincidencias.length;
         const rutas = [["partida", g.direccion_partida], ["llegada", g.direccion_llegada]]
             .filter(([, direccion]) => normalizarBusquedaRapida(direccion).includes(termino));
 
@@ -1241,7 +1259,7 @@ function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
             </div>
             ${roles.map(([rol, ruc]) => `<div class="guia-ruc">${rol} · RUC ${resaltarTexto(ruc, termino)}</div>`).join("")}
             ${coincidencias.length ? `<div class="search-items">
-                <strong>${iconoGuia("caja")} Bienes coincidentes (${coincidencias.length})</strong>
+                <strong>${iconoGuia("caja")} Bienes coincidentes (${totalBienes})</strong>
                 ${coincidencias.slice(0, 2).map(item => `
                     <div class="item-match">
                         ${iconoGuia("confirmar")}
@@ -1250,7 +1268,7 @@ function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
                             ${resaltarTexto(item.descripcion || "Sin descripción", termino)}</span>
                     </div>
                 `).join("")}
-                ${coincidencias.length > 2 ? `<div class="item-more">+${coincidencias.length - 2} al abrir la guía</div>` : ""}
+                ${totalBienes > 2 ? `<div class="item-more">+${totalBienes - 2} al abrir la guía</div>` : ""}
             </div>` : ""}
             ${rutas.length ? `<div class="search-address">${rutas.map(([tipo, direccion]) => `
                 <div class="addr">
@@ -1268,7 +1286,7 @@ function renderResultadosBusqueda(resultados, texto, limiteVisible = 100) {
         mas.className = "btn-orden";
         mas.textContent = `Mostrar más guías (${limiteVisible} de ${totalGuias})`;
         mas.addEventListener("click", () => {
-            renderResultadosBusqueda(resultados, texto, limiteVisible + 100);
+            renderResultadosBusqueda(resultados, texto, limiteVisible + 20);
             contenedor.querySelectorAll(".search-result-card")[limiteVisible]?.focus({ preventScroll: true });
         });
         contenedor.append(mas);
@@ -1479,10 +1497,30 @@ function anteriorPagina() {
 // ============================================================
 // LIMPIAR BÚSQUEDA
 // ============================================================
+function restaurarListaRapida() {
+    if (rangoFechaAplicado || busquedaAvanzadaActiva) {
+        document.getElementById("buscador").value = "";
+        document.getElementById("btn-limpiar").style.display = "none";
+        estadoBusqueda();
+        return;
+    }
+    const lista = document.getElementById("historial-lista");
+    const paginaAnterior = paginaHistorialRenderizada;
+    limpiarBusqueda({ recargar: false, enfocar: false });
+    if (paginaAnterior >= 0 && lista.querySelector("tbody")) {
+        pagina = paginaAnterior;
+        document.getElementById("paginacion-guias").hidden = false;
+        actualizarGuiaSeleccionada(lista);
+    } else {
+        mostrarHistorial();
+    }
+}
+
 function limpiarBusqueda({ recargar = true, enfocar = true } = {}) {
     clearTimeout(debounceTimer);
     busquedaController?.abort();
     tokenBusqueda++;
+    estadoBusqueda();
     const input = document.getElementById("buscador");
     const btnLimpiar = document.getElementById("btn-limpiar");
     const contBuscador = document.getElementById("historial-busqueda");
@@ -2462,7 +2500,7 @@ const accionesGuia = new Map([
         return mostrarHistorial();
     }],
     ["exportarPDF", exportarPDF],
-    ["limpiarBusqueda", limpiarBusqueda],
+    ["limpiarBusqueda", () => { restaurarListaRapida(); document.getElementById("buscador").focus(); }],
     ["toggleOrdenDireccion", toggleOrdenDireccion],
     ["filtrarPorFecha", filtrarPorFecha],
     ["limpiarFiltroFecha", limpiarFiltroFecha],
@@ -2504,11 +2542,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const inputBuscador = document.getElementById("buscador");
     if (inputBuscador) {
-        inputBuscador.addEventListener("input", () => {
-            if (debounceTimer) clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
+        inputBuscador.addEventListener("input", evento => {
+            clearTimeout(debounceTimer);
+            busquedaController?.abort();
+            tokenBusqueda++;
+            const texto = inputBuscador.value.trim();
+            document.getElementById("btn-limpiar").style.display = texto ? "flex" : "none";
+            if (!texto) return restaurarListaRapida();
+            if (evento.isComposing) return;
+            if (texto.length === 1) {
+                if (buscando && !rangoFechaAplicado && !busquedaAvanzadaActiva) {
+                    restaurarListaRapida();
+                    inputBuscador.value = texto;
+                    document.getElementById("btn-limpiar").style.display = "flex";
+                }
+                estadoBusqueda("Escribe otro carácter o pulsa Enter para buscar.");
+                return;
+            }
+            estadoBusqueda();
+            debounceTimer = setTimeout(() => filtrarGuias(true), 220);
+        });
+        inputBuscador.addEventListener("keydown", evento => {
+            if (evento.isComposing || !inputBuscador.value.trim()) return;
+            if (evento.key === "Enter") {
+                evento.preventDefault();
                 filtrarGuias();
-            }, 400);
+            } else if (evento.key === "Escape") {
+                evento.preventDefault();
+                restaurarListaRapida();
+            }
         });
     }
 

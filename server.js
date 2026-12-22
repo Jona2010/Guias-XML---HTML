@@ -392,203 +392,52 @@ app.get("/contar", async (req, res) => {
 // 🔥 BÚSQUEDA COMPLETA + SIN TILDES
 // ----------------------
 app.get("/buscar", async (req, res) => {
-    const q = (req.query.q || "").trim();
-
-    if (!q) {
-        return res.json({
-            ok: true,
-            data: []
-        });
-    }
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (!q) return res.json({ ok: true, data: [] });
 
     try {
-
-        // Normalizar la búsqueda del usuario
-        // Ejemplo:
-        // "Multímetro" → "multimetro"
-        const termino = q
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .trim();
-
-        // Un RUC completo puede corresponder a cientos de guías. El detalle
-        // de sus bienes se carga al abrirlas, sin limitar el historial a 100.
-        if (/^\d{11}$/.test(termino)) {
-            const empresas = await query(`
-                SELECT id, numero, fecha_emision, fecha_inicio_traslado,
-                       remitente_ruc, destinatario_ruc, destinatario_nombre
-                FROM guias WHERE remitente_ruc = ? OR destinatario_ruc = ?
-                ORDER BY fecha_emision DESC, id DESC`, [termino, termino]);
+        const campos = "id, numero, fecha_emision, fecha_inicio_traslado, remitente_ruc, destinatario_ruc, destinatario_nombre";
+        if (/^\d{11}$/.test(q)) {
+            const empresas = await query(`SELECT ${campos} FROM guias
+                WHERE remitente_ruc = ? OR destinatario_ruc = ?
+                ORDER BY fecha_emision DESC, id DESC`, [q, q]);
             if (empresas.length) return res.json({ ok: true, data: empresas });
         }
-        const like = `%${termino}%`;
 
-        const guias = await query(`
-            SELECT DISTINCT g.*
-            FROM guias g
+        // Una sola ida a MySQL. La interfaz muestra dos bienes y el total por guía.
+        // El detalle completo sigue disponible en /guias/:id.
+        const patron = "%" + q.replace(/[!%_]/g, "!$&") + "%";
+        const coincide = campo => `CONVERT(${campo} USING utf8mb4) COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'`;
+        const filtros = ["remitente_ruc", "destinatario_ruc", "numero", "remitente_nombre",
+            "destinatario_nombre", "direccion_partida", "direccion_llegada"];
+        const filas = await query(`
+            WITH bienes AS (
+                SELECT guia_id, codigo_bien, descripcion,
+                       ROW_NUMBER() OVER (PARTITION BY guia_id ORDER BY CAST(linea AS UNSIGNED), id) AS posicion,
+                       COUNT(*) OVER (PARTITION BY guia_id) AS coincidencias
+                FROM guia_items
+                WHERE ${coincide("descripcion")} OR ${coincide("codigo_bien")}
+            ), seleccion AS (
+                SELECT ${campos}, direccion_partida, direccion_llegada
+                FROM guias
+                WHERE ${filtros.map(coincide).join(" OR ")}
+                   OR id IN (SELECT guia_id FROM bienes)
+                ORDER BY COALESCE(fecha_inicio_traslado, fecha_emision) DESC, id DESC
+                LIMIT 101
+            )
+            SELECT g.*, b.posicion, b.codigo_bien, b.descripcion, b.coincidencias
+            FROM seleccion g LEFT JOIN bienes b ON b.guia_id = g.id AND b.posicion <= 2
+            ORDER BY COALESCE(g.fecha_inicio_traslado, g.fecha_emision) DESC, g.id DESC, b.posicion
+        `, Array(filtros.length + 2).fill(patron));
 
-            LEFT JOIN guia_items i
-                ON i.guia_id = g.id
-
-            WHERE
-
-                g.remitente_ruc LIKE ? OR g.destinatario_ruc LIKE ? OR
-
-                -- NÚMERO DE GUÍA
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(g.numero),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- REMITENTE
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(g.remitente_nombre),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- DESTINATARIO
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(g.destinatario_nombre),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- DIRECCIÓN DE PARTIDA
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(g.direccion_partida),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- DIRECCIÓN DE LLEGADA
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(g.direccion_llegada),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- DESCRIPCIÓN DEL PRODUCTO
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(i.descripcion),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-                OR
-
-                -- CÓDIGO DEL BIEN
-                REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                    LOWER(i.codigo_bien),
-                    'á','a'),
-                    'é','e'),
-                    'í','i'),
-                    'ó','o'),
-                    'ú','u'
-                ) LIKE ?
-
-            ORDER BY
-                g.fecha_emision DESC,
-                g.id DESC
-
-            LIMIT 100
-
-        `, [
-            like, like,
-            like,
-            like,
-            like,
-            like,
-            like,
-            like,
-            like
-        ]);
-
-        if (guias.length === 0) {
-            console.log(`🔎 /buscar "${q}" → 0 resultados`);
-
-            return res.json({
-                ok: true,
-                data: []
-            });
-        }
-
-        // IDs encontrados
-        const ids = guias.map(g => g.id);
-
-        // Traer todos los items de las guías encontradas
-        const items = await query(`
-            SELECT
-                id,
-                guia_id,
-                linea,
-                codigo_bien,
-                descripcion,
-                cantidad,
-                unidad
-            FROM guia_items
-            WHERE guia_id IN (${ids.map(() => "?").join(",")})
-            ORDER BY
-                guia_id,
-                CAST(linea AS UNSIGNED)
-        `, ids);
-
-        // Agrupar items por guía
-        const itemsPorGuia = {};
-
-        items.forEach(i => {
-
-            if (!itemsPorGuia[i.guia_id]) {
-                itemsPorGuia[i.guia_id] = [];
+        const porId = new Map();
+        for (const { posicion, codigo_bien, descripcion, coincidencias, ...guia } of filas) {
+            if (!porId.has(guia.id)) {
+                porId.set(guia.id, { ...guia, cantidad_coincidencias: Number(coincidencias || 0), items: [] });
             }
-
-            itemsPorGuia[i.guia_id].push(i);
-        });
-
-        // Construir resultado final
-        const resultado = guias.map(g => ({
-            ...g,
-            items: itemsPorGuia[g.id] || []
-        }));
-
-        console.log(
-            `🔎 /buscar "${q}" → ${resultado.length} resultados`
-        );
-
-        res.json({
-            ok: true,
-            data: resultado
-        });
+            if (posicion) porId.get(guia.id).items.push({ codigo_bien, descripcion });
+        }
+        res.json({ ok: true, limitado: porId.size > 100, data: [...porId.values()].slice(0, 100) });
 
     } catch (err) {
 

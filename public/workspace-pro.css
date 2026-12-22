@@ -317,3 +317,10 @@ body.desktop-glass #panel-historial #paginacion-guias button[aria-current="page"
     .informe-cruce article { grid-template-columns:minmax(0,1fr); }
     .tipo-comparacion select { width:100%; font-size:15px; }
 }
+
+#estado-busqueda:not(:empty) {
+    padding:7px 3px 3px;
+    color:var(--paleta-accent);
+    font:500 13px/1.4 var(--font-family);
+    overflow-wrap:anywhere;
+}
