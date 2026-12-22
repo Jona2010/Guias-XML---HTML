@@ -686,7 +686,7 @@ async function verGuiaPorId(id, textoBusqueda = "") {
         };
 
         mostrarGuiaBonita(guia, textoBusqueda);
-        registrarReciente(id, guia.numero);
+        registrarReciente(id, guia);
         guiaSeleccionadaId = id;
         actualizarGuiaSeleccionada();
     } finally {

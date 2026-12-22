@@ -203,6 +203,7 @@
 
                         </div>
 
+                    <button id="recientes-movil" type="button" aria-label="Guías recientes" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#historial"></use></svg></button>
                     <button type="button" class="ayuda-movil" data-abrir-tutorial aria-haspopup="dialog">Cómo importar</button>
                     </div>
 
@@ -781,10 +782,25 @@
             <p id="error-xml" role="alert"></p>
         </dialog>
         <dialog id="guias-recientes" aria-labelledby="titulo-recientes">
-            <header><h2 id="titulo-recientes">Guías recientes</h2>
-                <form method="dialog"><button aria-label="Cerrar recientes">✕</button></form>
+            <header>
+                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#historial"></use></svg>
+                <div>
+                    <h2 id="titulo-recientes">Guías recientes</h2>
+                    <p>Últimas consultas en esta pestaña</p>
+                </div>
+                <form method="dialog"><button aria-label="Cerrar recientes" autofocus><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#cerrar"></use></svg></button></form>
             </header>
             <div id="lista-recientes"></div>
+            <template id="fila-reciente">
+                <button type="button">
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#documento"></use></svg>
+                    <strong></strong>
+                    <span class="reciente-actual">Abierta</span>
+                    <span class="reciente-fecha"></span>
+                    <span class="reciente-cliente"></span>
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#derecha"></use></svg>
+                </button>
+            </template>
         </dialog>
         <template id="tutorial-importacion">
             <section class="tutorial-xml" aria-label="Cómo importar una guía XML">

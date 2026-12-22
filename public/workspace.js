@@ -442,9 +442,12 @@ function exportarPaginaHistorial() {
     animarIcono(document.getElementById("resumen-exportar"), "download");
 }
 
-function registrarReciente(id, numero) {
-    const recientes = leerRecientes().filter(guia => guia.id !== id);
-    recientes.unshift({ id, numero });
+function registrarReciente(id, guia) {
+    const recientes = leerRecientes().filter(item => item.id !== id);
+    recientes.unshift({
+        id, numero: guia.numero, fecha: guia.fecha_emision,
+        destinatario: guia.destinatario.nombre
+    });
     try { sessionStorage.setItem("guias.recientes", JSON.stringify(recientes.slice(0, 10))); }
     catch { /* El navegador puede bloquear el almacenamiento. */ }
 }
@@ -460,10 +463,20 @@ function abrirRecientes() {
     const dialogo = document.getElementById("guias-recientes");
     const lista = document.getElementById("lista-recientes");
     lista.replaceChildren();
-    for (const {id, numero} of leerRecientes()) {
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.textContent = numero;
+    const plantilla = document.getElementById("fila-reciente");
+    for (const {id, numero, fecha, destinatario} of leerRecientes()) {
+        // Las sesiones anteriores solo guardaban el número y el identificador.
+        const registro = guiasPaginaHistorial.find(item => Number(item.id) === id);
+        const emision = fecha || registro?.fecha_emision;
+        const cliente = destinatario || registro?.destinatario_nombre;
+        const boton = plantilla.content.firstElementChild.cloneNode(true);
+        if (id === guiaSeleccionadaId) boton.setAttribute("aria-current", "true");
+        boton.querySelector("strong").textContent = numero;
+        boton.querySelector(".reciente-cliente").textContent =
+            cliente && cliente !== "-" ? cliente : "Destinatario no disponible";
+        if (typeof emision === "string" && emision) {
+            boton.querySelector(".reciente-fecha").textContent = "Emisión " + formatearFecha(emision);
+        }
         boton.addEventListener("click", () => {
             dialogo.close();
             verGuiaPorId(id);
@@ -472,6 +485,7 @@ function abrirRecientes() {
     }
     if (!lista.childElementCount) lista.textContent = "Aquí aparecerán las guías que abras en esta pestaña.";
     dialogo.showModal();
+    lista.scrollTop = 0;
 }
 
 const formatoMovil = matchMedia("(max-width: 760px), (max-width: 950px) and (max-height: 520px)");
@@ -513,6 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (campo.getClientRects().length) campo.focus();
         else document.getElementById("btn-toggle-avanzada").click();
     });
+    document.getElementById("recientes-movil").addEventListener("click", abrirRecientes);
     document.getElementById("pro-recientes").addEventListener("click", abrirRecientes);
     const plantilla = document.getElementById("tutorial-importacion");
     document.querySelectorAll("[data-tutorial]").forEach(contenedor => {
