@@ -114,12 +114,12 @@
             <img class="sistema-identidad-logo" src="Logo_XML.png"
                  alt="Sistema de Guías de Remisión Electrónica — Powered by SUNAT XML"
                  width="1730" height="608">
-            <button type="button" id="abrir-importacion-movil" aria-expanded="false" aria-controls="controles-importacion">
+            <button type="button" id="abrir-importacion-movil" aria-haspopup="dialog" aria-controls="importar-xml">
                 <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#procesar"></use></svg> Importar XML
             </button>
             <section class="indicadores-cabecera" aria-label="Estado de las guías">
                 <button type="button" class="indicador-cabecera" id="cabecera-total" title="Quitar filtros y mostrar todas las guías">
-                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#historial"></use></svg>
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#guias-apiladas"></use></svg>
                     <span><small>Total de guías</small><strong id="resumen-total">—</strong></span>
                 </button>
                 <button type="button" class="indicador-cabecera" id="cabecera-ultima" title="Abrir la última guía emitida" disabled>
@@ -127,7 +127,7 @@
                     <span><small id="cabecera-etiqueta-ultima">Última guía</small><strong id="resumen-ultima">—</strong><small id="emision-movil"></small></span>
                 </button>
                 <div class="indicador-cabecera indicador-emision">
-                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#fecha"></use></svg>
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#emision-confirmada"></use></svg>
                     <span><small id="cabecera-etiqueta-emision">Última emisión</small><strong id="cabecera-emision">—</strong></span>
                 </div>
                 <div class="indicador-cabecera indicador-conexion">
@@ -136,12 +136,6 @@
                     <span id="cabecera-version" class="version-sistema" hidden></span>
                 </div>
             </section>
-            <div class="herramientas-xml" id="controles-importacion" aria-label="Importar guía XML">
-                <input type="file" id="xmlfile" accept=".xml" aria-label="Seleccionar guía XML">
-                <label for="xmlfile"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#carpeta"></use></svg> Seleccionar XML</label>
-                <span id="file-name" title="">Ningún archivo seleccionado</span>
-                <button type="button" data-guia-accion="leerGuia"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#procesar"></use></svg> Procesar XML</button>
-            </div>
         </header>
 
 
@@ -724,7 +718,7 @@
                                     <div data-tutorial></div>
                                     <h4>Accesos rápidos</h4>
                                     <div class="resumen-accesos">
-                                        <button type="button" id="resumen-importar"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#carpeta"></use></svg> Importar guía XML</button>
+                                        <button type="button" id="resumen-importar" aria-haspopup="dialog" aria-controls="importar-xml"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#carpeta"></use></svg> Importar guía XML</button>
                                         <button type="button" id="resumen-buscar"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#filtros"></use></svg> Búsqueda avanzada</button>
                                         <button type="button" data-abrir-comparacion><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#comparar"></use></svg> Comparar guías</button>
                                         <button type="button" id="resumen-exportar" disabled><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#descargar"></use></svg> Historial PDF</button>
@@ -742,6 +736,50 @@
 
         </section>
 
+        <dialog id="importar-xml" aria-labelledby="titulo-importar" aria-describedby="descripcion-importar">
+            <header>
+                <h2 id="titulo-importar">Importar guía XML</h2>
+                <button type="button" class="xml-icono" data-cerrar-xml aria-label="Cerrar importación">
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#cerrar"></use></svg>
+                </button>
+            </header>
+            <p id="descripcion-importar">Selecciona una guía de remisión electrónica de SUNAT.</p>
+            <input type="file" id="xmlfile" accept=".xml" hidden>
+            <div id="zona-xml">
+                <svg class="xml-arte" viewBox="0 0 100 80" fill="none" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="48" cy="41" r="37" fill="#e4effb"/>
+                    <path d="M13 24q0-4 4-4h22l7 8h33q4 0 4 4v32H13Z" fill="#b7d1ed" stroke="#245d94" stroke-width="2"/>
+                    <path d="M31 51V8q0-3 3-3h26l12 12v34Z" fill="white" stroke="#173b60" stroke-width="2"/>
+                    <path d="M60 5v13h12M44 23l-6 5 6 5m14-10 6 5-6 5m-4-14-6 18" stroke="#245d94" stroke-width="2"/>
+                    <path d="M14 64l7-23h70l-7 24q-1 4-5 4H18q-5 0-4-5" fill="#245d94"/>
+                    <circle cx="80" cy="60" r="15" fill="#fff" stroke="#173b60" stroke-width="2"/>
+                    <path d="M80 68V53m-6 6 6-6 6 6" stroke="#245d94" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                <strong>Arrastra tu XML aquí</strong>
+                <p>o elige el archivo desde tu equipo</p>
+                <button type="button" class="xml-primario" id="elegir-xml" autofocus>
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#carpeta"></use></svg> Seleccionar XML
+                </button>
+            </div>
+            <p id="nota-xml"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#info"></use></svg>Podrás revisar los datos antes de guardar.</p>
+            <div id="revision-xml" hidden>
+                <div class="xml-archivo">
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#documento"></use></svg>
+                    <div><strong id="nombre-xml"></strong><span role="status" id="estado-xml"></span></div>
+                    <button type="button" class="xml-icono" id="quitar-xml" aria-label="Quitar archivo">
+                        <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#cerrar"></use></svg>
+                    </button>
+                </div>
+                <dl id="datos-xml"></dl>
+                <footer>
+                    <button type="button" data-cerrar-xml>Cancelar</button>
+                    <button type="button" class="xml-primario" id="procesar-xml" disabled>
+                        <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/icons.svg#procesar"></use></svg> Procesar guía
+                    </button>
+                </footer>
+            </div>
+            <p id="error-xml" role="alert"></p>
+        </dialog>
         <dialog id="guias-recientes" aria-labelledby="titulo-recientes">
             <header><h2 id="titulo-recientes">Guías recientes</h2>
                 <form method="dialog"><button aria-label="Cerrar recientes">✕</button></form>

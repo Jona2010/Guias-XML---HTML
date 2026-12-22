@@ -620,6 +620,9 @@ app.post("/guardar-guia", async (req, res) => {
         });
 
     } catch(err) {
+        if (err.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ ok: false, mensaje: "La guía ya está registrada." });
+        }
         console.error("❌ Error guardando:", err.message);
         res.status(500).json({ ok: false, mensaje: err.message });
     }
@@ -674,6 +677,18 @@ app.get("/guias", async (req, res) => {
 // OBTENER GUÍA POR ID
 // 🔥 FIX CRÍTICO
 // ----------------------
+app.get("/guias/existe", async (req, res) => {
+    const numero = typeof req.query.numero === "string" ? req.query.numero.trim() : "";
+    res.set("Cache-Control", "no-store");
+    if (!numero || numero.length > 50) return res.status(400).json({ ok: false, mensaje: "Número de guía inválido." });
+    try {
+        const filas = await query("SELECT 1 FROM guias WHERE numero = ? LIMIT 1", [numero]);
+        res.json({ ok: true, existe: filas.length > 0 });
+    } catch {
+        res.status(500).json({ ok: false, mensaje: "No se pudo verificar la guía." });
+    }
+});
+
 app.get("/guias/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);

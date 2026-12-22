@@ -1,4 +1,33 @@
 /* Workspace Pro utiliza la paleta de experiencia.css. */
+.indicadores-cabecera .indicador-cabecera > .ui-icon {
+    display: block;
+    --icon-md: 23px;
+    color: var(--paleta-accent);
+}
+.indicadores-cabecera .indicador-conexion > .ui-icon,
+.indicadores-cabecera #cabecera-conexion { color: var(--color-conexion, #946000); }
+.indicador-conexion[data-estado="conectada"] { --color-conexion: #176347; }
+.indicador-conexion:is([data-estado="sin-conexion"],[data-estado="error"]) { --color-conexion: #b91c1c; }
+@media (max-width: 1150px) {
+    .indicadores-cabecera .indicador-cabecera > .ui-icon { --icon-md: 19px; }
+}
+@media (max-width: 950px) and (min-width: 761px) and (min-height: 521px) {
+    main .sistema-identidad .indicador-cabecera { flex-direction: column; gap: 2px; text-align: center; padding-inline: 5px; }
+    main .sistema-identidad .indicadores-cabecera { justify-content: space-evenly; }
+    main .sistema-identidad .indicador-conexion { margin-left: 0; }
+    main .sistema-identidad .indicador-cabecera small { font-size: 10px; }
+    main .sistema-identidad .indicador-cabecera strong { font-size: 12px; }
+}
+@media (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
+    main .indicadores-cabecera { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    main .indicadores-cabecera .indicador-emision { display:flex; }
+    main #emision-movil:not(:empty) { display:none; }
+    main .indicadores-cabecera .indicador-cabecera { gap:5px; padding-inline:5px; }
+}
+@media (max-width: 540px) {
+    main .indicadores-cabecera { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    main .indicadores-cabecera .indicador-cabecera.indicador-emision { border:0; }
+}
 .pro-nav, #salida .guia-bienes-busqueda[hidden], #guia-bienes-toggle[hidden],
 #salida .tabla-items tbody tr[hidden] { display:none !important; }
 .guia-ruc { display:block; margin-top:3px; font:500 12px/1.45 var(--font-family); color:var(--paleta-accent); overflow-wrap:anywhere; }
@@ -18,16 +47,14 @@
     body.desktop-glass main.guias-content { padding:0 !important; }
     main .sistema-identidad { position:relative; z-index:10; margin:0; padding:6px clamp(16px,2vw,32px); min-height:76px; border:0; border-bottom:1px solid var(--paleta-line); border-radius:0; grid-template-columns:auto 1fr auto; }
     main .sistema-identidad-logo { width:184px; height:64px; }
-    main .indicadores-cabecera { grid-column:2; grid-row:1; border:0; padding:0; justify-content:start; margin-left:5vw; }
-    .indicador-cabecera .ui-icon, .indicador-conexion small, #cabecera-version { display:none; }
+    main .indicadores-cabecera { grid-column:2; grid-row:1; border:0; padding:0; justify-content:start; margin-left:clamp(0px, 25vw - 285px, 5vw); }
+    #cabecera-version { display:none; }
     main .indicador-cabecera { border-radius:0; padding:2px 1.8vw; border-left:1px solid var(--paleta-line); }
     .indicador-cabecera small { font-size:12px; }
     .indicador-cabecera strong { font-size:14px; }
     main .indicador-conexion { margin-left:auto; border:0; }
-    #cabecera-conexion::before { content:""; display:inline-block; margin-right:8px; width:8px; height:8px; border-radius:50%; background:currentColor; }
+
     main #abrir-importacion-movil { display:flex; align-items:center; gap:8px; background:var(--paleta-accent); color:white; border:0; border-radius:8px; padding:12px 16px; cursor:pointer; font:600 14px var(--font-family); }
-    #controles-importacion { display:none; position:absolute; right:18px; top:calc(100% + 6px); background:white; padding:16px; border:1px solid var(--paleta-line); border-radius:12px; box-shadow:0 8px 24px rgb(23 59 96 / 14%); }
-    .importacion-movil-abierta #controles-importacion { display:flex; }
     body.desktop-glass main .guias-module .workspace { grid-template-columns:84px clamp(320px,26vw,440px) minmax(0,1fr); gap:0; }
     .workspace .pro-nav { display:flex !important; flex-direction:column; gap:10px; padding:16px 7px; background:var(--paleta-deep); min-height:0; overflow:auto; }
     .pro-nav button { display:grid; gap:6px; justify-items:center; padding:12px 0; border:0; color:white; background:transparent; border-radius:9px; font:500 11px var(--font-family); cursor:pointer; }
@@ -77,7 +104,7 @@
     body.desktop-glass main .guias-module .workspace { grid-template-columns:72px 300px minmax(0,1fr); }
     main .indicadores-cabecera { margin:0; }
     main .indicador-cabecera { padding-inline:8px; }
-    main .sistema-identidad-logo { width:136px; }
+    main .sistema-identidad .sistema-identidad-logo { width:150px; }
     #panel-guia #pdf-area, body.desktop-glass #panel-guia .viewer-header { padding-inline:8px !important; }
     #panel-guia #salida .guia-card { padding:12px !important; }
     #panel-guia #salida .guia-meta { grid-template-columns:1fr 1fr; }
@@ -85,7 +112,7 @@
     #panel-guia #salida .tabla-items :is(th,td) { padding:8px 3px !important; }
 }
 @media (max-width:950px) and (min-width:761px) and (min-height:521px) {
-    main .indicador-emision, #panel-guia .viewer-header h2 { display:none; }
+    #panel-guia .viewer-header h2 { display:none; }
     #panel-guia .viewer-header { justify-content:end; }
     #panel-guia #salida .guia-direcciones { grid-template-columns:1fr; }
     #panel-guia #salida .direccion-block + .direccion-block { border:0; padding-left:0; }
@@ -95,3 +122,110 @@
     #salida #buscar-bien { width:100%; height:42px; font-size:16px; }
 }
 
+
+/* Mantener visible la página actual con los controles de Workspace Pro. */
+body.desktop-glass #panel-historial #paginacion-guias button[aria-current="page"] {
+    background: var(--paleta-accent) !important;
+    border-color: var(--paleta-accent) !important;
+    color: white !important;
+    font-weight: 700;
+}
+#paginacion-guias .paginacion-info {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    width: 100%;
+}
+.pagina-escritorio, .paginacion-movil, #pagina-resultados-avanzados {
+    color: var(--paleta-deep);
+    font-size: 13px;
+    font-weight: 650;
+}
+@media (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
+    #paginacion-guias .paginacion-info { justify-content: center; }
+    .pagina-escritorio { display: none; }
+}
+@media (min-width: 761px) and (min-height: 521px), (min-width: 951px) {
+    #panel-historial #paginacion-guias .paginacion-controls {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 2px;
+        width: 100%;
+        max-width: 320px;
+    }
+    #panel-historial #paginacion-guias .paginacion-controls button {
+        min-width: 0 !important;
+        padding-inline: 0 !important;
+    }
+}
+
+/* Importación de una guía XML */
+#importar-xml {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 24px 28px;
+    box-sizing: border-box;
+    width: min(550px, calc(100% - 24px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: white;
+    color: var(--paleta-deep);
+    font: 14px/1.45 var(--font-family);
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 16px 50px rgb(14 39 66 / 22%);
+}
+#importar-xml::backdrop { background: rgb(14 39 66 / 40%); }
+#importar-xml [hidden], #importar-xml :is(#error-xml, #datos-xml):empty { display: none !important; }
+#importar-xml :is(header, footer, button, .xml-archivo, #nota-xml, #estado-xml) {
+    display: flex; align-items: center; gap: 9px;
+}
+#importar-xml header { justify-content: space-between; }
+#importar-xml h2 { font: 650 21px/1.3 var(--font-family); margin: 0; letter-spacing: -.4px; }
+#importar-xml p { margin: 0; color: #536982; }
+#importar-xml #descripcion-importar { margin: 4px 0 20px; }
+#importar-xml button {
+    justify-content: center; padding: 0 15px; min-height: 42px;
+    background: white; border: 1px solid var(--paleta-line); color: var(--paleta-deep);
+    border-radius: 8px; font: 600 14px var(--font-family); cursor: pointer;
+}
+#importar-xml button.xml-icono { background: transparent; border: 0; padding: 0; min-width: 36px; min-height: 36px; color: #506782; }
+#importar-xml button.xml-primario { color: white; background: var(--paleta-accent); border-color: transparent; }
+#importar-xml button:enabled:hover { background: var(--paleta-selected); }
+#importar-xml button.xml-primario:enabled:hover { background: var(--paleta-deep); }
+#importar-xml button:focus-visible { outline: 2px solid var(--paleta-accent); outline-offset: 3px; }
+#importar-xml button:disabled { opacity: .55; cursor: default; }
+#importar-xml #zona-xml {
+    display: grid; justify-items: center; text-align: center; gap: 8px;
+    padding: 27px 12px; border-radius: 12px; border: 1.5px dashed #87aed3; background: #f6faff;
+}
+#importar-xml #zona-xml.arrastrando { border-color: var(--paleta-accent); background: var(--paleta-selected); }
+#zona-xml strong { font-size: 17px; }
+#zona-xml .xml-arte { width: 98px; height: 77px; margin-bottom: 5px; }
+#elegir-xml { margin-top: 10px; }
+#nota-xml, #error-xml { padding-top: 15px; font-size: 13px; }
+#importar-xml #error-xml { color: #a22b34; font-weight: 550; overflow-wrap: anywhere; }
+#importar-xml .xml-archivo { border: 1px solid var(--paleta-hero); background: #f6faff; padding: 14px; border-radius: 11px; }
+.xml-archivo > .ui-icon { color: var(--paleta-accent); }
+.xml-archivo > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#estado-xml { font-size: 13px; color: #536982; }
+#estado-xml:has(svg) { color: #176347; margin-top: 4px; }
+#datos-xml { display: grid; grid-template-columns: auto minmax(0,1fr); margin: 16px 0 0; }
+#datos-xml :is(dt,dd) { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--paleta-soft); }
+#datos-xml dt { padding-right: 12px; color: #536982; }
+#datos-xml dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+#importar-xml footer { justify-content: flex-end; margin-top: 22px; }
+#importar-xml #procesar-xml[aria-busy] { opacity: 1; cursor: wait; }
+#procesar-xml[aria-busy] .ui-icon { animation: icono-giro 650ms linear infinite !important; }
+@media (max-width: 540px) {
+    #importar-xml { padding: 16px; }
+    #importar-xml h2 { font-size: 19px; }
+    #importar-xml button { min-height: 44px; padding-inline: 9px; font-size: 13px; }
+    #importar-xml footer { flex-wrap: wrap; }
+    #importar-xml .xml-archivo { padding: 9px; }
+}

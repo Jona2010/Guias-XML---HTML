@@ -107,6 +107,7 @@ function attr(parent, ns, tag, att) {
 // ============================================================
 async function fetchJSON(url, options = {}) {
     const orden = ++ordenPeticionesBD;
+    if (typeof iniciarPeticionBD === "function") iniciarPeticionBD(orden);
     const respuesta = await leerRespuestaJSON(url, options);
     if (typeof actualizarConexionBD === "function") actualizarConexionBD(orden, respuesta);
     return respuesta;
@@ -220,6 +221,151 @@ async function leerArchivoGuiaXML(archivo) {
     };
 }
 
+function configurarImportacionXML() {
+    const dialogo = document.getElementById("importar-xml");
+    const archivo = document.getElementById("xmlfile");
+    const elegir = document.getElementById("elegir-xml");
+    const quitar = document.getElementById("quitar-xml");
+    const procesar = document.getElementById("procesar-xml");
+    const zona = document.getElementById("zona-xml");
+    const datos = document.getElementById("datos-xml");
+    const error = document.getElementById("error-xml");
+    const estado = document.getElementById("estado-xml");
+    const cierres = dialogo.querySelectorAll("[data-cerrar-xml]");
+    const textoBoton = procesar.innerHTML;
+    let revision;
+    let guia;
+    let guardando = false;
+
+    function reiniciar() {
+        revision?.abort();
+        guia = null;
+        archivo.value = "";
+        procesar.disabled = true;
+        error.textContent = "";
+        estado.textContent = "";
+        datos.replaceChildren();
+        zona.classList.remove("arrastrando");
+        zona.hidden = document.getElementById("nota-xml").hidden = false;
+        document.getElementById("revision-xml").hidden = true;
+    }
+
+    function mostrarDatos(g) {
+        const peso = g.traslado.peso_total;
+        const unidad = g.traslado.unidad_peso;
+        const carga = g.items.length === 1 ? "1 bien" : g.items.length + " bienes";
+        for (const [nombre, valor] of [
+            ["Guía", g.numero], ["Emisión", formatearFecha(g.fecha_emision)],
+            ["Remitente", g.remitente.razon_social], ["Destinatario", g.destinatario.nombre],
+            ["Carga", peso ? carga + " · " + peso + " " + (unidad === "KGM" ? "kg" : unidad) : carga]
+        ]) {
+            const etiqueta = document.createElement("dt");
+            const detalle = document.createElement("dd");
+            etiqueta.textContent = nombre;
+            detalle.textContent = valor;
+            datos.append(etiqueta, detalle);
+        }
+    }
+
+    async function revisar(archivos) {
+        if (guardando || !archivos.length) return;
+        const [file] = archivos;
+        const varios = archivos.length > 1;
+        reiniciar();
+        if (varios || !/\.xml$/i.test(file.name)) {
+            error.textContent = "Selecciona un solo archivo en formato XML.";
+            return;
+        }
+        revision = new AbortController();
+        const { signal } = revision;
+        zona.hidden = document.getElementById("nota-xml").hidden = true;
+        document.getElementById("revision-xml").hidden = false;
+        document.getElementById("nombre-xml").textContent = file.name;
+        estado.textContent = "Leyendo XML…";
+        quitar.focus();
+        try {
+            const g = await leerArchivoGuiaXML(file);
+            if (signal.aborted) return;
+            const problema = validarGuia(g);
+            if (problema) throw new Error(problema);
+            mostrarDatos(g);
+            estado.textContent = "Comprobando el historial…";
+            const respuesta = await fetchJSON(`${API_URL}/guias/existe?numero=${encodeURIComponent(g.numero)}`,
+                { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]), cache: "no-store" });
+            if (signal.aborted) return;
+            if (!respuesta.ok || typeof respuesta.data?.existe !== "boolean") {
+                throw new Error("No se pudo consultar el historial. Quita el archivo y vuelve a seleccionarlo.");
+            }
+            if (respuesta.data.existe) throw new Error(`La guía ${g.numero} ya está registrada.`);
+            guia = g;
+            estado.innerHTML = iconoGuia("confirmar") + " XML listo para procesar";
+            procesar.disabled = false;
+        } catch (e) {
+            if (signal.aborted) return;
+            estado.textContent = "";
+            error.textContent = e.message || "No se pudo leer el XML.";
+        }
+    }
+
+    function abrir() {
+        reiniciar();
+        dialogo.showModal();
+        dialogo.scrollTop = 0;
+    }
+    document.getElementById("abrir-importacion-movil").addEventListener("click", abrir);
+    document.getElementById("resumen-importar")?.addEventListener("click", abrir);
+    cierres.forEach(b => b.addEventListener("click", () => dialogo.close()));
+    dialogo.addEventListener("cancel", e => { if (guardando) e.preventDefault(); });
+    dialogo.addEventListener("close", reiniciar);
+    elegir.addEventListener("click", () => archivo.click());
+    archivo.addEventListener("change", () => revisar(archivo.files));
+    quitar.addEventListener("click", () => { reiniciar(); elegir.focus(); });
+    dialogo.addEventListener("dragover", e => {
+        e.preventDefault();
+        if (!zona.hidden) zona.classList.add("arrastrando");
+    });
+    dialogo.addEventListener("dragleave", e => {
+        if (!dialogo.contains(e.relatedTarget)) zona.classList.remove("arrastrando");
+    });
+    dialogo.addEventListener("drop", e => {
+        e.preventDefault();
+        zona.classList.remove("arrastrando");
+        if (!zona.hidden) revisar(e.dataTransfer.files);
+    });
+
+    procesar.addEventListener("click", async () => {
+        if (guardando || !guia) return;
+        const g = guia;
+        guardando = true;
+        error.textContent = "";
+        estado.textContent = "Guardando en el historial…";
+        for (const b of [procesar, quitar, ...cierres]) b.disabled = true;
+        procesar.setAttribute("aria-busy", "true");
+        procesar.innerHTML = iconoGuia("cargando") + " Procesando…";
+        const respuesta = await enviarGuiaXML(g, AbortSignal.timeout(30000));
+        guardando = false;
+        for (const b of [quitar, ...cierres]) b.disabled = false;
+        procesar.removeAttribute("aria-busy");
+        procesar.innerHTML = textoBoton;
+        if (!respuesta.ok || !respuesta.data?.ok) {
+            estado.textContent = "";
+            error.textContent = respuesta.status === 0
+                ? "No se pudo confirmar el guardado. Comprueba el historial antes de reintentar."
+                : respuesta.error || "No se pudo guardar la guía.";
+            procesar.disabled = respuesta.status === 409;
+            return;
+        }
+        dialogo.close();
+        cancelarCargaGuia();
+        mostrarGuiaBonita(g);
+        guiaSeleccionadaId = null;
+        actualizarGuiaSeleccionada();
+        mostrarAlerta(`Guía ${g.numero} guardada correctamente`, "success");
+        if (!buscando) await mostrarHistorial();
+    });
+}
+
+
 async function leerGuia() {
     const file = document.getElementById("xmlfile").files[0];
     if (!file) { mostrarAlerta("Selecciona la guía XML", "error"); return; }
@@ -255,7 +401,6 @@ async function leerGuia() {
         if (errorValidacion) { mostrarAlerta(errorValidacion, "error"); return; }
         console.log(`📄 ${guia.numero} → ${guia.items.length} items`);
         cancelarCargaGuia();
-        cerrarImportacion();
         mostrarGuiaBonita(guia);
         guiaSeleccionadaId = null;
         actualizarGuiaSeleccionada();
@@ -445,20 +590,22 @@ function mostrarGuiaBonita(g, textoBusqueda = "") {
 // GUARDAR EN BD
 // ============================================================
 async function guardarGuia(g) {
-    const { data, error, status } = await fetchJSON(`${API_URL}/guardar-guia`, {
+    const { data, error } = await enviarGuiaXML(g);
+    if (error || !data?.ok) {
+        mostrarAlerta(error || "No se pudo guardar la guía.", "error");
+        return;
+    }
+    mostrarAlerta(`✅ Guía ${g.numero} guardada correctamente`, "success");
+}
+
+function enviarGuiaXML(g, signal) {
+    return fetchJSON(`${API_URL}/guardar-guia`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal,
         body: JSON.stringify(g)
     });
 
-    if (error) { mostrarAlerta(error, "error"); return; }
-
-    if (!data.ok) {
-        mostrarAlerta(data.mensaje || `⚠️ La guía ${g.numero} ya fue procesada`, "error");
-        return;
-    }
-
-    mostrarAlerta(`✅ Guía ${g.numero} guardada correctamente`, "success");
 }
 
 // ============================================================
@@ -653,20 +800,9 @@ function generarPaginacionHistorial() {
 
         <div class="paginacion paginacion-numerada">
 
-            <span class="paginacion-info">
-
-                Mostrando
-                ${
-                    pagina * limite + 1
-                }–${
-                    Math.min(
-                        (pagina + 1) * limite,
-                        totalGuiasHistorial
-                    )
-                }
-                de
-                ${totalGuiasHistorial}
-
+            <span class="paginacion-info" role="status">
+                <strong class="pagina-escritorio">Página ${paginaActual} de ${totalPaginasHistorial}</strong>
+                <span>Guías ${pagina * limite + 1}–${Math.min((pagina + 1) * limite, totalGuiasHistorial)} de ${totalGuiasHistorial}</span>
             </span>
 
 
@@ -2375,11 +2511,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Mostrar nombre del archivo seleccionado
+    if (document.getElementById("importar-xml")) configurarImportacionXML();
+
+    // Mostrar nombre en la vista anterior
     const inputFile = document.getElementById("xmlfile");
     const fileName = document.getElementById("file-name");
 
-    if (inputFile) {
+    if (inputFile && fileName) {
         inputFile.addEventListener("change", function() {
             const nombre = this.files[0]?.name || "Ningún archivo seleccionado";
             if (fileName) {

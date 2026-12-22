@@ -29,7 +29,7 @@ function animarIconoLocal(icono, nombre) {
 }
 
 document.addEventListener("click", event => {
-    const control = event.target.closest("main button:not(.indicador-cabecera), .herramientas-xml label[for=xmlfile]");
+    const control = event.target.closest("main button:not(.indicador-cabecera), #importar-xml button");
     if (control && !control.matches(":disabled")) marcarPulsacion(control);
 }, { capture: true });
 
@@ -110,6 +110,34 @@ let numeroPaginaDelResumen = 1;
 let ultimaGuiaEmitida = null;
 let ordenEstadoConexion = 0;
 
+const formatoTotal = new Intl.NumberFormat("es-PE");
+let totalAnterior;
+let cuadroTotal;
+
+function mostrarTotal(total) {
+    const destino = document.getElementById("resumen-total");
+    if (total === totalAnterior) return;
+    const primero = totalAnterior === undefined;
+    totalAnterior = total;
+    cancelAnimationFrame(cuadroTotal);
+    destino.textContent = formatoTotal.format(total);
+    if (!primero || !total || preferenciaMovimiento.matches) return;
+
+    function iniciar() {
+        if (totalAnterior !== total || preferenciaMovimiento.matches) return;
+        const inicio = performance.now();
+        function contar(ahora) {
+            const progreso = Math.min(1, Math.max(0, (ahora - inicio) / 650));
+            destino.textContent = formatoTotal.format(Math.round(total * (1 - (1 - progreso) ** 3)));
+            if (progreso < 1) cuadroTotal = requestAnimationFrame(contar);
+        }
+        cuadroTotal = requestAnimationFrame(contar);
+    }
+    const portada = document.getElementById("inicio-sistema");
+    if (portada && !portada.hidden) portada.addEventListener("inicio-completo", iniciar, { once: true });
+    else iniciar();
+}
+
 function actualizarResumenHistorial(guias, total, paginaActual, datos) {
     guiasPaginaHistorial = guias;
     numeroPaginaDelResumen = paginaActual + 1;
@@ -121,12 +149,25 @@ function actualizarResumenHistorial(guias, total, paginaActual, datos) {
     ultima.title = incluyeUltimaEmision ? "Abrir la última guía emitida" : "Abrir la primera guía del historial";
     document.getElementById("cabecera-etiqueta-ultima").textContent = incluyeUltimaEmision ? "Última guía" : "Primera del historial";
     document.getElementById("cabecera-etiqueta-emision").textContent = incluyeUltimaEmision ? "Última emisión" : "Su fecha de emisión";
-    document.getElementById("resumen-total").textContent = new Intl.NumberFormat("es-PE").format(total);
+    mostrarTotal(total);
+    const numeroPrevio = document.getElementById("resumen-ultima").textContent;
+    const fechaPrevia = document.getElementById("cabecera-emision").textContent;
     document.getElementById("resumen-ultima").textContent = ultimaGuiaEmitida?.numero || "—";
     ultima.disabled = !ultimaGuiaEmitida;
     const emision = formatearFecha(ultimaGuiaEmitida?.fecha_emision);
     document.getElementById("cabecera-emision").textContent = emision || "—";
     document.getElementById("emision-movil").textContent = emision;
+    if (!preferenciaMovimiento.matches && ultimaGuiaEmitida && numeroPrevio !== "—") {
+        if (numeroPrevio !== ultimaGuiaEmitida.numero) {
+            ultima.querySelector("svg").animate(
+                [{ transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }],
+                { duration: 360, easing: "ease-out" }
+            );
+        }
+        if (fechaPrevia !== emision) {
+            document.getElementById("cabecera-emision").animate([{ opacity: .35 }, { opacity: 1 }], 350);
+        }
+    }
     const etiquetaVersion = document.getElementById("cabecera-version");
     etiquetaVersion.hidden = !datos.version;
     etiquetaVersion.textContent = datos.version ? `v${datos.version}` : "";
@@ -134,20 +175,47 @@ function actualizarResumenHistorial(guias, total, paginaActual, datos) {
     if (exportar) exportar.disabled = !guias.length;
 }
 
-function actualizarConexionBD(orden, respuesta) {
-    if (orden < ordenEstadoConexion || respuesta.error === "__ABORTED__") return;
-    let estado;
-    if (respuesta.ok && respuesta.data?.ok === true) estado = ["conectada", "Conectada"];
-    else if (respuesta.status === 0) estado = ["sin-conexion", "Sin conexión"];
-    else if (respuesta.status >= 500 || respuesta.status < 300 || respuesta.status === 404 && !respuesta.data) {
-        estado = ["error", "No disponible"];
-    }
-    if (!estado) return;
+let ultimoEstadoBD = "pendiente";
+const peticionesBD = new Set();
 
-    ordenEstadoConexion = orden;
+function pintarEstadoBD() {
+    const estado = peticionesBD.size && ["error", "sin-conexion"].includes(ultimoEstadoBD)
+        ? "reconectando" : ultimoEstadoBD;
     const indicador = document.getElementById("cabecera-conexion");
-    indicador.dataset.estado = estado[0];
-    if (indicador.textContent !== estado[1]) indicador.textContent = estado[1];
+    if (indicador.dataset.estado === estado) return;
+    const etiquetas = {
+        conectada: "Conectada", reconectando: "Reconectando…",
+        "sin-conexion": "Sin conexión", error: "No disponible", pendiente: "Comprobando…"
+    };
+    const icono = estado === "conectada" ? "bd-conectada" :
+        estado === "sin-conexion" || estado === "error" ? "bd-error" : "base-datos";
+    const grupo = indicador.closest(".indicador-conexion");
+    grupo.querySelector("use").setAttribute("href", "assets/icons/icons.svg#" + icono);
+    grupo.dataset.estado = indicador.dataset.estado = estado;
+    indicador.textContent = etiquetas[estado];
+}
+
+function iniciarPeticionBD(orden) {
+    peticionesBD.add(orden);
+    pintarEstadoBD();
+}
+
+function actualizarConexionBD(orden, respuesta) {
+    peticionesBD.delete(orden);
+    if (orden >= ordenEstadoConexion && respuesta.error !== "__ABORTED__") {
+        let estado;
+        if (respuesta.ok && respuesta.data?.ok === true) estado = "conectada";
+        else if (respuesta.status === 0) estado = "sin-conexion";
+        else if (respuesta.status >= 500 || respuesta.status < 300 || respuesta.status === 404 && !respuesta.data) {
+            estado = "error";
+        }
+        if (estado) {
+            ordenEstadoConexion = orden;
+            ultimoEstadoBD = estado;
+            for (const anterior of peticionesBD) if (anterior < orden) peticionesBD.delete(anterior);
+        }
+    }
+    pintarEstadoBD();
 }
 
 async function leerXMLParaComparar(archivo, etiqueta) {
@@ -374,11 +442,6 @@ function exportarPaginaHistorial() {
     animarIcono(document.getElementById("resumen-exportar"), "download");
 }
 
-function cerrarImportacion() {
-    document.querySelector(".sistema-identidad").classList.remove("importacion-movil-abierta");
-    document.getElementById("abrir-importacion-movil").setAttribute("aria-expanded", "false");
-}
-
 function registrarReciente(id, numero) {
     const recientes = leerRecientes().filter(guia => guia.id !== id);
     recientes.unshift({ id, numero });
@@ -451,15 +514,6 @@ document.addEventListener("DOMContentLoaded", () => {
         else document.getElementById("btn-toggle-avanzada").click();
     });
     document.getElementById("pro-recientes").addEventListener("click", abrirRecientes);
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && document.querySelector(".importacion-movil-abierta")) {
-            cerrarImportacion();
-            document.getElementById("abrir-importacion-movil").focus();
-        }
-    });
-    document.addEventListener("click", event => {
-        if (!formatoMovil.matches && !event.target.closest(".sistema-identidad, #resumen-importar")) cerrarImportacion();
-    });
     const plantilla = document.getElementById("tutorial-importacion");
     document.querySelectorAll("[data-tutorial]").forEach(contenedor => {
         contenedor.append(plantilla.content.cloneNode(true));
@@ -474,11 +528,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.getElementById("cerrar-ayuda-importacion").addEventListener("click", () => ayuda.close());
     document.getElementById("volver-historial").addEventListener("click", volverAlHistorialMovil);
-    document.getElementById("abrir-importacion-movil").addEventListener("click", evento => {
-        const boton = evento.currentTarget;
-        const abierta = boton.closest(".sistema-identidad").classList.toggle("importacion-movil-abierta");
-        boton.setAttribute("aria-expanded", String(abierta));
-    });
     document.querySelectorAll("[data-pausar-tutorial]").forEach(boton => {
         boton.addEventListener("click", () => {
             const pausado = boton.closest(".tutorial-xml").classList.toggle("pausado");
@@ -600,11 +649,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ultimaGuiaEmitida) return;
         const id = ultimaGuiaEmitida.id;
         verGuiaPorId(Number(id));
-    });
-    document.getElementById("resumen-importar")?.addEventListener("click", () => {
-        const abrir = document.getElementById("abrir-importacion-movil");
-        if (abrir.getAttribute("aria-expanded") !== "true") abrir.click();
-        document.getElementById("xmlfile").click();
     });
     document.getElementById("resumen-buscar")?.addEventListener("click", () => document.getElementById("btn-toggle-avanzada").click());
     document.getElementById("resumen-exportar")?.addEventListener("click", () => {

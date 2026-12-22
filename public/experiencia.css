@@ -398,7 +398,6 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
 
 @media (max-width: 1190px) {
     .sistema-identidad { grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; }
-    .sistema-identidad .herramientas-xml { grid-column: 2; grid-row: 1; justify-content: end; }
     .indicadores-cabecera { grid-column: 1 / -1; border-top: 1px solid var(--paleta-line); padding-block: 6px; }
 }
 
@@ -664,25 +663,6 @@ body.desktop-glass .guias-module :is(.historial-tabla,.tabla-items) thead th { f
         color: #fff;
         font: 600 13px var(--font-family);
         white-space: nowrap;
-    }
-    .sistema-identidad .herramientas-xml {
-        display: none;
-        grid-column: 1 / -1;
-        grid-row: auto;
-        min-width: 0;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px;
-        padding-block: 5px 2px;
-    }
-    .sistema-identidad.importacion-movil-abierta .herramientas-xml { display: grid; }
-    .herramientas-xml #file-name { grid-column: 1 / -1; order: 1; max-width: 100%; font-size: 12px; }
-    .herramientas-xml :is(button, label) {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        font-size: 12px;
     }
     .indicadores-cabecera {
         display: grid;

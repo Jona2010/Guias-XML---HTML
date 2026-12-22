@@ -20,6 +20,7 @@
     function retirar() {
         pantalla.hidden = true;
         contenido.inert = false;
+        pantalla.dispatchEvent(new Event("inicio-completo"));
     }
 
     function salirConEscape(evento) {
